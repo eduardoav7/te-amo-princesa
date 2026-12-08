@@ -231,5 +231,5 @@ const M = (() => {
   function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   return { $, V3, PERFIL, NOMBRES, MI_ID, scene, camera, renderer, sol, hemi, amb, cam, ponerCamara, limpiar, marcado, particulas, nieve, sonar, aviso, crearAvatar, etiqueta, avatares, accion, caminar, burbuja, gorroNavidad, otro, enLinea, presencia, entrarEscena, alPresencia, compartido, nuevoId,
-    set alTocar(f) { alTocar = f; }, get reloj() { return reloj; }, get arrastrando() { return !!arrastre || !!pellizco; }, animar(f) { animados.push(f); } };
+    tocarEn: tocar, set alTocar(f) { alTocar = f; }, get reloj() { return reloj; }, get arrastrando() { return !!arrastre || !!pellizco; }, animar(f) { animados.push(f); } };
 })();

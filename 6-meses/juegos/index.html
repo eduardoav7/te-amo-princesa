@@ -98,8 +98,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 #hInv span { background: rgba(255,255,255,.9); border-radius: 999px; padding: 1px 8px; font: 900 11.5px var(--font); align-self: flex-start; box-shadow: 0 1px 0 rgba(0,0,0,.2); }
 #bDecorar { position: absolute; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 100px); font: 900 14px var(--font); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 7px 12px; box-shadow: 0 3px 0 var(--ink); }
 #bFamilia { position: absolute; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 54px); font: 900 14px var(--font); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 7px 12px; box-shadow: 0 3px 0 var(--ink); }
-.ctx { position: absolute; right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); min-width: 120px; max-width: 200px; display: flex; align-items: center; gap: 8px; font: 900 14px/1.15 var(--font); text-align: left; background: var(--oro); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
-.ctx span { font-size: 28px; } .ctx.b { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); background: #fff; }
+.ctx { position: absolute; right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); min-width: 120px; max-width: 200px; display: flex; align-items: center; gap: 8px; font: 900 14px/1.15 var(--font); text-align: left; background: var(--oro); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; box-shadow: 0 4px 0 var(--ink); }
+.ctx span { font-size: 28px; } .ctx.b { bottom: calc(env(safe-area-inset-bottom, 0px) + 172px); background: #fff; }
+#zonaStick { position: absolute; left: 0; top: 96px; bottom: 0; width: 42%; touch-action: none; }
+.redondo { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,255,255,.92); box-shadow: 0 4px 0 var(--ink); font: 900 26px/1 var(--font); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: none; }
+.redondo small { font-size: 10.5px; } #bSaltar { right: 18px; } #bCorrer { right: 104px; width: 64px; height: 64px; font-size: 22px; } #bCorrer.on { background: var(--oro); }
+#stick.libre { pointer-events: none; opacity: .45; transition: opacity .15s; } #stick.libre.on { opacity: 1; }
 #cine { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); text-align: center; background: rgba(255,255,255,.95); border: 3px solid var(--ink); border-radius: 22px; padding: 12px 24px; box-shadow: 0 5px 0 var(--ink); }
 #cine b { display: block; font: 700 40px/1 'Caveat', cursive; color: var(--rojo); } #cine span { font: 800 14px var(--font); color: #5d6186; }
 #pesca { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 12px 22px; font: 900 18px var(--font); box-shadow: 0 4px 0 var(--ink); text-align: center; }
@@ -125,6 +129,9 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
   <div id="pasos" hidden></div>
   <div id="selBar" hidden><span id="selNombre"></span><button id="selGirar">↻ Girar</button><button id="selQuitar">🗑️ Quitar</button><button id="selListo">✓</button></div>
   <div id="hudVida" hidden>
+    <div id="zonaStick"></div>
+    <button id="bSaltar" class="redondo">⬆️<small>Saltar</small></button>
+    <button id="bCorrer" class="redondo">🏃<small>Correr</small></button>
     <div id="hReloj"></div>
     <button id="hMeta"></button>
     <div id="hInv"></div>
