@@ -28,6 +28,7 @@ const M = (() => {
   function actualizarCamara() {
     const c = Math.cos(cam.pitch);
     camera.position.set(cam.target.x + Math.sin(cam.yaw) * c * cam.dist, cam.target.y + Math.sin(cam.pitch) * cam.dist, cam.target.z + Math.cos(cam.yaw) * c * cam.dist);
+    if (cam.ajuste) cam.ajuste(camera.position, cam.target);
     camera.lookAt(cam.target);
   }
   function ajustar() {
@@ -81,7 +82,8 @@ const M = (() => {
   requestAnimationFrame(bucle);
   function limpiar() {
     for (const o of scene.children.slice()) if (!FIJOS.has(o)) scene.remove(o);
-    animados = []; alTocar = null; scene.fog = null; cam.yawMin = cam.yawMax = undefined;
+    animados = []; alTocar = null; scene.fog = null; cam.yawMin = cam.yawMax = undefined; cam.ajuste = null; cam.pmin = .08; cam.pmax = 1.25;
+    Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(8, 14, 10); sol.target.position.set(0, 0, 0);
     hemi.intensity = .75; sol.intensity = .75; amb.intensity = .25;
     animados.push(animarAvatares, moverParticulas);
   }
@@ -229,5 +231,5 @@ const M = (() => {
   function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   return { $, V3, PERFIL, NOMBRES, MI_ID, scene, camera, renderer, sol, hemi, amb, cam, ponerCamara, limpiar, marcado, particulas, nieve, sonar, aviso, crearAvatar, etiqueta, avatares, accion, caminar, burbuja, gorroNavidad, otro, enLinea, presencia, entrarEscena, alPresencia, compartido, nuevoId,
-    set alTocar(f) { alTocar = f; }, get reloj() { return reloj; }, animar(f) { animados.push(f); } };
+    set alTocar(f) { alTocar = f; }, get reloj() { return reloj; }, get arrastrando() { return !!arrastre || !!pellizco; }, animar(f) { animados.push(f); } };
 })();
