@@ -56,6 +56,21 @@ const VIDA = (() => {
   const INV0 = { platos: 3, ingredientes: 2, leche: 4, panales: 6, croquetas: 4, pescados: 1, dinero: 400 };
   const INV_E = { platos: '🍽️', ingredientes: '🥫', leche: '🍼', panales: '🧷', croquetas: '🦴', pescados: '🐟', dinero: '💵' };
   const INV_N = { platos: 'platos de comida', ingredientes: 'despensa', leche: 'leche', panales: 'pañales', croquetas: 'croquetas', pescados: 'pescados' };
+  /* ---------- Los perritos y gatitos del refugio ---------- */
+  const PERROS = [
+    { id: 'cafe', n: 'Cafecito', d: 'grandote, café y muy juguetón', esc: 1, o: { c: '#a8743a', cab: '#a8743a', hocico: '#f4e0c0', orejas: 'perro', oreja: '#6e4426', colaArriba: true } },
+    { id: 'dalmata', n: 'Dálmata', d: 'blanquito con manchitas negras', esc: .95, o: { c: '#ffffff', cab: '#ffffff', hocico: '#ffffff', orejas: 'perro', oreja: '#22264a', manchas: '#22264a', colaArriba: true } },
+    { id: 'negro', n: 'Labrador', d: 'negro, tranquilo y cariñoso', esc: 1, o: { c: '#2b2b33', cab: '#2b2b33', hocico: '#3b3b44', orejas: 'perro', oreja: '#1b1b22', colaArriba: true } },
+    { id: 'dorado', n: 'Golden', d: 'peludito, dorado y muy dulce', esc: 1, o: { c: '#e8b55a', cab: '#e8b55a', hocico: '#f4d9a8', orejas: 'perro', oreja: '#c98d3a', colaArriba: true } },
+    { id: 'chiqui', n: 'Chihuahua', d: 'chiquito pero valiente', esc: .6, o: { c: '#f4e0c0', cab: '#f4e0c0', hocico: '#fff4e2', orejas: 'gato', colaArriba: true } },
+  ];
+  const GATOS = [
+    { id: 'tuxedo', n: 'Michi tuxedo', d: 'negrito con calcetines blancos', esc: 1, o: { c: '#3b3240', cab: '#3b3240', hocico: '#ffffff', orejas: 'gato', colaLarga: true, colaArriba: true, manchas: '#ffffff', pata: '#ffffff' } },
+    { id: 'naranja', n: 'Naranjita', d: 'naranja, rayadito y glotón', esc: 1, o: { c: '#ff9a3c', cab: '#ff9a3c', hocico: '#fff4e2', orejas: 'gato', colaLarga: true, colaArriba: true, manchas: '#e07a1a' } },
+    { id: 'gris', n: 'Grisecito', d: 'gris, suavecito y dormilón', esc: 1, o: { c: '#8a8f9c', cab: '#8a8f9c', hocico: '#c9ced8', orejas: 'gato', colaLarga: true, colaArriba: true } },
+    { id: 'blanco', n: 'Copito', d: 'blanquito como la nieve', esc: 1, o: { c: '#ffffff', cab: '#ffffff', hocico: '#ffd1e6', orejas: 'gato', colaLarga: true, colaArriba: true } },
+    { id: 'siames', n: 'Siamés', d: 'elegante, de ojos azules', esc: 1, o: { c: '#f4e6d0', cab: '#6e4a3a', hocico: '#6e4a3a', pata: '#6e4a3a', colaC: '#6e4a3a', orejas: 'gato', colaLarga: true, colaArriba: true } },
+  ];
   /* ---------- El pueblo ---------- */
   const TIENDAS = [
     { id: 'kinder', x: 84, n: 'Kínder Estrellita 🎒', c: '#fff1a8', t: '#ff8fb8' },
@@ -168,6 +183,7 @@ const VIDA = (() => {
       if (((x - LAGO.x) / (LAGO.rx + 3)) ** 2 + ((z - LAGO.z) / (LAGO.rz + 3)) ** 2 < 1) return false;
       if (x > -24 && x < -10 && z > -16 && z < -1) return false;          // el camino al lago
       if (x > 222) return false;
+      if (x > 140 && x < 206 && z < -26) return false;   // refugio y súper por dentro
       return true;
     };
     // Pasillo de árboles a los lados del camino
@@ -361,7 +377,7 @@ const VIDA = (() => {
     function crearMiembro(m, tipo) {
       const raiz = new THREE.Group(); let p = null;
       if (tipo === 'nina' || tipo === 'bebe') { const o = Object.assign({}, m.o); if (tipo === 'bebe') { o.esc = .5; o.panal = true; o.peinado = 'bebe'; } p = MN.nina(o); raiz.add(p.g); }
-      else { const an = tipo === 'gato' ? MN.gato() : MN.perro(); if (tipo === 'perro') { an.scale.setScalar(1.25); an.traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHexString() === 'd9a066') o.material = mat('#a8743a'); }); } else an.scale.setScalar(.85); const w = new THREE.Group(); w.add(an); raiz.add(w); }
+      else { const an = crearMascota(tipo, (st()['_look_' + tipo] || {}).id); const w = new THREE.Group(); w.add(an); raiz.add(w); }
       raiz.userData.miembro = m.id; raiz.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return { perfil: m.id, p, raiz, lab: null, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null, vel: tipo === 'bebe' ? 1.4 : tipo === 'perro' ? 3.8 : 2.6, m, tipo, timers: [] };
     }
@@ -405,7 +421,8 @@ const VIDA = (() => {
       panza.visible = !!HISTORIA[Math.min(e, HISTORIA.length - 1)].parto;
     }
     function alCambiar(id) {
-      if (id === '_historia') { armarFamilia(); return; }
+      if (id === '_historia') { armarFamilia(); if (typeof pintarRefugio === 'function') pintarRefugio(); return; }
+      if (id.startsWith('_look_')) { const t = id.slice(6); if (fam[t]) { S.remove(fam[t].raiz); M.avatares.splice(M.avatares.indexOf(fam[t]), 1); delete fam[t]; } armarFamilia(); pintarRefugio(); return; }
       if (id === '_nombres') { for (const a of Object.values(fam)) ponerEtiqueta(a); return; }
       if (id === '_trastes') { pintarTrastes(); return; }
       if (id.startsWith('_tiradero')) { pintarTiradero(); return; }
@@ -464,8 +481,8 @@ const VIDA = (() => {
     const rayC = new THREE.Raycaster();
     M.ponerCamara({ target: V3(yo.raiz.position.x, 1.7, yo.raiz.position.z), yaw: 0, pitch: .42, dist: 9, min: 3, max: 22, pmin: .12, pmax: 1.25 });
     M.cam.ajuste = (pos, t) => {
-      const dentro = t.x > CASA.x1 && t.x < CASA.x2 && t.z > CASA.z1 && t.z < CASA.z2;
-      if (dentro && pos.y > ALTO - .3) pos.y = ALTO - .3;
+      const cu = CUARTOS.find(c => t.x > c.x1 && t.x < c.x2 && t.z > c.z1 && t.z < c.z2);
+      if (cu && pos.y > cu.alto - .3) pos.y = cu.alto - .3;
       if (pos.y < .6) pos.y = .6;
       const d = pos.clone().sub(t), L = d.length(); d.normalize(); rayC.set(t, d); rayC.far = L;
       const h = rayC.intersectObjects(muros, false)[0];
@@ -486,7 +503,7 @@ const VIDA = (() => {
         let d = manejando.ang + Math.PI - M.cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); M.cam.yaw += d * Math.min(1, dt * 2.5);
         M.cam.dist += (14 - M.cam.dist) * Math.min(1, dt * 2); M.cam.pitch += (.33 - M.cam.pitch) * Math.min(1, dt * 2);
       } else if (!foco) {
-        const dentro = yo.raiz.position.x > CASA.x1 && yo.raiz.position.x < CASA.x2 && yo.raiz.position.z > CASA.z1 && yo.raiz.position.z < CASA.z2;
+        const pp = yo.raiz.position, dentro = CUARTOS.some(c => pp.x > c.x1 && pp.x < c.x2 && pp.z > c.z1 && pp.z < c.z2);
         const dObj = dentro ? 8.5 : 11; M.cam.dist += (dObj - M.cam.dist) * Math.min(1, dt * .8);
         if (yo.destino && !joy.activo) { let d = yo.raiz.rotation.y + Math.PI - M.cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); M.cam.yaw += d * Math.min(1, dt * 1.4); }
       }
@@ -682,23 +699,210 @@ const VIDA = (() => {
         M.sonar('poner'); M.aviso(`🛍️ Compraste ${n.toLowerCase()}`); abrirTienda(t);
       });
     }
-    function adoptar(cual) {
+    function adoptar(cual, look) {
       const e = etapa();
       if ((cual === 'perro' && e !== 0) || (cual === 'gato' && e !== 1)) return;
-      ocupado = 'refugio'; const r = TIENDA.refugio; foco = [r.x, 2, FRENTE_Z - 3]; M.cam.yaw = Math.PI - .55; M.cam.dist = 12; M.cam.pitch = .42;
-      const an = cual === 'perro' ? MN.perro() : MN.gato(); an.scale.setScalar(cual === 'perro' ? 1.25 : .85); if (cual === 'perro') an.traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHexString() === 'd9a066') o.material = mat('#a8743a'); });
-      ocultarAutos(r.x, 5500);
-      const w = new THREE.Group(); w.add(an); w.position.set(r.x, 0, FRENTE_Z - 1.6); w.rotation.y = Math.PI; S.add(w);
-      const cartel = $('cine'); cartel.hidden = false; cartel.innerHTML = `<b>${cual === 'perro' ? '🐶 ¡Adoptaron a Scooby!' : '🐱 ¡Adoptaron a Michi!'}</b><span>Ya es parte de la familia 💞</span>`;
-      M.sonar('listo'); let n = 0; const iv = setInterval(() => { M.particulas(n % 2 ? '💞' : '🐾', V3(r.x, 1.5, FRENTE_Z - 1), 6, .45); w.position.y = Math.abs(Math.sin(n)) * .4; if (++n > 10) clearInterval(iv); }, 500);
+      datos.poner('_look_' + cual, { id: look.id });
+      const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
+      ocupado = 'refugio'; foco = [RX + 4, 1.4, RZ + 1]; M.cam.yaw = 0; M.cam.dist = 9; M.cam.pitch = .4;
+      if (ref) ref.w.visible = false;
+      const an = crearMascota(cual, look.id), w = new THREE.Group(); w.add(an); w.position.set(RX + 4, 0, RZ + 1.4); S.add(w);
+      irA(yo, RX + 5.4, RZ + 2.4, () => { yo.raiz.rotation.y = -Math.PI / 2; M.accion(yo, 'abraza', 3); });
+      const cartel = $('cine'); cartel.hidden = false; cartel.innerHTML = `<b>${cual === 'perro' ? '🐶 ¡Adoptaron a Scooby!' : '🐱 ¡Adoptaron a Michi!'}</b><span>${look.n}, ${look.d} · Ya es parte de la familia 💞</span>`;
+      M.sonar('listo'); let n = 0; const iv = setInterval(() => { M.particulas(n % 2 ? '💞' : '🐾', V3(RX + 4, 1.5, RZ + 1.4), 6, .45); w.position.y = Math.abs(Math.sin(n)) * .4; w.rotation.y += .6; if (++n > 10) clearInterval(iv); }, 500);
       setTimeout(() => {
         cartel.hidden = true; S.remove(w); ocupado = null; foco = null;
         datos.poner('_historia', { e: e + 1, t: Date.now() });
-        datos.poner(cual, { v: Object.fromEntries(NEC[cual].map(([k]) => [k, 95])), tv: Date.now(), lugar: 'carro:' + (manejando ? idDe(manejando) : 'familiar') });
-        if (manejando) setTimeout(() => { const a = fam[cual]; if (a) { a.enViaje = true; a.raiz.visible = false; } }, 50);
-        M.aviso(`${cual === 'perro' ? '🐶 Scooby' : '🐱 Michi'} va contigo en el carro. ¡Llévalo a casa!`, 3500);
+        datos.poner(cual, { v: Object.fromEntries(NEC[cual].map(([k]) => [k, 95])), tv: Date.now(), lugar: salidaAuto ? 'carro:' + salidaAuto : 'casa' });
+        if (salidaAuto) setTimeout(() => { const a = fam[cual]; if (a) { a.enViaje = true; a.raiz.visible = false; } }, 50);
+        salir();
+        M.aviso(`${cual === 'perro' ? '🐶 Scooby' : '🐱 Michi'} ${salidaAuto ? 'va contigo en el carro. ¡Llévalo a casa!' : 'ya te espera en la casa 🏠'}`, 3500);
       }, 5500);
       M.presencia({ vida: { acc: 'adoptar', q: cual } });
+    }
+
+    /* ================= ADENTRO: REFUGIO Y SÚPER ================= */
+    const CUARTOS = [{ x1: CASA.x1, x2: CASA.x2, z1: CASA.z1, z2: CASA.z2, alto: ALTO }];
+    function cuarto(cx, cz, w, d, alto, mPiso, mPared, mTecho = mat('#ffffff')) {
+      const x1 = cx - w / 2, x2 = cx + w / 2, z1 = cz - d / 2, z2 = cz + d / 2, e = .3, hueco = 2.4;
+      const pz = new THREE.Mesh(geo('plano', w, d), mPiso); pz.rotation.x = -Math.PI / 2; pz.position.set(cx, .03, cz); pz.receiveShadow = true; S.add(pz); pisos.push(pz);
+      const pared = (x, z, ww, dd) => { const m = new THREE.Mesh(geo('caja', ww, alto, dd), mPared); m.position.set(x, alto / 2, z); m.receiveShadow = true; S.add(m); muros.push(m); bloquear(x - ww / 2, z - dd / 2, x + ww / 2, z + dd / 2, .4); };
+      pared(cx, z1, w, e); pared(x1, cz, e, d); pared(x2, cz, e, d);
+      pared((x1 + cx - hueco) / 2, z2, cx - hueco - x1, e); pared((cx + hueco + x2) / 2, z2, x2 - cx - hueco, e);
+      const din = new THREE.Mesh(geo('caja', hueco * 2, alto - 3, e), mPared); din.position.set(cx, 3 + (alto - 3) / 2, z2); S.add(din); muros.push(din);
+      const tapa = new THREE.Mesh(geo('plano', hueco * 2, 3), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); tapa.position.set(cx, 1.5, z2); tapa.visible = false; S.add(tapa); muros.push(tapa);
+      for (const sx of [-1, 1]) malla(geo('caja', .4, 3, .5), '#ffffff', cx + sx * hueco, 1.5, z2, S);
+      const tc = new THREE.Mesh(geo('plano', w, d), mTecho); tc.rotation.x = Math.PI / 2; tc.position.set(cx, alto, cz); S.add(tc);
+      // Techo de afuera para que desde el bosque se vea como edificio
+      const fuera = new THREE.Mesh(geo('caja', w + .6, .4, d + .6), mat('#9aa0ad')); fuera.position.set(cx, alto + .2, cz); S.add(fuera);
+      CUARTOS.push({ x1, x2, z1, z2, alto });
+      return { x1, x2, z1, z2, puerta: [cx, z2 - 1.6] };
+    }
+    const lucesCuarto = (pts, alto, c = 0xfff4e0) => { for (const [x, z] of pts) { const l = new THREE.PointLight(c, .7, 18, 1.4); l.position.set(x, alto - .6, z); S.add(l); malla(geo('caja', 2.2, .08, .6), new THREE.MeshBasicMaterial({ color: 0xffffff }), x, alto - .05, z, S, false); } };
+    const npc = (persona, x, z, ry, nombreN) => { const r = new THREE.Group(); r.add(persona.g); r.position.set(x, 0, z); r.rotation.y = ry; S.add(r); const l = M.etiqueta(nombreN, true); l.position.y = 2.75; l.scale.multiplyScalar(.7); r.add(l); const a = { p: persona, raiz: r, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null }; M.avatares.push(a); return a; };
+
+    /* ----- El refugio de mascotas ----- */
+    const RX = 160, RZ = -44;
+    const tPatitas = texCanvas(128, 128, (x) => { x.fillStyle = '#fdf0d8'; x.fillRect(0, 0, 128, 128); x.font = '22px serif'; x.globalAlpha = .35; for (let i = 0; i < 6; i++) x.fillText('🐾', (i % 3) * 44 + (Math.floor(i / 3) % 2) * 20, Math.floor(i / 3) * 64 + 40); }, [6, 2]);
+    const REF = cuarto(RX, RZ, 24, 17, 4.2, new THREE.MeshLambertMaterial({ map: tAzulejo('#f1e6d6', '#e3d3bb', [8, 6]) }), new THREE.MeshLambertMaterial({ map: tPatitas }));
+    lucesCuarto([[RX - 6, RZ - 3], [RX + 6, RZ - 3], [RX, RZ + 4]], 4.2);
+    const mostrador = new THREE.Group(); malla(geo('caja', 4.4, 1.3, 1.1), '#ff9a3c', 0, .65, 0, mostrador); malla(geo('caja', 4.6, .1, 1.3), '#ffffff', 0, 1.35, 0, mostrador);
+    const cartelRef = new THREE.Mesh(geo('plano', 4.4, 1), new THREE.MeshBasicMaterial({ map: texTexto(['Adopciones 💞'], { w: 700, h: 160, tam: 80 }), transparent: true })); cartelRef.position.set(0, 3.3, -1.4); mostrador.add(cartelRef);
+    mostrador.position.set(RX + 7, 0, RZ + 3.2); S.add(mostrador); bloquear(RX + 4.8, RZ + 2.6, RX + 9.2, RZ + 3.8, .3);
+    npc(crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'chongo' }), RX + 7, RZ + 2, 0, 'Encargada');
+    const mascotasRef = [];
+    function crearMascota(tipo, lookId) {
+      const L = tipo === 'perro' ? PERROS : GATOS, look = L.find(x => x.id === lookId) || L[0];
+      const g = MN.cuadrupedo(Object.assign({}, look.o, { esc: (tipo === 'perro' ? .65 * 1.25 : .55 * .85) * look.esc }));
+      return g;
+    }
+    PERROS.forEach((p, i) => {
+      const x = RX - 10 + i * 2.6, z = RZ - 6.2;
+      const corral = new THREE.Group(); for (const [w, d, ox, oz] of [[2.3, .08, 0, -1.1], [.08, 2.2, -1.15, 0], [.08, 2.2, 1.15, 0]]) malla(geo('caja', w, .9, d), '#c9ced8', ox, .45, oz, corral);
+      const cama = malla(geo('cil', .8, .8, .2, 18), '#7fb2ec', 0, .1, -.2, corral); const plato = malla(geo('cil', .22, .18, .12, 12), '#ff6f91', .7, .06, .5, corral);
+      corral.position.set(x, 0, z); S.add(corral); bloquear(x - 1.15, z - 1.1, x + 1.15, z + 1.1, .25);
+      const an = crearMascota('perro', p.id); const w = new THREE.Group(); w.add(an); w.position.set(x, .2, z); w.rotation.y = -Math.PI / 2 + Math.PI; S.add(w);
+      const lab = M.etiqueta(p.n, false); lab.position.y = 1.8; lab.scale.multiplyScalar(.65); w.add(lab);
+      mascotasRef.push({ tipo: 'perro', look: p, w, x, z: z + 2 });
+    });
+    GATOS.forEach((p, i) => {
+      const x = RX + 1.4 + i * 2.1, z = RZ - 6.4, alto = i % 2 ? 1.1 : .35;
+      const torre = new THREE.Group(); malla(geo('cil', .12, .12, alto, 8), '#d8c49a', 0, alto / 2, 0, torre); malla(geo('cil', .7, .7, .14, 16), '#c98bff', 0, alto, 0, torre); malla(geo('caja', 1.6, .1, 1.6), '#a8763e', 0, .05, 0, torre);
+      torre.position.set(x, 0, z); S.add(torre); bloquear(x - .8, z - .8, x + .8, z + .8, .25);
+      const an = crearMascota('gato', p.id); const w = new THREE.Group(); w.add(an); w.position.set(x, alto + .07, z); w.rotation.y = Math.PI / 2; S.add(w);
+      const lab = M.etiqueta(p.n, true); lab.position.y = 1.2; lab.scale.multiplyScalar(.6); w.add(lab);
+      mascotasRef.push({ tipo: 'gato', look: p, w, x, z: z + 1.9 });
+    });
+    const tPiso2 = new THREE.Mesh(geo('plano', 4, 1.2), new THREE.MeshBasicMaterial({ map: texTexto(['🐶 Perritos', '🐱 Gatitos'], { w: 512, h: 160, tam: 50 }), transparent: true })); tPiso2.position.set(RX, 3.4, RZ - 8.3); S.add(tPiso2);
+    M.animar((t) => { for (const [i, m] of mascotasRef.entries()) { const h = m.w.children[0]; h.rotation.z = Math.sin(t * 2 + i) * .05; if (h.userData.cabeza) h.userData.cabeza.rotation.y = Math.sin(t * 1.3 + i) * .4; } });
+    function pintarRefugio() { for (const m of mascotasRef) { const l = st()['_look_' + m.tipo]; m.w.visible = !(l && l.id === m.look.id && etapa() > (m.tipo === 'perro' ? 0 : 1)); } }
+
+    /* ----- El supermercado ----- */
+    const SX = 186, SZ = -42, SW = 30, SD = 23, SALTO = 4.8;
+    const SUP = cuarto(SX, SZ, SW, SD, SALTO, new THREE.MeshLambertMaterial({ map: tAzulejo('#eef0f3', '#d9dde4', [12, 9]) }), mat('#fbfbf7'));
+    lucesCuarto([[SX - 9, SZ - 6], [SX - 1, SZ - 6], [SX + 7, SZ - 6], [SX - 9, SZ + 3], [SX - 1, SZ + 3], [SX + 7, SZ + 3]], SALTO, 0xffffff);
+    const SECC = {
+      navidad: { n: 'Navidad 🎄', items: [['Chocolates', '🍫', 25, { feliz: 1 }, '#7a3e1a', 'caja'], ['Bastones de dulce', '🍬', 12, { feliz: 1 }, '#e0263d', 'caja'], ['Ponche en lata', '🍹', 30, { platos: 2 }, '#ff8c2e', 'bote'], ['Galletas navideñas', '🍪', 28, { platos: 1, feliz: 1 }, '#1f7a45', 'caja']] },
+      cereales: { n: 'Cereales 🥣', items: [['Cereal de chocolate', '🥣', 35, { platos: 2 }, '#7a3e1a', 'caja'], ['Cereal de miel', '🍯', 32, { platos: 2 }, '#f2b632', 'caja'], ['Avena', '🌾', 22, { platos: 1 }, '#d8c49a', 'bote'], ['Granola', '🥜', 38, { platos: 2 }, '#b5653a', 'caja']] },
+      pan: { n: 'Panadería 🍞', items: [['Pan de caja', '🍞', 30, { platos: 2 }, '#f4d9a8', 'bolsa'], ['Conchas', '🥯', 18, { platos: 1 }, '#ff8fb8', 'bolsa'], ['Bolillos', '🥖', 12, { platos: 1 }, '#e3a85a', 'bolsa'], ['Galletas', '🍪', 18, { platos: 1 }, '#c97a3a', 'caja']] },
+      despensa: { n: 'Despensa 🥫', items: [['Arroz', '🍚', 25, { ingredientes: 1 }, '#ffffff', 'bolsa'], ['Frijoles', '🫘', 22, { ingredientes: 1 }, '#6e3a1f', 'bolsa'], ['Pasta', '🍝', 15, { ingredientes: 1 }, '#f4d35e', 'bolsa'], ['Atún', '🐟', 20, { ingredientes: 1 }, '#3f6fd8', 'bote']] },
+      bebes: { n: 'Bebés 👶', items: [['Pañales', '🧷', 35, { panales: 8 }, '#7fb2ec', 'caja'], ['Fórmula', '🍼', 60, { leche: 5 }, '#ffd1e6', 'bote'], ['Papilla', '🥣', 15, { platos: 1 }, '#ffe08a', 'bote'], ['Toallitas', '🧻', 18, { feliz: 1 }, '#ffffff', 'bolsa']] },
+      mascotas: { n: 'Mascotas 🐾', items: [['Croquetas de perro', '🦴', 30, { croquetas: 6 }, '#d9822b', 'bolsa'], ['Comida de gato', '🐟', 25, { pescados: 3 }, '#8a5cd6', 'bote'], ['Premios', '🦴', 15, { croquetas: 2 }, '#e0263d', 'bolsa'], ['Juguete de mascota', '🎾', 20, { feliz: 1 }, '#2fbf71', 'caja']] },
+      lacteos: { n: 'Lácteos 🥛', items: [['Leche', '🥛', 28, { leche: 2 }, '#ffffff', 'bote'], ['Yogur', '🍓', 12, { platos: 1 }, '#ff8fb8', 'bote'], ['Queso', '🧀', 40, { ingredientes: 1 }, '#ffd34d', 'caja'], ['Mantequilla', '🧈', 25, { ingredientes: 1 }, '#fff3c4', 'caja']] },
+      carnes: { n: 'Carnes 🍗', items: [['Pollo', '🍗', 70, { ingredientes: 2 }, '#f4d9a8', 'caja'], ['Carne', '🥩', 90, { ingredientes: 2 }, '#c0392b', 'caja'], ['Huevos', '🥚', 35, { ingredientes: 1 }, '#fff4e2', 'caja'], ['Jamón', '🥓', 30, { platos: 1 }, '#ff9eb0', 'caja']] },
+      frutas: { n: 'Frutas y verduras 🍎', items: [['Manzanas', '🍎', 20, { platos: 1 }, '#e0263d', 'fruta'], ['Plátanos', '🍌', 15, { platos: 1 }, '#ffd34d', 'fruta'], ['Naranjas', '🍊', 18, { platos: 1 }, '#ff8c2e', 'fruta'], ['Verduras', '🥕', 20, { ingredientes: 1 }, '#2fbf71', 'fruta']] },
+    };
+    // Cada producto con su etiqueta
+    const texProd = (c, e, n) => texCanvas(128, 128, (x) => { x.fillStyle = c; x.fillRect(0, 0, 128, 128); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillRect(8, 30, 112, 68); x.font = '40px serif'; x.textAlign = 'center'; x.fillText(e, 64, 74); x.fillStyle = '#22264a'; x.font = '900 15px Nunito, sans-serif'; x.fillText(n.split(' ')[0].slice(0, 10), 64, 94); });
+    const GEO_P = { caja: geo('caja', .5, .72, .32), bote: geo('cil', .19, .19, .5, 12), bolsa: geo('caja', .55, .5, .36), fruta: geo('esf', .14, 10, 8) };
+    const instancias = {};
+    const agregarProd = (sec, i, x, y, z, ry = 0) => { const k = sec + ':' + i; (instancias[k] = instancias[k] || []).push([x, y, z, ry]); };
+    const spotsSuper = [];   // dónde pararse para ver cada sección
+    function gondola(z, x1, x2, secSur, secNorte) {
+      const g = new THREE.Group(), L = x2 - x1, cx = (x1 + x2) / 2, gris = mat('#c9ced8'), blanco = mat('#f4f6f8');
+      malla(geo('caja', L, 2.6, .12), gris, 0, 1.4, 0, g); malla(geo('caja', L, .2, 1.5), blanco, 0, .1, 0, g);
+      for (const y of [.35, .95, 1.55, 2.15]) for (const s of [-1, 1]) malla(geo('caja', L, .05, .68), blanco, 0, y, s * .4, g);
+      for (const sx of [-1, 1]) malla(geo('caja', .1, 2.7, 1.5), '#e0263d', sx * L / 2, 1.35, 0, g);
+      g.position.set(cx, 0, z); g.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); S.add(g);
+      bloquear(x1, z - .75, x2, z + .75, .35);
+      for (const [s, sec] of [[1, secSur], [-1, secNorte]]) {
+        const its = SECC[sec].items, n = Math.floor(L / .62);
+        for (const [li, y] of [.38, .98, 1.58, 2.18].entries()) for (let k = 0; k < n; k++) { const i = Math.min(its.length - 1, Math.floor(k / n * its.length)); const f = its[i][5]; agregarProd(sec, i, x1 + .35 + k * .62, y + (f === 'bote' ? .25 : f === 'bolsa' ? .25 : .36), z + s * .42, s > 0 ? 0 : Math.PI); }
+        spotsSuper.push({ sec, x1, x2, z: z + s * 1.9 });
+        const cartel = new THREE.Mesh(geo('plano', 3.6, .7), new THREE.MeshBasicMaterial({ map: texTexto([SECC[sec].n], { w: 600, h: 120, tam: 60 }), transparent: true, side: THREE.DoubleSide })); cartel.position.set(cx, 3.1, z + s * .07); cartel.rotation.y = s > 0 ? 0 : Math.PI; S.add(cartel);
+      }
+    }
+    gondola(SZ + 1, SX - 12, SX + 5, 'navidad', 'cereales');
+    gondola(SZ - 3.6, SX - 12, SX + 5, 'pan', 'despensa');
+    gondola(SZ - 8.2, SX - 12, SX + 5, 'bebes', 'mascotas');
+    // Refrigeradores al fondo
+    for (const [sec, x1, x2] of [['lacteos', SX - 14, SX - 2], ['carnes', SX - 1.5, SX + 10]]) {
+      const L = x2 - x1, cx = (x1 + x2) / 2, z = SZ - 10.7;
+      malla(geo('caja', L, 3, 1), '#e8edf5', cx, 1.5, z, S); malla(geo('caja', L, 2.4, .04), mat('#cfe6ff', { op: .35, brillo: 140 }), cx, 1.55, z + .52, S);
+      malla(geo('caja', L, .3, 1.02), new THREE.MeshBasicMaterial({ color: 0xe0f4ff }), cx, 2.85, z, S, false);
+      bloquear(x1, z - .5, x2, z + .55, .35);
+      const its = SECC[sec].items, n = Math.floor(L / .62);
+      for (const y of [.5, 1.15, 1.8]) for (let k = 0; k < n; k++) { const i = Math.min(its.length - 1, Math.floor(k / n * its.length)); agregarProd(sec, i, x1 + .35 + k * .62, y + .3, z + .15); }
+      for (let k = 0; k <= L / 2; k++) malla(geo('caja', .05, 2.4, .05), '#c9ced8', x1 + k * 2, 1.55, z + .55, S);
+      spotsSuper.push({ sec, x1, x2, z: z + 1.9 });
+      const cartel = new THREE.Mesh(geo('plano', 3.6, .7), new THREE.MeshBasicMaterial({ map: texTexto([SECC[sec].n], { w: 600, h: 120, tam: 60 }), transparent: true })); cartel.position.set(cx, 3.5, z + .55); S.add(cartel);
+    }
+    // Frutas y verduras en huacales
+    { const z = SZ + 6.2, its = SECC.frutas.items;
+      its.forEach((it, i) => { const x = SX - 12.6 + i * 2.2; const h = new THREE.Group(); const cj = malla(geo('caja', 1.9, .7, 1.4), '#b98557', 0, .55, 0, h); cj.rotation.x = -.25; malla(geo('caja', .2, .9, 1.4), '#8a5a3c', -.95, .45, 0, h); malla(geo('caja', .2, .9, 1.4), '#8a5a3c', .95, .45, 0, h); h.position.set(x, 0, z); S.add(h); for (let k = 0; k < 18; k++) agregarProd('frutas', i, x - .7 + (k % 6) * .28, .95 + Math.floor(k / 6) * .08 - Math.floor(k / 6) * .15, z - .4 + Math.floor(k / 6) * .35); });
+      bloquear(SX - 13.6, z - .8, SX - 4.8, z + .8, .3); spotsSuper.push({ sec: 'frutas', x1: SX - 13.6, x2: SX - 4.8, z: z + 2 });
+      const cartel = new THREE.Mesh(geo('plano', 4, .8), new THREE.MeshBasicMaterial({ map: texTexto(['Frutas y verduras 🍎'], { w: 700, h: 130, tam: 60 }), transparent: true })); cartel.position.set(SX - 9.2, 3.2, z - .8); S.add(cartel); }
+    for (const [k, pos] of Object.entries(instancias)) {
+      const [sec, i] = k.split(':'), it = SECC[sec].items[+i], f = it[5];
+      const m = f === 'fruta' ? mat(it[4], { brillo: 60 }) : new THREE.MeshLambertMaterial({ map: texProd(it[4], it[1], it[0]) });
+      const im = new THREE.InstancedMesh(GEO_P[f], m, pos.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+      pos.forEach(([x, y, z, ry], n) => { q.setFromAxisAngle(V3(0, 1, 0), ry + (Math.random() - .5) * .1); m4.compose(V3(x, y, z), q, V3(1, 1, 1)); im.setMatrixAt(n, m4); });
+      S.add(im);
+    }
+    // Cajas para pagar, carritos y adornos
+    const CAJAS = [[SX + 8.5, SZ + 5.6], [SX + 12, SZ + 5.6]];
+    for (const [x, z] of CAJAS) { const c = new THREE.Group(); malla(geo('caja', 1.1, 1.1, 3), '#3b3f5c', 0, .55, 0, c); malla(geo('caja', .9, .06, 2.6), '#22264a', 0, 1.13, 0, c); malla(geo('caja', .5, .45, .4), '#c9ced8', 0, 1.4, -1, c); malla(geo('cil', .05, .05, 1.8, 6), '#c9ced8', .5, 2, -1.3, c); const n = new THREE.Mesh(geo('plano', .9, .5), new THREE.MeshBasicMaterial({ map: texTexto(['Caja ' + (x > SX + 10 ? 2 : 1)], { w: 256, h: 140, tam: 60 }) })); n.position.set(.5, 3, -1.3); c.add(n); c.position.set(x, 0, z); S.add(c); bloquear(x - .55, z - 1.5, x + .55, z + 1.5, .3); }
+    npc(crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'coletas' }), CAJAS[0][0] + 1.3, CAJAS[0][1] - .6, -Math.PI / 2, 'Cajera');
+    function carritoModelo() { const g = new THREE.Group(), m = mat('#c9ced8'); malla(geo('caja', 1, .06, 1.4), m, 0, .7, 0, g); for (const [w, h, d, x, z] of [[1, .6, .04, 0, .7], [1, .6, .04, 0, -.7], [.04, .6, 1.4, .5, 0], [.04, .6, 1.4, -.5, 0]]) malla(geo('caja', w, h, d), m, x, 1, z, g); malla(geo('cil', .03, .03, 1, 6), '#e0263d', 0, 1.45, -.85, g).rotation.z = Math.PI / 2; for (const x of [-.4, .4]) for (const z of [-.6, .6]) malla(geo('esf', .09, 8, 6), '#22264a', x, .09, z, g); return g; }
+    for (let i = 0; i < 4; i++) { const c = carritoModelo(); c.position.set(SX - 13.6 + i * .45, 0, SZ + 9.6); c.rotation.y = Math.PI / 2; S.add(c); }
+    bloquear(SX - 14.4, SZ + 8.8, SX - 11.6, SZ + 10.4, .2);
+    const arbS = crearObjeto('arbolnav'); arbS.position.set(SX + 11, 0, SZ - 3); S.add(arbS); bloquear(SX + 10, SZ - 4, SX + 12, SZ - 2, .3);
+    for (const [x, z, c] of [[SX + 10, SZ - 1.6, '#e0263d'], [SX + 12, SZ - 1.8, '#3f6fd8']]) { const r = MN.regalo(c, mat('#ffd34d'), .6); r.position.set(x, 0, z); S.add(r); }
+    const bienv = new THREE.Mesh(geo('plano', 6, 1), new THREE.MeshBasicMaterial({ map: texTexto(['¡Feliz Navidad! 🎄 Súper'], { w: 900, h: 150, tam: 70 }), transparent: true })); bienv.position.set(SX, 4, SZ + 11.2); bienv.rotation.y = Math.PI; S.add(bienv);
+
+    /* ----- Entrar y salir ----- */
+    const INTERIOR = { refugio: { c: REF, n: 'Refugio de mascotas 🐾' }, super: { c: SUP, n: 'Súper 🛒' } };
+    let adentro = null, salidaAuto = null, carrito = [], carroEnMano = null;
+    function entrar(id) {
+      if (manejando) { salidaAuto = idDe(manejando); bajarAuto(); } else salidaAuto = null;
+      adentro = id; const { c, n } = INTERIOR[id]; parar(yo);
+      const ez = c.puerta[1] - (id === 'super' ? 5.4 : 4.5), ex = c.puerta[0] + (id === 'super' ? -3 : 0);
+      yo.raiz.position.set(ex, 0, ez); yo.raiz.rotation.y = Math.PI;
+      M.cam.target.set(ex, 1.7, ez); M.cam.yaw = 0; M.cam.dist = 7; M.cam.pitch = .45;
+      if (id === 'refugio') pintarRefugio();
+      M.sonar('campana'); M.aviso(id === 'super' ? '🛒 ¡Bienvenidos al súper! Toma un carrito en la entrada' : '🐾 ¡Bienvenidos al refugio! Acércate a los animalitos para conocerlos', 3500);
+    }
+    function salir() {
+      if (adentro === 'super' && carrito.length) { M.aviso('🧾 Primero paga en la caja (o deja el carrito vacío)', 3000); M.sonar('error'); return; }
+      soltarCarrito();
+      const t = TIENDA[adentro]; adentro = null;
+      const a = salidaAuto && AUTOS[salidaAuto], x = a ? a.x - 2 : t.x, z = a ? a.z + 2.6 : CALLE_Z + 5;
+      yo.raiz.position.set(x, 0, z); M.cam.target.set(x, 1.7, z); M.cam.yaw = Math.PI; M.cam.dist = 10;
+    }
+    function tomarCarrito() { if (carroEnMano) return; carroEnMano = carritoModelo(); carroEnMano.position.set(0, 0, 1.3); carroEnMano.scale.setScalar(.9); yo.raiz.add(carroEnMano); M.sonar('pop'); M.aviso('🛒 ¡Listo! Recorre los pasillos y escoge lo que quieras'); }
+    function soltarCarrito() { if (carroEnMano) { yo.raiz.remove(carroEnMano); carroEnMano = null; } carrito = []; }
+    function pintarCarrito() {
+      if (!carroEnMano) return; for (const o of carroEnMano.children.filter(o => o.userData.prod)) carroEnMano.remove(o);
+      let n = 0; for (const c of carrito) for (let k = 0; k < c.cant && n < 18; k++, n++) { const it = SECC[c.sec].items[c.i]; const b = malla(geo('caja', .28, .3, .22), it[4], -.3 + (n % 3) * .3, .9 + Math.floor(n / 9) * .3, -.45 + (Math.floor(n / 3) % 3) * .45, carroEnMano); b.userData.prod = 1; }
+    }
+    const totalCarrito = () => carrito.reduce((s, c) => s + SECC[c.sec].items[c.i][2] * c.cant, 0);
+    function verSeccion(sec) {
+      if (!carroEnMano) { M.aviso('🛒 Primero toma un carrito en la entrada'); return; }
+      const S2 = SECC[sec], p = $('tienda'); p.hidden = false;
+      const fila = (it, i) => { const c = carrito.find(x => x.sec === sec && x.i === i); return `<button data-i="${i}"><span>${it[1]}</span><b>${it[0]}</b><small>$${it[2]}${c ? ` · en carrito: ${c.cant}` : ''}</small></button>`; };
+      p.innerHTML = `<div class="caja"><h3>${S2.n}</h3><p>🛒 ${carrito.reduce((s, c) => s + c.cant, 0)} cosas · $${totalCarrito()} · 💵 Tienen $${inv().dinero}</p><div class="lista">${S2.items.map(fila).join('')}</div><button class="cerrar">Seguir comprando</button></div>`;
+      p.querySelector('.cerrar').onclick = () => { p.hidden = true; };
+      p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; const c = carrito.find(x => x.sec === sec && x.i === i); if (c) c.cant++; else carrito.push({ sec, i, cant: 1 }); M.sonar('poner'); M.accion(yo, 'recoge', .9); pintarCarrito(); verSeccion(sec); });
+    }
+    function pagar() {
+      const p = $('tienda'), total = totalCarrito(); p.hidden = false;
+      p.innerHTML = `<div class="caja"><h3>Caja 🧾</h3><p>💵 Tienen $${inv().dinero}</p><div style="font:800 14px var(--font);max-height:40vh;overflow:auto">${carrito.map(c => { const it = SECC[c.sec].items[c.i]; return `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #ddd"><span>${it[1]} ${it[0]} × ${c.cant}</span><b>$${it[2] * c.cant}</b></div>`; }).join('')}</div><p style="font-size:20px;margin-top:8px">Total: <b>$${total}</b></p><button class="cerrar" id="bPagar" style="background:var(--verde)">💳 Pagar</button><button class="cerrar" id="bVaciar" style="background:#8a8aa5">Dejar todo en su lugar</button></div>`;
+      $('bVaciar').onclick = () => { carrito = []; pintarCarrito(); p.hidden = true; };
+      $('bPagar').onclick = () => {
+        const efectos = { dinero: -total }; let feliz = false;
+        for (const c of carrito) for (const [k, v] of Object.entries(SECC[c.sec].items[c.i][3])) { if (k === 'feliz') feliz = true; else efectos[k] = (efectos[k] || 0) + v * c.cant; }
+        if (!gastar(efectos)) { M.aviso('No alcanza el dinero 😅 Quita algo o Lalito puede ir a trabajar 💼', 3500); M.sonar('error'); return; }
+        if (feliz) for (const a of Object.values(fam)) cambiar(a.m.id, { feliz: 100 });
+        carrito = []; pintarCarrito(); p.hidden = true; M.sonar('listo'); M.particulas('🛍️', yo.raiz.position.clone().setY(2.4), 8, .5);
+        M.aviso('🛍️ ¡Gracias por su compra! Ya está todo en la casa', 3000);
+      };
+    }
+    function confirmarAdopcion(tipo, look) {
+      const p = $('tienda'); p.hidden = false;
+      const n = tipo === 'perro' ? 'Scooby' : 'Michi';
+      p.innerHTML = `<div class="caja" style="text-align:center"><h3>${tipo === 'perro' ? '🐶' : '🐱'} ${look.n}</h3><p>Es ${look.d}. ¿Quieren que sea su ${tipo === 'perro' ? 'perrito' : 'gatito'}? Se va a llamar <b>${n}</b> 💞</p><button class="cerrar" id="bSi" style="background:var(--verde)">💞 ¡Sí, lo adoptamos!</button><button class="cerrar" id="bNo" style="background:#8a8aa5">Ver a los demás</button></div>`;
+      $('bNo').onclick = () => { p.hidden = true; };
+      $('bSi').onclick = () => { p.hidden = true; adoptar(tipo, look); };
     }
 
     /* ================= DÍA Y NOCHE ================= */
@@ -740,17 +944,33 @@ const VIDA = (() => {
           if (ninasEnCarro.length) op.push(c.hora >= KINDER_ABRE && c.hora < KINDER_SALE ? ['👋', 'Dejar a las niñas', () => accionKinder('dejar', ninasEnCarro.map(p => p.m.id))] : ['🔒', 'El kínder está cerrado', () => M.aviso('El kínder abre a las 8:00 y las niñas salen a la 1 🕐')]);
           else if (esperando.length) op.push(c.hora >= KINDER_SALE ? ['🎒', 'Recoger a las niñas', () => accionKinder('recoger', esperando.map(p => p.m.id))] : ['⏳', `Salen a la 1:00 pm`, () => M.aviso('Las niñas siguen en clases 📚 Salen a la 1:00 pm')]);
         }
-        for (const t of ['super', 'jugueteria', 'refugio']) if (cerca(t)) {
-          if (t === 'refugio' && e === 0) op.push(['🐶', 'Adoptar perrito', () => adoptar('perro')]);
-          else if (t === 'refugio' && e === 1) op.push(['🐱', 'Adoptar gatito', () => adoptar('gato')]);
-          else op.push(['🛒', `Entrar a ${TIENDA[t].n.split(' ')[0]}`, () => abrirTienda(TIENDA[t])]);
-        }
+        if (cerca('super')) op.push(['🛒', 'Entrar al súper', () => entrar('super')]);
+        if (cerca('refugio')) op.push(['🐾', 'Entrar al refugio', () => entrar('refugio')]);
+        if (cerca('jugueteria')) op.push(['🧸', 'Entrar a la juguetería', () => abrirTienda(TIENDA.jugueteria)]);
         if (cerca('hospital') && HISTORIA[e] && HISTORIA[e].parto) op.push(['🏥', '¡Llevarla al hospital!', () => accionParto()]);
         if (cerca('oficina') && M.PERFIL === 'lalito') op.push(c.hora >= 7 && c.hora < 18 ? ['💼', 'Entrar a trabajar', () => entrarTrabajo()] : ['🌙', 'La oficina está cerrada', () => M.aviso('La oficina abre de 7:00 am a 6:00 pm')]);
         op.push(['🚪', 'Bajarme', bajarAuto]);
         return op;
       }
       const p = yo.raiz.position;
+      if (adentro) {
+        const I = INTERIOR[adentro].c;
+        if (adentro === 'refugio') {
+          for (const m of mascotasRef) if (m.w.visible && Math.hypot(p.x - m.x, p.z - m.z) < 1.8) {
+            const puede = (m.tipo === 'perro' && e === 0) || (m.tipo === 'gato' && e === 1);
+            op.push(puede ? ['💞', `Escoger a ${m.look.n}`, () => confirmarAdopcion(m.tipo, m.look)] : ['🐾', `Acariciar a ${m.look.n}`, () => { M.accion(yo, 'recoge', 1.4); M.particulas('💞', V3(m.x, 1.4, m.z - 1.8), 6, .4); }]);
+            break;
+          }
+          if (Math.hypot(p.x - RX - 7, p.z - RZ - 4.6) < 2.4) op.push(['🦴', 'Comprar croquetas', () => abrirTienda(TIENDA.refugio)]);
+        } else {
+          if (!carroEnMano && Math.hypot(p.x - SX + 12.6, p.z - SZ - 9.6) < 3) op.push(['🛒', 'Tomar un carrito', tomarCarrito]);
+          for (const sp of spotsSuper) if (p.x > sp.x1 - .5 && p.x < sp.x2 + .5 && Math.abs(p.z - sp.z) < 1.4) { op.push(['🛍️', `Ver ${SECC[sp.sec].n}`, () => verSeccion(sp.sec)]); break; }
+          if (carrito.length && CAJAS.some(([x, z]) => Math.abs(p.x - x + 1.3) < 1.4 && Math.abs(p.z - z) < 2.2)) op.push(['💳', `Pagar $${totalCarrito()}`, pagar]);
+        }
+        if (Math.hypot(p.x - I.puerta[0], p.z - I.puerta[1]) < 2.6) op.push(['🚪', 'Salir', salir]);
+        return op;
+      }
+      for (const t of ['super', 'refugio']) if (Math.hypot(p.x - TIENDA[t].x, p.z - FRENTE_Z + 1.2) < 3.5) op.push(['🚪', `Entrar ${t === 'super' ? 'al súper' : 'al refugio'}`, () => entrar(t)]);
       for (const [id, a] of Object.entries(AUTOS)) if (Math.hypot(p.x - a.x, p.z - a.z) < 4.2) op.push(['🚗', `Subir al ${id === 'familiar' ? 'familiar' : 'deportivo'}`, () => subirAuto(id)]);
       if (Math.hypot(p.x - MUELLE[0] + 2, p.z - MUELLE[1]) < 2.6) op.push(['🎣', 'Pescar', pescar]);
       if (Math.hypot(p.x - ESTUFA[0], p.z - ESTUFA[1] - .6) < 2) op.push(['🍳', 'Cocinar', cocinar]);
@@ -920,7 +1140,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
+    VIDA._dbg = { entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
