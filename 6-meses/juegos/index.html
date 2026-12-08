@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Nuestra Navidad 3D 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root { --rojo: #d7263d; --verde: #1f7a45; --oro: #f2c35b; --ink: #22264a; --font: 'Nunito', system-ui, sans-serif; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; font-family: var(--font); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+#lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.capa { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; overflow-y: auto; touch-action: pan-y;
+  background: radial-gradient(circle at 20% 15%, rgba(255,255,255,.12) 0 90px, transparent 91px), radial-gradient(circle at 80% 70%, rgba(242,195,91,.12) 0 120px, transparent 121px), linear-gradient(160deg, #1f6b42, #0f3a24); color: #fff; }
+.capa h1 { margin: 0 0 4px; font: 700 clamp(44px, 12vw, 64px)/1 'Caveat', cursive; text-align: center; color: #fff; text-shadow: 0 3px 0 var(--rojo); }
+.capa .sub { margin: 0 0 22px; text-align: center; color: #d8f0e0; font-weight: 600; }
+.perfiles { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.perfiles button { width: 150px; padding: 18px 10px; border-radius: 22px; border: 3px solid #fff; font: 900 20px var(--font); color: #fff; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+.perfiles button span { display: block; font-size: 52px; margin-bottom: 6px; }
+.perfiles .ella { background: #ff6fa6; } .perfiles .el { background: #3f6fd8; }
+.juegos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 520px; }
+.juegos button { position: relative; text-align: left; padding: 16px 14px 14px; border-radius: 20px; border: 3px solid #fff; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); font-family: var(--font); }
+.juegos button:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.juegos .e { font-size: 42px; display: block; line-height: 1.1; }
+.juegos b { display: block; font-size: 17px; font-weight: 900; margin-top: 6px; }
+.juegos small { display: block; font-size: 12.5px; color: #5d6186; font-weight: 600; margin-top: 2px; line-height: 1.3; }
+.juegos .ancho { grid-column: 1 / -1; background: linear-gradient(135deg, #fff, #ffe9f2); }
+.juegos .chip { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 900; background: #3cb371; color: #fff; border-radius: 999px; padding: 3px 8px; }
+.enlinea-menu { margin: 16px 0 0; min-height: 24px; font-weight: 800; color: #fff3c4; text-align: center; }
+.cambiar { margin-top: 14px; background: none; border: 0; color: #d8f0e0; text-decoration: underline; font: 700 14px var(--font); cursor: pointer; }
+.volverPag { margin-top: 10px; color: #fff3c4; font-weight: 800; }
+#errorCarga { color: #ffd1d6; font-weight: 800; margin-top: 12px; }
+
+/* Interfaz del juego */
+#ui { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+#barra { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 0; pointer-events: none; }
+#barra > * { pointer-events: auto; }
+#bVolver { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; background: var(--rojo); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 3px 0 rgba(0,0,0,.25); cursor: pointer; }
+#titulo { font: 900 17px var(--font); color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); flex: 1; line-height: 1.15; }
+#titulo small { display: block; font-size: 12px; color: #fff3c4; }
+#enLinea { font: 800 12px var(--font); background: #3cb371; color: #fff; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+#extra { position: absolute; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px); font: 900 14px var(--font); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 8px 14px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+#pasos { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 66px); transform: translateX(-50%); }
+.paso { font: 900 17px var(--font); background: var(--oro); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 12px 20px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; animation: late 1.2s ease-in-out infinite; white-space: nowrap; }
+@keyframes late { 50% { transform: scale(1.06); } }
+#abajo { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 8px); background: linear-gradient(transparent, rgba(15,20,40,.55) 30%); }
+#pista { margin: 0 12px 6px; font: 800 14px var(--font); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); line-height: 1.35; min-height: 19px; }
+#pista b { color: #fff3c4; }
+.barra { display: inline-block; vertical-align: middle; width: 38px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.35); margin: 0 6px 0 2px; overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: 4px; }
+#contador { position: absolute; right: 12px; bottom: calc(100% + 4px); font: 900 13px var(--font); color: #fff; background: rgba(34,38,74,.75); border-radius: 999px; padding: 4px 10px; }
+#contador:empty { display: none; }
+#tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 10px 6px; scrollbar-width: none; touch-action: pan-x; }
+#tabs button { flex: none; font: 800 13px var(--font); border: 2px solid #fff; background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+#tabs button.on { background: #fff; color: var(--rojo); }
+#bandeja { display: flex; gap: 8px; overflow-x: auto; padding: 4px 10px 2px; scrollbar-width: none; touch-action: pan-x; }
+#bandeja::-webkit-scrollbar, #tabs::-webkit-scrollbar { display: none; }
+.pieza { flex: none; width: 84px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; border-radius: 16px; border: 3px solid #fff; background: rgba(255,255,255,.94); color: var(--ink); cursor: pointer; font-family: var(--font); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.pieza.grande { width: 200px; }
+.pieza .e { font-size: 32px; line-height: 1; }
+.pieza .n { font-size: 11.5px; font-weight: 800; line-height: 1.15; text-align: center; }
+.pieza.on { background: var(--oro); border-color: var(--ink); transform: translateY(-3px); }
+.pieza.mal { animation: tiembla .3s; background: #ffd1d6; }
+@keyframes tiembla { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#selBar { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 6px; box-shadow: 0 4px 0 var(--ink); white-space: nowrap; }
+#selBar span { font: 900 14px var(--font); padding: 0 6px; }
+#selBar button { font: 900 13px var(--font); border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; background: #eef1ff; color: var(--ink); }
+#selBar #selQuitar { background: #ffd1d6; color: #a1122a; }
+#aviso { position: fixed; z-index: 20; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 120px); transform: translate(-50%, -20px); opacity: 0; transition: .25s; background: #fff; color: var(--ink); font: 900 15px var(--font); padding: 10px 16px; border-radius: 16px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); pointer-events: none; max-width: 88vw; text-align: center; }
+#aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="ui" hidden>
+  <div id="barra"><button id="bVolver" aria-label="Volver">‹</button><div id="titulo"></div><span id="enLinea" hidden></span></div>
+  <button id="extra" hidden></button>
+  <div id="pasos" hidden></div>
+  <div id="selBar" hidden><span id="selNombre"></span><button id="selGirar">↻ Girar</button><button id="selQuitar">🗑️ Quitar</button><button id="selListo">✓</button></div>
+  <div id="abajo"><span id="contador"></span><p id="pista"></p><div id="tabs"></div><div id="bandeja"></div></div>
+</div>
+<div id="aviso"></div>
+
+<!-- ¿Quién eres? -->
+<section class="capa" id="cQuien">
+  <h1>Nuestra Navidad 🎄</h1>
+  <p class="sub">Juegos para jugar los dos al mismo tiempo, cada quien desde su celular 💞</p>
+  <p class="sub" style="margin-bottom:12px">¿Quién eres?</p>
+  <div class="perfiles"><button class="ella" data-p="brittani"><span>🐝</span>Brittybee</button><button class="el" data-p="lalito"><span>🧢</span>Lalito</button></div>
+  <a class="volverPag" href="../">← Volver a tus 6 meses</a>
+</section>
+
+<!-- Menú de juegos -->
+<section class="capa" id="cMenu" hidden>
+  <h1>Nuestra Navidad 🎄</h1>
+  <p class="sub" id="hola"></p>
+  <div class="juegos">
+    <button data-j="nacimiento"><span class="e">⭐</span><b>Nuestro nacimiento</b><small>Pongan juntos a la Sagrada Familia, los Reyes, los animalitos y el lago de aluminio</small></button>
+    <button data-j="jengibre"><span class="e">🍪</span><b>Casa de jengibre</b><small>Hornéenla, ármenla y llénenla de dulces</small></button>
+    <button data-j="cocina"><span class="e">🍲</span><b>Cena de Navidad</b><small>Cocinen ponche, romeritos, bacalao, pozole… y cenen juntos</small></button>
+    <button data-j="casa"><span class="e">🎄</span><b>Adornar nuestra casa</b><small>El árbol, las luces, los calcetines y los regalos</small></button>
+    <button data-j="vida" class="ancho"><span class="e">👨‍👩‍👧‍👧</span><b>Nuestra vida</b><small>Nuestras 3 niñas, el gatito y el perrito: llévalas al kínder, báñalas, cambia pañales, ve a trabajar…</small></button>
+  </div>
+  <p class="enlinea-menu" id="enLineaMenu"></p>
+  <button class="cambiar" id="cambiarPerfil">Cambiar de jugador</button>
+  <a class="volverPag" href="../">← Volver a tus 6 meses</a>
+</section>
+<section class="capa" id="cCarga" hidden><h1>🎄</h1><p class="sub" id="txtCarga">Cargando la Navidad…</p><p id="errorCarga" hidden>No se pudo cargar 😢 Revisa tu internet e intenta otra vez.</p></section>
+
+<script>
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ver = (id) => { for (const c of ['cQuien', 'cMenu', 'cCarga']) $(c).hidden = c !== id; };
+  const cargar = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
+  const V = '?v=1';
+  let listo = false;
+  async function arrancar() {
+    ver('cCarga');
+    try {
+      if (!window.THREE) await cargar('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+      await cargar('../../reino-dulce/nube.js' + V); NUBE.conectar();
+      await cargar('../../reino-dulce/datos.js' + V);
+      await cargar('../../reino-dulce/modelos.js' + V);
+      for (const f of ['motor.js', 'modelos-navidad.js', 'escenas.js', 'vida.js']) await cargar(f + V);
+      try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) { }
+      listo = true; menu();
+    } catch (e) { console.error(e); $('errorCarga').hidden = false; setTimeout(() => location.reload(), 4000); }
+  }
+  function menu() {
+    M.limpiar(); M.entrarEscena('menu'); M.scene.background = new THREE.Color('#14462c');
+    $('ui').hidden = true; ver('cMenu');
+    const ella = M.PERFIL !== 'lalito';
+    $('hola').textContent = ella ? '¡Hola, Brittybee! 🐝 ¿A qué jugamos?' : '¡Hola, Lalito! 🧢 ¿A qué jugamos?';
+  }
+  const TITULOS = { nacimiento: ['⭐ Nuestro nacimiento', 'Navidad 2026'], jengibre: ['🍪 Casa de jengibre', 'Navidad 2026'], cocina: ['🍲 Cena de Navidad', 'Navidad 2026'], casa: ['🎄 Adornar nuestra casa', 'Navidad 2026'], vida: ['👨‍👩‍👧‍👧 Nuestra vida', 'Nuestra familia 💞'] };
+  function jugar(j) {
+    for (const id of ['extra', 'pasos', 'selBar', 'tabs']) $(id).hidden = true;
+    $('bandeja').innerHTML = ''; $('bandeja').onclick = null; $('bandeja').dataset.h = ''; $('contador').textContent = ''; $('pista').textContent = '';
+    $('titulo').innerHTML = `${TITULOS[j][0]}<small>${TITULOS[j][1]}</small>`;
+    ver(null); $('ui').hidden = false;
+    if (j === 'vida') VIDA.iniciar(); else ESCENAS[j]();
+    M.sonar('campana');
+  }
+  document.querySelectorAll('.perfiles button').forEach(b => b.onclick = () => { localStorage.setItem('n6-perfil', b.dataset.p); if (listo) location.reload(); else arrancar(); });
+  document.querySelectorAll('.juegos button').forEach(b => b.onclick = () => jugar(b.dataset.j));
+  $('bVolver').onclick = menu;
+  $('cambiarPerfil').onclick = () => ver('cQuien');
+  setInterval(() => {
+    if (!listo) return;
+    const on = M.enLinea(), n = M.NOMBRES[M.otro.perfil];
+    $('enLineaMenu').textContent = on ? `🟢 ${n} está conectad${M.otro.perfil === 'lalito' ? 'o' : 'a'}${M.otro.escena && M.otro.escena !== 'menu' ? ' jugando' : ''} 💞` : `${n} no está conectad${M.otro.perfil === 'lalito' ? 'o' : 'a'} ahorita`;
+    document.querySelectorAll('.juegos button').forEach(b => { const c = b.querySelector('.chip'); const aqui = on && M.otro.escena === b.dataset.j; if (aqui && !c) b.insertAdjacentHTML('beforeend', `<span class="chip">👥 ${n}</span>`); if (!aqui && c) c.remove(); });
+  }, 1000);
+  if (localStorage.getItem('n6-perfil')) arrancar();
+})();
+</script>
+</body>
+</html>
