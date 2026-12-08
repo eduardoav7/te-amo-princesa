@@ -2,25 +2,125 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Felices 6 meses 💞</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felices 6 meses 🎄💞</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800;900&display=swap">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff3f6; color: #22264a; font: 400 18px/1.6 'Segoe UI', system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  h1 { margin: 0 0 8px; font-size: 40px; }
-  a { color: #e23d52; font-weight: 700; }
+:root { --rojo: #d7263d; --verde: #1f7a45; --oro: #f2c35b; --ink: #22264a; --crema: #fff8ec; --hand: 'Caveat', cursive; --font: 'Nunito', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 400 17px/1.55 var(--font); color: var(--ink); overflow-x: hidden;
+  background: radial-gradient(circle at 15% 8%, rgba(242,195,91,.25) 0 110px, transparent 111px), radial-gradient(circle at 90% 30%, rgba(255,255,255,.08) 0 160px, transparent 161px), linear-gradient(170deg, #1f6b42 0%, #14462c 55%, #0d2f1e 100%); background-attachment: fixed; }
+#nieve { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+main { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 92px) 18px 60px; display: flex; flex-direction: column; gap: 22px; }
+.luces { position: absolute; top: 0; left: 0; right: 0; height: 80px; z-index: 3; overflow: hidden; pointer-events: none; }
+.luces svg { width: 100%; min-width: 560px; height: 80px; display: block; }
+.foco { animation: foco 1.6s ease-in-out infinite; }
+@keyframes foco { 50% { opacity: .35; } }
+.sello { align-self: flex-start; font: 900 12px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--oro); border: 2px dashed var(--oro); border-radius: 6px; padding: 5px 10px; transform: rotate(-2deg); }
+h1 { margin: 0; font: 700 clamp(56px, 16vw, 78px)/.9 var(--hand); color: #fff; text-shadow: 0 4px 0 var(--rojo); }
+h1 small { display: block; font-size: .5em; color: #fff3c4; text-shadow: none; margin-top: 10px; }
+.intro { margin: 0; color: #d8f0e0; max-width: 42ch; }
+.dias { align-self: flex-start; display: flex; align-items: baseline; gap: 10px; background: var(--crema); border: 3px solid var(--ink); border-radius: 12px 18px 14px 16px; box-shadow: 4px 5px 0 var(--ink); padding: 10px 18px; transform: rotate(1deg); }
+.dias b { font: 700 48px/1 var(--hand); color: var(--rojo); }
+.dias span { font: 900 12.5px/1.25 var(--font); letter-spacing: .1em; text-transform: uppercase; color: #5d6186; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.tarjeta { position: relative; display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; padding: 14px; text-decoration: none; color: var(--ink); background: var(--crema); border: 3px solid var(--ink); border-radius: 10px 18px 12px 16px; box-shadow: 5px 6px 0 var(--ink); transition: transform .12s; }
+.tarjeta:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.lista li:nth-child(odd) .tarjeta { transform: rotate(-.7deg); } .lista li:nth-child(even) .tarjeta { transform: rotate(.7deg); }
+.icono { display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; font-size: 50px; border: 2.5px solid var(--ink); }
+.tarjeta h2 { margin: 0; font: 700 34px/.95 var(--hand); }
+.tarjeta p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.4; color: #5d6186; }
+.etq { display: inline-block; margin-bottom: 4px; font: 900 10.5px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--rojo); border-radius: 999px; padding: 4px 8px; }
+.tarjeta.grande { grid-template-columns: 1fr; padding: 0; overflow: hidden; }
+.tarjeta.grande .escena { display: block; width: 100%; height: auto; border-bottom: 3px solid var(--ink); background: #1b2050; }
+.tarjeta.grande .txt { padding: 12px 16px 16px; }
+.boton { display: inline-flex; margin-top: 10px; font: 900 15px/1 var(--font); color: #fff; background: var(--rojo); border: 2.5px solid var(--ink); border-radius: 999px; padding: 10px 16px; box-shadow: 2px 3px 0 var(--ink); }
+.firma { margin: 6px 0 0; text-align: center; font: 700 32px/1.1 var(--hand); color: #fff3c4; }
+.volver { color: #fff3c4; font-weight: 800; text-align: center; }
+/* Bloqueo hasta el 14 */
+#bloqueo { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; text-align: center; padding: 24px; background: linear-gradient(170deg, #1f6b42, #0d2f1e); color: #fff; }
+#bloqueo .c { font-size: 64px; }
+#bloqueo h2 { margin: 6px 0; font: 700 52px/1 var(--hand); }
+#bloqueo p { color: #d8f0e0; margin: 6px 0 18px; }
+#bloqueo .reloj { display: flex; gap: 10px; justify-content: center; }
+#bloqueo .reloj div { background: var(--crema); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 4px 0 var(--ink); padding: 8px 10px; min-width: 64px; }
+#bloqueo .reloj b { display: block; font: 700 40px/1 var(--hand); color: var(--rojo); }
+#bloqueo .reloj span { font: 900 10px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; color: #5d6186; }
+#bloqueo a { display: inline-block; margin-top: 22px; color: #fff3c4; font-weight: 800; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .foco { animation: none; } }
 </style>
 </head>
 <body>
+<div id="bloqueo" hidden>
+  <div><div class="c">🔒🎁</div><h2>Felices 6 meses</h2><p>Esta sorpresa se abre el 14 de diciembre 💞<br>Falta poquito, mi princesa</p>
+  <div class="reloj"><div><b id="rD">0</b><span>días</span></div><div><b id="rH">0</b><span>horas</span></div><div><b id="rM">0</b><span>min</span></div><div><b id="rS">0</b><span>seg</span></div></div>
+  <a href="../">← Volver a tu página</a></div>
+</div>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div class="luces" aria-hidden="true"><svg id="luces" viewBox="0 0 560 80" preserveAspectRatio="xMidYMin slice"></svg></div>
 <main>
-  <div style="font-size:48px" id="icono">🔒</div>
-  <h1>Felices 6 meses</h1>
-  <p id="msg">Esta sorpresa se abre el 14 de diciembre de 2026 💞</p>
-  <p><a href="../">← Volver a tu página</a></p>
+  <span class="sello">Para: Brittani · De: Eduardo</span>
+  <h1>Felices 6 meses<small>Nuestra primera Navidad juntos 🎄💞</small></h1>
+  <p class="intro">Medio año contigo, mi Brittybee 🐝. Este mes tu regalo es navideño: juegos para hacer juntos, cartas con mi voz, nuestro año en resumen y tu lista de deseos.</p>
+  <div class="dias"><b id="dias">0</b><span>días juntos<br>y contando 💞</span></div>
+  <ul class="lista">
+    <li><a class="tarjeta grande" href="juegos/">
+      <svg class="escena" viewBox="0 0 360 150" aria-hidden="true">
+        <defs><linearGradient id="cie" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2050"/><stop offset="1" stop-color="#4a5a9a"/></linearGradient></defs>
+        <rect width="360" height="150" fill="url(#cie)"/>
+        <g fill="#fff"><circle cx="30" cy="20" r="1.5"/><circle cx="80" cy="40" r="1"/><circle cx="130" cy="15" r="1.4"/><circle cx="240" cy="30" r="1.2"/><circle cx="300" cy="14" r="1.6"/><circle cx="340" cy="44" r="1"/></g>
+        <path d="M0 118 Q90 100 180 112 T360 108 V150 H0 Z" fill="#eef4ff"/>
+        <g stroke="#22264a" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M40 122 L78 70 L116 122 Z" fill="#9a6237"/><rect x="48" y="92" width="60" height="30" fill="#6e4426"/><circle cx="78" cy="58" r="7" fill="#ffd34d"/>
+          <path d="M148 126 V94 L176 70 L204 94 V126 Z" fill="#c07a3d"/><path d="M143 98 L176 66 L209 98" fill="none" stroke="#fff" stroke-width="5"/><rect x="168" y="106" width="16" height="20" fill="#6e3a1f"/><circle cx="160" cy="104" r="3" fill="#ff4d6d"/><circle cx="192" cy="104" r="3" fill="#2fbf71"/>
+          <path d="M250 128 L272 70 L294 128 Z" fill="#1f7a45"/><path d="M256 110 L288 110 M262 94 L282 94" stroke="#f2c35b" stroke-width="3"/><circle cx="272" cy="66" r="6" fill="#ffd34d"/>
+          <rect x="310" y="104" width="22" height="22" rx="3" fill="#d7263d"/><path d="M321 104 V126 M310 115 H332" stroke="#ffd34d" stroke-width="3"/>
+        </g>
+      </svg>
+      <div class="txt"><span class="etq">✨ Nuevo · en 3D</span><h2>Nuestra Navidad</h2><p>5 juegos para jugar los dos al mismo tiempo: el nacimiento, la casa de jengibre, la cena de Navidad, adornar nuestra casa y nuestra vida con las 3 niñas, el gatito y el perrito.</p><span class="boton">Jugar juntos 🎮</span></div></a></li>
+    <li><a class="tarjeta" href="wrapped/"><span class="icono" style="background:#1b2050">🎧</span><div><span class="etq" style="background:#8a5cd6">Nuestro 2026</span><h2>Nuestro Wrapped</h2><p>Nuestro medio año en números, canciones y momentos.</p></div></a></li>
+    <li><a class="tarjeta" href="cartas/"><span class="icono" style="background:#fde3ea">💌</span><div><span class="etq">Con mi voz</span><h2>Audio cartas</h2><p>Cartas que te grabé para que me escuches cuando quieras.</p></div></a></li>
+    <li><a class="tarjeta" href="deseos/"><span class="icono" style="background:#fff3c4">🎁</span><div><span class="etq" style="background:var(--verde)">Para Santa</span><h2>Lista de deseos</h2><p>Escribe lo que quieres para Navidad. Yo también hago la mía.</p></div></a></li>
+  </ul>
+  <p class="firma">Te amo, Eduardo 🎄</p>
+  <a class="volver" href="../">← Volver a tu página</a>
 </main>
 <script>
-  // Aún en preparación. Si alguien entra antes del 14 de diciembre, sigue bloqueada.
-  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  if (hoy >= new Date(2026, 11, 14)) { document.getElementById('icono').textContent = '🎁'; document.getElementById('msg').textContent = 'Tu sorpresa de 6 meses está en camino 💞'; }
+// Se abre solito el 14 de diciembre de 2026 (para revisarla antes: agrega ?previa al final de la dirección)
+const ABRE = new Date(2026, 11, 14), previa = /[?&]previa/.test(location.search);
+function reloj() {
+  const f = ABRE - Date.now();
+  if (f <= 0 || previa) { document.getElementById('bloqueo').hidden = true; return false; }
+  document.getElementById('bloqueo').hidden = false;
+  const s = Math.floor(f / 1000);
+  document.getElementById('rD').textContent = Math.floor(s / 86400); document.getElementById('rH').textContent = Math.floor(s % 86400 / 3600);
+  document.getElementById('rM').textContent = Math.floor(s % 3600 / 60); document.getElementById('rS').textContent = s % 60;
+  return true;
+}
+if (reloj()) { const iv = setInterval(() => { if (!reloj()) { clearInterval(iv); location.reload(); } }, 1000); }
+const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+document.getElementById('dias').textContent = Math.round((hoy - new Date(2026, 5, 14)) / 864e5);
+// Luces navideñas
+(() => {
+  const C = ['#ff4d6d', '#ffd34d', '#4dd2ff', '#7be37b', '#c98bff'];
+  let s = '<path d="M-10 16 Q60 48 140 24 T290 28 T440 22 T570 18" fill="none" stroke="#0d2f1e" stroke-width="2"/>';
+  for (let i = 0; i < 16; i++) { const x = 6 + i * 36, y = 22 + Math.sin(i * 1.3) * 9 + (i % 2 ? 9 : 3); s += `<rect x="${x - 4}" y="${y - 6}" width="8" height="6" rx="1.5" fill="#3b3f5c"/><ellipse class="foco" style="animation-delay:${(i % 4) * .4}s" cx="${x}" cy="${y + 8}" rx="6.5" ry="9.5" fill="${C[i % 5]}" stroke="#0d2f1e" stroke-width="1.4"/>`; }
+  document.getElementById('luces').innerHTML = s;
+})();
+// Nieve
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.getElementById('nieve'), x = cv.getContext('2d'); let W, H; const P = [];
+  const tam = () => { const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; x.setTransform(r, 0, 0, r, 0, 0); };
+  tam(); addEventListener('resize', tam);
+  for (let i = 0; i < 70; i++) P.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, v: .3 + Math.random() * .8, o: Math.random() * 6 });
+  (function f() { x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.85)';
+    for (const p of P) { p.y += p.v; p.o += .02; if (p.y > H + 5) { p.y = -5; p.x = Math.random() * W; } x.beginPath(); x.arc(p.x + Math.sin(p.o) * 12, p.y, p.r, 0, 7); x.fill(); }
+    requestAnimationFrame(f); })();
+})();
 </script>
 </body>
 </html>

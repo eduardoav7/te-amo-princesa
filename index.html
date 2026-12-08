@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tu página de cumpleaños 🎂</title>
+<title>Tu página navideña 🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap">
@@ -19,8 +19,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; color: var(--ink); overflow-x: hidden;
-  background-color: #fff3f6;
-  background-image: radial-gradient(circle at 20% 10%, rgba(255,214,102,.18) 0 120px, transparent 121px), radial-gradient(circle at 85% 40%, rgba(127,178,236,.16) 0 140px, transparent 141px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-color: #f6fbf7;
+  background-image: radial-gradient(circle at 20% 10%, rgba(215,38,61,.10) 0 120px, transparent 121px), radial-gradient(circle at 85% 40%, rgba(31,122,69,.10) 0 140px, transparent 141px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: auto, auto, 26px 26px, 26px 26px;
   font: 400 17px/1.6 var(--font-body);
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
@@ -106,7 +106,8 @@ html { overflow-x: clip; }
 .encabezado { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
 .pastelito { width: 96px; margin-bottom: 4px; }
 .pastelito svg { display: block; width: 100%; height: auto; }
-.llama { transform-origin: 50% 100%; animation: llama .5s ease-in-out infinite alternate; }
+.llama { transform-origin: 50% 50%; transform-box: fill-box; animation: brillaE 1.6s ease-in-out infinite alternate; }
+@keyframes brillaE { from { transform: scale(.9) rotate(-6deg); } to { transform: scale(1.1) rotate(6deg); } }
 @keyframes llama { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.88, 1.12) rotate(3deg); } }
 .velitas { display: flex; justify-content: center; gap: 14px; margin: 4px 0 -6px; }
 .velitas svg { width: 18px; height: auto; }
@@ -121,21 +122,20 @@ html { overflow-x: clip; }
 <div class="luces" aria-hidden="true"><svg id="luces" viewBox="0 0 560 90" preserveAspectRatio="xMidYMin slice"></svg></div>
 <main>
   <span class="sello">Para: Brittani · De: Eduardo</span>
-  <div class="banderines" aria-hidden="true"><i style="--c:#ff8fab"></i><i style="--c:#ffd24a"></i><i style="--c:#7fb2ec"></i><i style="--c:#9be0c4"></i><i style="--c:#c9a8ff"></i><i style="--c:#ff8fab"></i><i style="--c:#ffd24a"></i><i style="--c:#7fb2ec"></i><i style="--c:#9be0c4"></i><i style="--c:#c9a8ff"></i></div>
+  <div class="banderines" aria-hidden="true"><i style="--c:#d7263d"></i><i style="--c:#1f7a45"></i><i style="--c:#f2c35b"></i><i style="--c:#d7263d"></i><i style="--c:#1f7a45"></i><i style="--c:#f2c35b"></i><i style="--c:#d7263d"></i><i style="--c:#1f7a45"></i><i style="--c:#f2c35b"></i><i style="--c:#d7263d"></i></div>
   <div class="encabezado">
-    <h1>Bienvenida a tu página<span class="sub">¡Feliz cumpleaños, mi princesita! 🎂</span></h1>
+    <h1>Bienvenida a tu página<span class="sub">¡Feliz Navidad, mi princesita! 🎄</span></h1>
     <div class="pastelito" aria-hidden="true"><svg viewBox="0 0 100 110">
-      <ellipse cx="50" cy="100" rx="46" ry="7" fill="#e3e9f6"/>
-      <rect x="14" y="62" width="72" height="36" rx="8" fill="#ff8fab" stroke="#22264a" stroke-width="2.6"/>
-      <path d="M14 72 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" fill="#fff" stroke="#22264a" stroke-width="2.2"/>
-      <rect x="22" y="42" width="56" height="22" rx="6" fill="#fde3ea" stroke="#22264a" stroke-width="2.4"/>
-      <circle cx="34" cy="84" r="2.6" fill="#ffd24a"/><circle cx="50" cy="88" r="2.6" fill="#7fb2ec"/><circle cx="66" cy="84" r="2.6" fill="#9be0c4"/>
-      <g><rect x="33" y="22" width="6" height="20" rx="2" fill="#7fb2ec" stroke="#22264a" stroke-width="1.6"/><path class="llama" d="M36 6 q6 8 0 14 q-6 -6 0 -14 Z" fill="#ffb238"/></g>
-      <g><rect x="47" y="18" width="6" height="24" rx="2" fill="#ffd24a" stroke="#22264a" stroke-width="1.6"/><path class="llama" style="animation-delay:.2s" d="M50 2 q6 8 0 14 q-6 -6 0 -14 Z" fill="#ffb238"/></g>
-      <g><rect x="61" y="22" width="6" height="20" rx="2" fill="#ff8fab" stroke="#22264a" stroke-width="1.6"/><path class="llama" style="animation-delay:.35s" d="M64 6 q6 8 0 14 q-6 -6 0 -14 Z" fill="#ffb238"/></g>
+      <ellipse cx="50" cy="104" rx="40" ry="5" fill="#e3e9f6"/>
+      <rect x="42" y="86" width="16" height="16" rx="3" fill="#8a5a3c" stroke="#22264a" stroke-width="2.4"/>
+      <path d="M50 30 L84 88 H16 Z" fill="#1f7a45" stroke="#22264a" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M50 18 L76 64 H24 Z" fill="#279657" stroke="#22264a" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M28 80 Q50 70 74 76 M34 58 Q50 52 66 56" fill="none" stroke="#f2c35b" stroke-width="2.4"/>
+      <circle cx="36" cy="72" r="3.4" fill="#d7263d"/><circle cx="62" cy="80" r="3.4" fill="#7fb2ec"/><circle cx="56" cy="60" r="3" fill="#ff8fab"/><circle cx="42" cy="52" r="3" fill="#f2c35b"/><circle cx="66" cy="68" r="3" fill="#d7263d"/>
+      <path class="llama" d="M50 4 L53.5 12 L62 12.5 L55.5 18 L57.5 26 L50 21.5 L42.5 26 L44.5 18 L38 12.5 L46.5 12 Z" fill="#ffd24a" stroke="#22264a" stroke-width="1.8" stroke-linejoin="round"/>
     </svg></div>
   </div>
-  <p class="intro">Hoy celebramos tu vida 🎉 Aquí guardo todos los regalos que te he hecho. Escoge qué quieres abrir; puedes volver a esta página cuando quieras.</p>
+  <p class="intro">Ya llegó nuestra primera Navidad juntos 🎄 Aquí guardo todos los regalos que te he hecho. Escoge qué quieres abrir; puedes volver a esta página cuando quieras.</p>
   <div class="dias" aria-live="off"><b id="dias">0</b><span>días juntos<br>y contando <span class="corazon">💞</span></span></div>
 
   <ul class="lista" id="lista"></ul>
@@ -207,13 +207,13 @@ document.getElementById('lista').innerHTML = html;
 // ---- Fiesta: luces, globos y confeti ----
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 (() => {
-  const C = ['#ff5f87', '#ffd24a', '#7fb2ec', '#9be0c4', '#c9a8ff'];
+  const C = ['#d7263d', '#f2c35b', '#7fb2ec', '#1f7a45', '#9fc4e8'];
   let s = '<path d="M-10 18 Q60 52 140 26 T290 30 T440 24 T570 20" fill="none" stroke="#22264a" stroke-width="2"/>';
   for (let i = 0; i < 16; i++) { const x = 6 + i * 36, y = 24 + Math.sin(i * 1.3) * 10 + (i % 2 ? 10 : 4); const c = C[i % C.length];
     s += `<path d="M${x} ${y - 10} v6" stroke="#22264a" stroke-width="2"/><rect x="${x - 4}" y="${y - 6}" width="8" height="6" rx="1.5" fill="#5d6186"/><ellipse class="foco" style="color:${c};animation-delay:${(i % 4) * .45}s" cx="${x}" cy="${y + 8}" rx="7" ry="10" fill="${c}" stroke="#22264a" stroke-width="1.6"/>`; }
   document.getElementById('luces').innerHTML = s;
   const G = document.getElementById('globos');
-  for (let i = 0; i < 8; i++) { const c = C[i % C.length], izq = i % 2 === 0, x = izq ? 1 + (i * 7) % 14 : 78 + (i * 5) % 8;
+  for (let i = 0; i < 0; i++) { const c = C[i % C.length], izq = i % 2 === 0, x = izq ? 1 + (i * 7) % 14 : 78 + (i * 5) % 8;
     G.insertAdjacentHTML('beforeend', `<div class="globo" style="left:${x}%;animation-duration:${16 + (i * 3) % 9}s;animation-delay:-${i * 2.6}s;width:${44 + (i % 3) * 10}px"><svg viewBox="0 0 60 130"><path d="M30 76 q-8 18 4 30 q8 10 -2 24" fill="none" stroke="#5d6186" stroke-width="1.4"/><ellipse cx="30" cy="38" rx="26" ry="34" fill="${c}" stroke="#22264a" stroke-width="2"/><path d="M26 72 l4 6 l4 -6 Z" fill="${c}" stroke="#22264a" stroke-width="1.6"/><path d="M16 22 q6 -10 16 -10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/></svg></div>`); }
   if (quieto) return;
   const cv = document.getElementById('confeti'), x = cv.getContext('2d'); let W, H, P = [];
@@ -222,7 +222,7 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (let i = 0; i < 60; i++) P.push({ x: Math.random() * W, y: Math.random() * H, v: .4 + Math.random() * .9, a: Math.random() * 6, g: (Math.random() - .5) * .08, w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, c: C[i % C.length], o: Math.random() * 6 });
   (function f() { x.clearRect(0, 0, W, H);
     for (const p of P) { p.y += p.v; p.a += p.g; p.o += .03; const px = p.x + Math.sin(p.o) * 18; if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
-      x.save(); x.translate(px, p.y); x.rotate(p.a); x.scale(1, Math.cos(p.o * 2)); x.fillStyle = p.c; x.globalAlpha = .85; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }
+      x.save(); x.translate(px, p.y); x.rotate(p.a); x.fillStyle = p.c; x.globalAlpha = .75; x.font = `${p.h + 6}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('❄', 0, 0); x.restore(); }
     requestAnimationFrame(f); })();
 })();
 </script>

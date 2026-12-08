@@ -103,18 +103,32 @@ button:focus-visible { outline: 3px dashed var(--amarillo); outline-offset: 3px;
 .ayuda { margin: 0; max-width: 380px; text-align: center; font-size: 13px; color: #c9cdf2; }
 .volver { color: #fff; text-decoration: none; font: 800 15px/1 var(--font-body); background: #e23d52; border: 2.5px solid #0b0d22; border-radius: 999px; padding: 12px 18px; box-shadow: 0 4px 0 #0b0d22; }
 @media (prefers-reduced-motion: reduce) { .arr-logo.cae, .arr-start.ve, .arr-gato.ve, .item.sel::before, .carga-txt { animation: none; transform: none; opacity: 1; } }
+
+/* ---- Edición navideña ---- */
+:root { --cuerpo: #e5505f; --cuerpo-2: #c0263d; --sombra: #8e1f2c; }
+body { background: #0f3a24 radial-gradient(120% 80% at 50% 0%, #1f6b42 0%, #0f3a24 70%); }
+.logo { color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.logo span { color: #ffe08a; }
+.consola .gorro { position: absolute; top: -46px; right: -14px; width: 96px; transform: rotate(18deg); pointer-events: none; z-index: 3; }
+.copos { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.copos i { position: absolute; top: -20px; color: #fff; opacity: .8; animation: copo linear infinite; font-style: normal; }
+@keyframes copo { to { transform: translate(30px, 110vh) rotate(360deg); } }
+.navidad-tag { font: 800 13px var(--font-body); color: #ffe08a; letter-spacing: .04em; margin-top: -6px; }
+@media (prefers-reduced-motion: reduce) { .copos { display: none; } }
 </style>
 </head>
 <body>
 <div class="estrellas" aria-hidden="true"></div>
+<div class="copos" id="copos" aria-hidden="true"></div>
 
 <div class="consola">
+  <svg class="gorro" viewBox="0 0 100 80" aria-hidden="true"><path d="M12 62 Q40 4 82 18 Q70 40 74 60 Z" fill="#d7263d" stroke="#22264a" stroke-width="3"/><rect x="6" y="56" width="74" height="16" rx="8" fill="#fff" stroke="#22264a" stroke-width="3"/><circle cx="84" cy="18" r="9" fill="#fff" stroke="#22264a" stroke-width="3"/></svg>
   <div class="bisel">
     <span class="led" id="led"></span><span class="led-txt">POWER</span>
     <div class="pantalla" id="pantalla" role="application" aria-label="Pantalla de la consola. Usa las flechas para escoger un juego y A para jugar.">
       <div class="vista" id="vArranque">
         <div class="arr-logo" id="arrLogo">CONSOLA<br>MICHI</div>
-        <div class="arr-gato" id="arrGato">🐱</div>
+        <div class="arr-gato" id="arrGato">🐱🎄</div>
         <div class="arr-sub" id="arrSub">♥ DE LALITO PARA BRITTANI ♥</div>
         <div class="arr-start" id="arrStart">PRESIONA START</div>
       </div>
@@ -130,9 +144,10 @@ button:focus-visible { outline: 3px dashed var(--amarillo); outline-offset: 3px;
         <div class="carga-txt">CARGANDO…</div>
       </div>
     </div>
-    <p class="marca">CONSOLA MICHI <b>♥</b> COLOR</p>
+    <p class="marca">CONSOLA MICHI <b>♥</b> NAVIDAD</p>
   </div>
-  <div class="logo">Consola <span>Michi</span> 💞</div>
+  <div class="logo">Consola <span>Michi</span> 🎄</div>
+  <div class="navidad-tag" style="text-align:center">Edición navideña ❄️</div>
   <div class="controles">
     <div class="cruz" aria-label="Cruceta">
       <span class="centro"></span>
@@ -258,5 +273,6 @@ $('#selTxt').textContent = sonido ? 'SONIDO' : 'MUDO';
 window.addEventListener('pageshow', () => { ocupado = false; if (vista === 'carga') { mostrar('menu'); pintarMenu(); } });
 if (document.referrer.includes('/4-meses/')) { $('#led').classList.add('on'); mostrar('menu'); pintarMenu(); } else arrancar();
 </script>
+<script>(() => { const c = document.getElementById('copos'); for (let i = 0; i < 26; i++) { const e = document.createElement('i'); e.textContent = i % 3 ? '•' : '❄'; e.style.left = Math.random() * 100 + 'vw'; e.style.fontSize = (8 + Math.random() * 12) + 'px'; e.style.animationDuration = (7 + Math.random() * 8) + 's'; e.style.animationDelay = (-Math.random() * 12) + 's'; c.append(e); } })();</script>
 </body>
 </html>

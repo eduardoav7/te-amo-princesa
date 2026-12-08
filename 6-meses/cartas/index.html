@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audio cartas 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root { --rojo: #d7263d; --vino: #8e1f2c; --oro: #f2c35b; --ink: #22264a; --font: 'Nunito', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 600 16px/1.5 var(--font); color: var(--ink); background: radial-gradient(circle at 50% 0%, #2a3070, #12153a 70%); background-attachment: fixed; }
+main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 22px) 16px 70px; }
+a.volver { color: #fff3c4; font-weight: 800; text-decoration: none; }
+h1 { margin: 10px 0 2px; font: 700 58px/1 'Caveat', cursive; color: #fff; }
+.sub { margin: 0 0 22px; color: #c9cdf2; }
+.sobres { display: flex; flex-direction: column; gap: 26px; }
+.sobre { position: relative; width: 100%; aspect-ratio: 16 / 10; border: 0; padding: 0; background: none; cursor: pointer; perspective: 800px; }
+.sobre:nth-child(odd) { transform: rotate(-1.2deg); } .sobre:nth-child(even) { transform: rotate(1.2deg); }
+.cuerpo { position: absolute; inset: 0; border-radius: 10px; background: #fbf1e1; border: 3px solid var(--ink); box-shadow: 5px 6px 0 rgba(0,0,0,.35); overflow: hidden; }
+.cuerpo::before, .cuerpo::after { content: ''; position: absolute; bottom: 0; width: 60%; height: 100%; background: #f4e3c8; }
+.cuerpo::before { left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); } .cuerpo::after { right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.solapa { position: absolute; left: 0; right: 0; top: 0; height: 58%; transform-origin: top; transition: transform .6s ease; z-index: 3; }
+.solapa div { width: 100%; height: 100%; background: #efdcbc; clip-path: polygon(0 0, 100% 0, 50% 100%); border-top: 3px solid var(--ink); }
+.sello { position: absolute; z-index: 4; left: 50%; top: 58%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0505f, var(--vino) 70%); box-shadow: 0 3px 0 rgba(0,0,0,.3), inset 0 0 0 5px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 26px; transition: opacity .3s, transform .3s; }
+.etiqueta { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; text-align: left; font: 700 26px/1 'Caveat', cursive; color: var(--vino); }
+.etiqueta small { display: block; font: 800 11px/1.4 var(--font); letter-spacing: .1em; text-transform: uppercase; color: #9a7b5a; }
+.sobre.abierto .solapa { transform: rotateX(180deg); z-index: 1; }
+.sobre.abierto .sello { opacity: 0; transform: scale(.4); }
+.reproductor { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #fff8ec; border-top: 3px solid var(--ink); padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); box-shadow: 0 -6px 20px rgba(0,0,0,.3); transform: translateY(110%); transition: transform .35s; }
+.reproductor.ver { transform: none; }
+.reproductor .fila { display: flex; align-items: center; gap: 12px; max-width: 560px; margin: 0 auto; }
+.reproductor button { flex: none; width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: var(--rojo); color: #fff; font-size: 22px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.reproductor b { display: block; font: 700 26px/1 'Caveat', cursive; color: var(--vino); }
+.barra { position: relative; height: 10px; border-radius: 5px; background: #f0dcc6; margin-top: 8px; cursor: pointer; }
+.barra i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background: var(--rojo); }
+.tiempo { font-size: 12px; color: #9a7b5a; font-weight: 800; margin-top: 4px; }
+.ondas { display: flex; gap: 3px; height: 26px; align-items: center; }
+.ondas span { width: 4px; border-radius: 2px; background: var(--rojo); height: 6px; }
+.sonando .ondas span { animation: onda .9s ease-in-out infinite; }
+@keyframes onda { 50% { height: 24px; } }
+.vacio { text-align: center; color: #fff; padding: 40px 10px; }
+.vacio div { font-size: 70px; }
+.vacio p { color: #c9cdf2; }
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="../">← Volver</a>
+  <h1>Audio cartas 💌</h1>
+  <p class="sub">Cartas con mi voz, para que me escuches cuando me extrañes. Toca un sobre para abrirlo 🎧</p>
+  <div class="sobres" id="sobres"></div>
+</main>
+<div class="reproductor" id="rep"><div class="fila"><button id="play" aria-label="Reproducir">▶</button><div style="flex:1;min-width:0"><b id="repTitulo"></b><div class="barra" id="barra"><i id="avance"></i></div><div class="tiempo" id="tiempo">0:00</div></div><div class="ondas" aria-hidden="true"><span style="animation-delay:0s"></span><span style="animation-delay:.15s"></span><span style="animation-delay:.3s"></span><span style="animation-delay:.45s"></span><span style="animation-delay:.6s"></span></div></div></div>
+<script>
+'use strict';
+// Para agregar una carta: pon el audio en la carpeta "audios" y agrega una línea aquí.
+const CARTAS = [
+  // { titulo: 'Para cuando me extrañes', para: 'Ábrela cuando me extrañes', archivo: 'audios/extranandote.mp3', icono: '💞' },
+];
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const cont = $('sobres');
+  if (!CARTAS.length) { cont.innerHTML = '<div class="vacio"><div>📮</div><b>Tus cartas vienen en camino</b><p>Pronto vas a encontrar aquí cartas con mi voz 💌</p></div>'; return; }
+  const audio = new Audio(); let actual = -1;
+  const fmt = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+  CARTAS.forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'sobre'; b.setAttribute('aria-label', 'Abrir carta: ' + c.titulo);
+    b.innerHTML = `<div class="cuerpo"></div><div class="solapa"><div></div></div><div class="sello">${c.icono || '💌'}</div><div class="etiqueta"><small>${c.para || 'Carta ' + (i + 1)}</small>${c.titulo}</div>`;
+    b.onclick = () => abrir(i, b); cont.append(b);
+  });
+  function abrir(i, b) {
+    document.querySelectorAll('.sobre').forEach(x => x.classList.toggle('abierto', x === b));
+    if (actual !== i) { actual = i; audio.src = CARTAS[i].archivo; $('repTitulo').textContent = CARTAS[i].titulo; }
+    $('rep').classList.add('ver'); audio.play().catch(() => { });
+  }
+  $('play').onclick = () => audio.paused ? audio.play() : audio.pause();
+  audio.onplay = () => { $('play').textContent = '❚❚'; $('rep').classList.add('sonando'); };
+  audio.onpause = audio.onended = () => { $('play').textContent = '▶'; $('rep').classList.remove('sonando'); };
+  audio.ontimeupdate = () => { $('avance').style.width = (audio.currentTime / audio.duration * 100 || 0) + '%'; $('tiempo').textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`; };
+  $('barra').onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); if (audio.duration) audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
+})();
+</script>
+</body>
+</html>
