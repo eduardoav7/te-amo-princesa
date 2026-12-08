@@ -103,7 +103,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 #zonaStick { position: absolute; left: 0; top: 96px; bottom: 0; width: 42%; touch-action: none; }
 .redondo { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,255,255,.92); box-shadow: 0 4px 0 var(--ink); font: 900 26px/1 var(--font); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: none; }
 .redondo small { font-size: 10.5px; } #bSaltar { right: 18px; } #bCorrer { right: 104px; width: 64px; height: 64px; font-size: 22px; } #bCorrer.on { background: var(--oro); }
-#stick.libre { pointer-events: none; opacity: .45; transition: opacity .15s; } #stick.libre.on { opacity: 1; }
+#stick.libre { pointer-events: none; opacity: 0; transition: opacity .12s; } #stick.libre.on { opacity: 1; }
 #cine { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); text-align: center; background: rgba(255,255,255,.95); border: 3px solid var(--ink); border-radius: 22px; padding: 12px 24px; box-shadow: 0 5px 0 var(--ink); }
 #cine b { display: block; font: 700 40px/1 'Caveat', cursive; color: var(--rojo); } #cine span { font: 800 14px var(--font); color: #5d6186; }
 #pesca { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 12px 22px; font: 900 18px var(--font); box-shadow: 0 4px 0 var(--ink); text-align: center; }
@@ -182,7 +182,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
   const $ = (id) => document.getElementById(id);
   const ver = (id) => { for (const c of ['cQuien', 'cMenu', 'cCarga']) $(c).hidden = c !== id; };
   const cargar = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
-  const V = '?v=1';
+  const V = '?v=' + Date.now();   // siempre la versión más nueva
   let listo = false;
   async function arrancar() {
     ver('cCarga');
