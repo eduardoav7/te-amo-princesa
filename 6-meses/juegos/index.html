@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Nuestra Navidad 3D 🎄</title>
+<title>Nuestra vida 🏡🎄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800;900&display=swap">
@@ -27,6 +27,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 .juegos b { display: block; font-size: 17px; font-weight: 900; margin-top: 6px; }
 .juegos small { display: block; font-size: 12.5px; color: #5d6186; font-weight: 600; margin-top: 2px; line-height: 1.3; }
 .juegos .ancho { grid-column: 1 / -1; background: linear-gradient(135deg, #fff, #ffe9f2); }
+.juegos .unico { padding: 22px 20px; text-align: center; } .juegos .unico .e { font-size: 64px; } .juegos .unico b { font-size: 26px; } .juegos .unico small { font-size: 14.5px; max-width: 46ch; margin: 6px auto 0; }
+.juegos .jugar { display: inline-block; margin-top: 14px; font: 900 18px var(--font); color: #fff; background: var(--rojo); border: 3px solid var(--ink); border-radius: 999px; padding: 10px 26px; box-shadow: 0 3px 0 var(--ink); }
 .juegos .chip { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 900; background: #3cb371; color: #fff; border-radius: 999px; padding: 3px 8px; }
 .enlinea-menu { margin: 16px 0 0; min-height: 24px; font-weight: 800; color: #fff3c4; text-align: center; }
 .cambiar { margin-top: 14px; background: none; border: 0; color: #d8f0e0; text-decoration: underline; font: 700 14px var(--font); cursor: pointer; }
@@ -152,8 +154,8 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
 
 <!-- ¿Quién eres? -->
 <section class="capa" id="cQuien">
-  <h1>Nuestra Navidad 🎄</h1>
-  <p class="sub">Juegos para jugar los dos al mismo tiempo, cada quien desde su celular 💞</p>
+  <h1>Nuestra vida 🏡</h1>
+  <p class="sub">Nuestra vida juntos, para jugar los dos al mismo tiempo, cada quien desde su celular 💞</p>
   <p class="sub" style="margin-bottom:12px">¿Quién eres?</p>
   <div class="perfiles"><button class="ella" data-p="brittani"><span>🐝</span>Brittybee</button><button class="el" data-p="lalito"><span>🧢</span>Lalito</button></div>
   <a class="volverPag" href="../">← Volver a tus 6 meses</a>
@@ -161,14 +163,10 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
 
 <!-- Menú de juegos -->
 <section class="capa" id="cMenu" hidden>
-  <h1>Nuestra Navidad 🎄</h1>
+  <h1>Nuestra vida 🏡</h1>
   <p class="sub" id="hola"></p>
   <div class="juegos">
-    <button data-j="nacimiento"><span class="e">⭐</span><b>Nuestro nacimiento</b><small>Pongan juntos a la Sagrada Familia, los Reyes, los animalitos y el lago de aluminio</small></button>
-    <button data-j="jengibre"><span class="e">🍪</span><b>Casa de jengibre</b><small>Hornéenla, ármenla y llénenla de dulces</small></button>
-    <button data-j="cocina"><span class="e">🍲</span><b>Cena de Navidad</b><small>Cocinen ponche, romeritos, bacalao, pozole… y cenen juntos</small></button>
-    <button data-j="casa"><span class="e">🎄</span><b>Adornar nuestra casa</b><small>El árbol, las luces, los calcetines y los regalos</small></button>
-    <button data-j="vida" class="ancho"><span class="e">👨‍👩‍👧‍👧</span><b>Nuestra vida</b><small>Nuestras 3 niñas, el gatito y el perrito: llévalas al kínder, báñalas, cambia pañales, ve a trabajar…</small></button>
+    <button data-j="vida" class="ancho unico"><span class="e">🏡🎄</span><b>Nuestra vida</b><small>Su casita en el bosque: adopten a Scooby y a Michi, tengan a Annelise, Angeline y Antonella, vayan al pueblo y al súper, pesquen en el lago… y armen juntos el nacimiento, la casa de jengibre, el árbol y la cena de Navidad 💞</small><span class="jugar">▶ Jugar</span></button>
   </div>
   <p class="enlinea-menu" id="enLineaMenu"></p>
   <button class="cambiar" id="cambiarPerfil">Cambiar de jugador</button>
@@ -200,7 +198,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     M.limpiar(); M.entrarEscena('menu'); M.scene.background = new THREE.Color('#14462c');
     $('ui').hidden = true; ver('cMenu'); document.body.classList.remove('jugando');
     const ella = M.PERFIL !== 'lalito';
-    $('hola').textContent = ella ? '¡Hola, Brittybee! 🐝 ¿A qué jugamos?' : '¡Hola, Lalito! 🧢 ¿A qué jugamos?';
+    $('hola').textContent = ella ? '¡Hola, Brittybee! 🐝 Tu familia te espera' : '¡Hola, Lalito! 🧢 Tu familia te espera';
   }
   const TITULOS = { nacimiento: ['⭐ Nuestro nacimiento', 'Navidad 2026'], jengibre: ['🍪 Casa de jengibre', 'Navidad 2026'], cocina: ['🍲 Cena de Navidad', 'Navidad 2026'], casa: ['🎄 Adornar nuestra casa', 'Navidad 2026'], vida: ['👨‍👩‍👧‍👧 Nuestra vida', 'Nuestra familia 💞'] };
   function jugar(j) {
