@@ -20,6 +20,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 .perfiles button { width: 150px; padding: 18px 10px; border-radius: 22px; border: 3px solid #fff; font: 900 20px var(--font); color: #fff; cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
 .perfiles button span { display: block; font-size: 52px; margin-bottom: 6px; }
 .perfiles .ella { background: #ff6fa6; } .perfiles .el { background: #3f6fd8; }
+.personajes { margin-bottom: 18px; }
+.personajes button { position: relative; width: 158px; padding: 8px 8px 12px; opacity: .72; transform: scale(.94); transition: transform .2s, opacity .2s, box-shadow .2s; }
+.personajes button img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: contain; border-radius: 16px; background: rgba(255,255,255,.22); margin-bottom: 8px; }
+.personajes button img:not([src]) { visibility: hidden; }
+.personajes button i { position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%; background: #ffd34d; color: #22264a; font: 900 20px/30px var(--font); font-style: normal; border: 3px solid #22264a; display: none; }
+.personajes button.sel { opacity: 1; transform: scale(1.04); box-shadow: 0 0 0 4px #ffd34d, 0 6px 0 rgba(0,0,0,.25); }
+.personajes button.sel i { display: block; }
+#bJugar[disabled] { opacity: .45; pointer-events: none; }
+@media (orientation: landscape) and (max-height: 500px) { .capa h1 { font-size: 40px; } .capa .sub { margin-bottom: 10px; } .personajes button { width: 118px; } .personajes { margin-bottom: 10px; } }
+
 .juegos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 520px; }
 .juegos button { position: relative; text-align: left; padding: 16px 14px 14px; border-radius: 20px; border: 3px solid #fff; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.25); font-family: var(--font); }
 .juegos button:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
@@ -167,7 +177,12 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
 <!-- Menú de juegos -->
 <section class="capa" id="cMenu" hidden>
   <h1>Bienvenida a nuestros sueños</h1>
-  <div class="juegos"><button data-j="vida" class="ancho unico solo"><span class="jugar">▶ Jugar</span></button></div>
+  <p class="sub">¿Con quién vas a jugar?</p>
+  <div class="perfiles personajes">
+    <button class="ella" data-p="brittani"><img id="retBrittani" alt=""><b>Brittybee</b><i>✓</i></button>
+    <button class="el" data-p="lalito"><img id="retLalito" alt=""><b>Lalito</b><i>✓</i></button>
+  </div>
+  <div class="juegos"><button data-j="vida" class="ancho unico solo" id="bJugar"><span class="jugar">▶ Jugar</span></button></div>
   <p id="hola" hidden></p><p id="enLineaMenu" hidden></p><button id="cambiarPerfil" hidden></button>
 </section>
 <section class="capa" id="cCarga" hidden><h1>🎄</h1><p class="sub" id="txtCarga">Cargando la Navidad…</p><p id="errorCarga" hidden>No se pudo cargar 😢 Revisa tu internet e intenta otra vez.</p></section>
@@ -195,8 +210,35 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
   function menu() {
     M.limpiar(); M.entrarEscena('menu'); M.scene.background = new THREE.Color('#14462c');
     $('ui').hidden = true; ver('cMenu'); document.body.classList.remove('jugando');
+    const elegido = (() => { try { return localStorage.getItem('n6-perfil'); } catch (e) { return null; } })();
+    document.querySelectorAll('.personajes button').forEach(b => b.classList.toggle('sel', b.dataset.p === elegido));
+    $('bJugar').disabled = !elegido;
+    retratos();
     const ella = M.PERFIL !== 'lalito';
     $('hola').textContent = ella ? '¡Hola, Brittybee! 🐝 Tu familia te espera' : '¡Hola, Lalito! 🧢 Tu familia te espera';
+  }
+  // Fotos de los personajes (con la ropa que traen puesta en el juego)
+  function retratos() {
+    try {
+      const r = M.renderer, w0 = r.domElement.width, h0 = r.domElement.height, pr = r.getPixelRatio();
+      const esc = new THREE.Scene(); esc.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a8, .95)); const sol = new THREE.DirectionalLight(0xffffff, .6); sol.position.set(2, 4, 5); esc.add(sol);
+      const cam = new THREE.PerspectiveCamera(30, 5 / 6, .1, 50); cam.position.set(0, 1.35, 4.6); cam.lookAt(0, 1.05, 0);
+      r.setPixelRatio(1); r.setSize(400, 480, false);
+      const fondo = M.scene.background;
+      for (const pf of ['brittani', 'lalito']) {
+        let ropa = {}; try { ropa = JSON.parse(localStorage.getItem('n6-ropa-' + pf) || '{}') || {}; } catch (e) { }
+        const a = M.crearAvatar(pf); a.lab.visible = false; const p = a.p;
+        if (pf === 'brittani' && Object.keys(ropa).length) { a.raiz.remove(p.g); a.raiz.add(crearChica(Object.assign({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' }, ropa)).g); }
+        if (pf === 'lalito') {
+          if (ropa.c) { p.torso.material = mat(ropa.c); for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat(ropa.c); }
+          if (ropa.gorro && ropa.gorro !== 'nav' && p.gorro) { p.cabeza.remove(p.gorro); if (ropa.gorro === 'gorra') { const g = grupo(p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g).rotation.x = -.1; } }
+        }
+        a.raiz.rotation.y = pf === 'brittani' ? .35 : -.35; esc.add(a.raiz); esc.background = new THREE.Color(pf === 'brittani' ? '#ffc2da' : '#b9cdf5');
+        r.render(esc, cam); $(pf === 'brittani' ? 'retBrittani' : 'retLalito').src = r.domElement.toDataURL('image/png');
+        esc.remove(a.raiz);
+      }
+      r.setPixelRatio(pr); r.setSize(w0 / pr, h0 / pr, false); M.scene.background = fondo;
+    } catch (e) { console.warn(e); }
   }
   const TITULOS = { nacimiento: ['⭐ Nuestro nacimiento', 'Navidad 2026'], jengibre: ['🍪 Casa de jengibre', 'Navidad 2026'], cocina: ['🍲 Cena de Navidad', 'Navidad 2026'], casa: ['🎄 Adornar nuestra casa', 'Navidad 2026'], vida: ['👨‍👩‍👧‍👧 Nuestra vida', 'Nuestra familia 💞'] };
   function jugar(j) {
@@ -209,7 +251,12 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     if (j === 'vida') VIDA.iniciar(); else ESCENAS[j]();
     M.sonar('campana');
   }
-  document.querySelectorAll('.perfiles button').forEach(b => b.onclick = () => { localStorage.setItem('n6-perfil', b.dataset.p); if (listo) location.reload(); else arrancar(); });
+  document.querySelectorAll('.perfiles button').forEach(b => b.onclick = () => {
+    let antes = null; try { antes = localStorage.getItem('n6-perfil'); localStorage.setItem('n6-perfil', b.dataset.p); } catch (e) { }
+    if (!listo) { arrancar(); return; }
+    if (M.PERFIL !== b.dataset.p) { location.reload(); return; }   // el personaje se arma al cargar
+    document.querySelectorAll('.personajes button').forEach(x => x.classList.toggle('sel', x === b)); $('bJugar').disabled = false; M.sonar('pop');
+  });
   document.querySelectorAll('.juegos button').forEach(b => b.onclick = () => jugar(b.dataset.j));
   $('bVolver').onclick = menu;
   // Los juegos son en horizontal: en Android se pone pantalla completa y se gira solo
@@ -223,7 +270,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     $('enLineaMenu').textContent = on ? `🟢 ${n} está conectad${M.otro.perfil === 'lalito' ? 'o' : 'a'}${M.otro.escena && M.otro.escena !== 'menu' ? ' jugando' : ''} 💞` : `${n} no está conectad${M.otro.perfil === 'lalito' ? 'o' : 'a'} ahorita`;
     document.querySelectorAll('.juegos button').forEach(b => { const c = b.querySelector('.chip'); const aqui = on && M.otro.escena === b.dataset.j; if (aqui && !c) b.insertAdjacentHTML('beforeend', `<span class="chip">👥 ${n}</span>`); if (!aqui && c) c.remove(); });
   }, 1000);
-  if (localStorage.getItem('n6-perfil')) arrancar();
+  arrancar();   // siempre se carga y se escoge el personaje en la bienvenida
 })();
 </script>
 </body>

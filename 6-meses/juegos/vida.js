@@ -1099,12 +1099,14 @@ const VIDA = (() => {
       const a = perfil === M.PERFIL ? yo : el;
       if (perfil === 'brittani') {
         const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); delete r.t; delete r.por;
+        try { localStorage.setItem('n6-ropa-brittani', JSON.stringify(r)); } catch (e) { }
         const nuevo = crearChica(r); const viejo = a.p;
         a.raiz.remove(viejo.g); a.raiz.add(nuevo.g); a.p = nuevo;
         nuevo.g.traverse(o => { if (o.isMesh) o.castShadow = true; });
         nuevo.cuerpo.add(panza); if (a === yo && primera) nuevo.g.visible = false;
       } else {
         const r = Object.assign({ c: '#2a2a33', gorro: 'nav' }, st()._ropa_lalito || {});
+        try { localStorage.setItem('n6-ropa-lalito', JSON.stringify({ c: r.c, gorro: r.gorro })); } catch (e) { }
         a.p.torso.material = mat(r.c); for (const b of [a.p.brazoI, a.p.brazoD]) b.children[0].material = mat(r.c);
         if (a.p.gorro) { a.p.cabeza.remove(a.p.gorro); a.p.gorro = null; }
         if (r.gorro === 'nav') a.p.gorro = M.gorroNavidad(a.p.cabeza, .92);
