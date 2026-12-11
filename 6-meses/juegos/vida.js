@@ -412,7 +412,15 @@ const VIDA = (() => {
     const platoMesa = MN.platillo('pozole'); platoMesa.position.set(6, 1.14, 4.2); platoMesa.scale.setScalar(.7); platoMesa.visible = false; S.add(platoMesa);
     const cuartoNinas = new THREE.Group(); S.add(cuartoNinas);
     const camas = { n1: MN.camita('#ffd1e6'), n2: MN.camita('#d6e8ff'), n3: MN.cuna() };
-    poner(camas.n1, -9.2, -6.9, 0, 1.6, [1.6, 2.7]); poner(camas.n2, -6.2, -6.9, 0, 1.6, [1.6, 2.7]); poner(camas.n3, -3, -7.6, 0, 1.25, [1.9, 1.1]);
+    poner(camas.n1, -9.2, -6.9, 0, 1.6); poner(camas.n2, -6.2, -6.9, 0, 1.6); poner(camas.n3, -3, -7.6, 0, 1.25);
+    // Las camas solo estorban el paso cuando ya están (si no, eran paredes invisibles)
+    const CAJA_CAMA = { n1: [-9.2, -6.9, 1.6, 2.7], n2: [-6.2, -6.9, 1.6, 2.7], n3: [-3, -7.6, 1.9, 1.1] }, camaPuesta = {};
+    function bloquearCama(id, si) {
+      if (camaPuesta[id] === si) return; camaPuesta[id] = si;
+      const [x, z, w, d] = CAJA_CAMA[id], m = .35;
+      if (si) bloquear(x - w / 2, z - d / 2, x + w / 2, z + d / 2, m);
+      else despejar(Math.max(-10.4, x - w / 2 - m), Math.max(-8.4, z - d / 2 - m), Math.min(-1.6, x + w / 2 + m), Math.min(-2.6, z + d / 2 + m));
+    }
     poner(crearObjeto('peluche'), -2.2, -3.2, -2.4, .9, [1, .8]); poner(crearObjeto('tocador'), -10, -3.3, Math.PI / 2, .9, [1.2, 1.4]);
     const alf2 = crearObjeto('alfombra'); alf2.traverse(o => { if (o.isMesh) o.material = mat('#ffc2d6'); }); poner(alf2, -6, -4.4, 0, .9);
     const nombresPared = {};
@@ -508,7 +516,7 @@ const VIDA = (() => {
           n.raiz.visible = !it.lugar || it.lugar === 'casa';
         }
       }
-      for (const [id, k] of Object.entries(camas)) k.visible = estan.includes(id);
+      for (const [id, k] of Object.entries(camas)) { k.visible = estan.includes(id); bloquearCama(id, k.visible); }
       for (const [id, n] of Object.entries(nombresPared)) n.visible = estan.includes(id);
       calcetines.forEach((c, i) => c.visible = i < 2 || estan.includes(['n1', 'n2', 'n3'][i - 2]));
       platosMascotas[0].visible = estan.includes('gato'); platosMascotas[1].visible = estan.includes('perro');
