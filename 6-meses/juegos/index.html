@@ -205,7 +205,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
       await cargar('../../reino-dulce/nube.js' + V); NUBE.conectar();
       await cargar('../../reino-dulce/datos.js' + V);
       await cargar('../../reino-dulce/modelos.js' + V);
-      for (const f of ['realista.js', 'motor.js', 'modelos-navidad.js', 'escenas.js', 'vida.js']) await cargar(f + V);
+      for (const f of ['motor.js', 'modelos-navidad.js', 'escenas.js', 'vida.js']) await cargar(f + V);
       try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) { }
       listo = true; menu();
     } catch (e) { console.error(e); $('errorCarga').hidden = false; setTimeout(() => location.reload(), 4000); }
@@ -226,8 +226,8 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     try {
       const r = M.renderer, w0 = r.domElement.width, h0 = r.domElement.height, pr = r.getPixelRatio();
       const esc = new THREE.Scene(); esc.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a8, .95)); const sol = new THREE.DirectionalLight(0xffffff, .6); sol.position.set(2, 4, 5); esc.add(sol);
-      const cam = new THREE.PerspectiveCamera(30, 5 / 6, .1, 50); cam.position.set(0, 1.05, 4.4); cam.lookAt(0, .92, 0);
-      const camCara = new THREE.PerspectiveCamera(30, 1, .1, 50); camCara.position.set(0, 1.62, .95); camCara.lookAt(0, 1.6, 0);
+      const cam = new THREE.PerspectiveCamera(30, 5 / 6, .1, 50); cam.position.set(0, 1.35, 4.6); cam.lookAt(0, 1.05, 0);
+      const camCara = new THREE.PerspectiveCamera(30, 1, .1, 50); camCara.position.set(0, 1.75, 2.6); camCara.lookAt(0, 1.62, 0);
       r.setPixelRatio(1); r.setSize(400, 480, false);
       const fondo = M.scene.background;
       for (const pf of ['brittani', 'lalito']) {
@@ -235,12 +235,11 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
         const a = M.crearAvatar(pf); a.lab.visible = false; const p = a.p;
         if (pf === 'brittani' && Object.keys(ropa).length) { a.raiz.remove(p.g); a.raiz.add(crearChica(Object.assign({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' }, ropa)).g); }
         if (pf === 'lalito') {
-          if (ropa.c && p.pintarTop) p.pintarTop(ropa.c);
-          if (ropa.gorro && p.ponerGorro) p.ponerGorro(ropa.gorro);
+          if (ropa.c) { p.torso.material = mat(ropa.c); for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat(ropa.c); }
+          if (ropa.gorro && ropa.gorro !== 'nav' && p.gorro) { p.cabeza.remove(p.gorro); if (ropa.gorro === 'gorra') { const g = grupo(p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g).rotation.x = -.1; } }
         }
         a.raiz.rotation.y = pf === 'brittani' ? .35 : -.35; esc.add(a.raiz); esc.background = new THREE.Color(pf === 'brittani' ? '#ffc2da' : '#b9cdf5');
         r.setSize(400, 480, false); r.render(esc, cam); $(pf === 'brittani' ? 'retBrittani' : 'retLalito').src = r.domElement.toDataURL('image/png');
-        const hC = (a.raiz.children[0] && a.p.altura) ? a.p.altura * (a.p.g.scale.y || 1) : 1.75; camCara.position.set(0, hC - .1, .95); camCara.lookAt(0, hC - .13, 0);
         a.raiz.rotation.y = 0; r.setSize(256, 256, false); r.render(esc, camCara); FOTOS[pf] = r.domElement.toDataURL('image/png');
         esc.remove(a.raiz);
       }
