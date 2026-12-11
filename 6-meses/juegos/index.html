@@ -31,6 +31,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 .juegos .jugar { display: inline-block; margin-top: 14px; font: 900 18px var(--font); color: #fff; background: var(--rojo); border: 3px solid var(--ink); border-radius: 999px; padding: 10px 26px; box-shadow: 0 3px 0 var(--ink); }
 .juegos .chip { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 900; background: #3cb371; color: #fff; border-radius: 999px; padding: 3px 8px; }
 .enlinea-menu { margin: 16px 0 0; min-height: 24px; font-weight: 800; color: #fff3c4; text-align: center; }
+.juegos button.solo { background: none; border: 0; box-shadow: none; padding: 0; }
 .cambiar { margin-top: 14px; background: none; border: 0; color: #d8f0e0; text-decoration: underline; font: 700 14px var(--font); cursor: pointer; }
 .volverPag { margin-top: 10px; color: #fff3c4; font-weight: 800; }
 #errorCarga { color: #ffd1d6; font-weight: 800; margin-top: 12px; }
@@ -165,14 +166,9 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
 
 <!-- Menú de juegos -->
 <section class="capa" id="cMenu" hidden>
-  <h1>Nuestra vida 🏡</h1>
-  <p class="sub" id="hola"></p>
-  <div class="juegos">
-    <button data-j="vida" class="ancho unico"><span class="e">🏡🎄</span><b>Nuestra vida</b><small>Su casita en el bosque: adopten a Scooby y a Michi, tengan a Annelise, Angeline y Antonella, vayan al pueblo y al súper, pesquen en el lago… y armen juntos el nacimiento, la casa de jengibre, el árbol y la cena de Navidad 💞</small><span class="jugar">▶ Jugar</span></button>
-  </div>
-  <p class="enlinea-menu" id="enLineaMenu"></p>
-  <button class="cambiar" id="cambiarPerfil">Cambiar de jugador</button>
-  <a class="volverPag" href="../">← Volver a tus 6 meses</a>
+  <h1>Bienvenida a nuestros sueños</h1>
+  <div class="juegos"><button data-j="vida" class="ancho unico solo"><span class="jugar">▶ Jugar</span></button></div>
+  <p id="hola" hidden></p><p id="enLineaMenu" hidden></p><button id="cambiarPerfil" hidden></button>
 </section>
 <section class="capa" id="cCarga" hidden><h1>🎄</h1><p class="sub" id="txtCarga">Cargando la Navidad…</p><p id="errorCarga" hidden>No se pudo cargar 😢 Revisa tu internet e intenta otra vez.</p></section>
 
