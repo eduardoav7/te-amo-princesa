@@ -54,6 +54,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 #bVolver { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; background: var(--rojo); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 3px 0 rgba(0,0,0,.25); cursor: pointer; }
 #titulo { font: 900 17px var(--font); color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); flex: 1; line-height: 1.15; }
 #titulo small { display: block; font-size: 12px; color: #fff3c4; }
+#titulo { display: flex; align-items: center; gap: 8px; }
+#titulo .fotoPerfil { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); flex: none; }
+#titulo .fotoPerfil.brittani { background: #ffc2da; } #titulo .fotoPerfil.lalito { background: #b9cdf5; }
 #enLinea { font: 800 12px var(--font); background: #3cb371; color: #fff; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
 #extra { position: absolute; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px); font: 900 14px var(--font); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 8px 14px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
 #pasos { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 66px); transform: translateX(-50%); }
@@ -170,7 +173,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
   <h1>Nuestra vida 🏡</h1>
   <p class="sub">Nuestra vida juntos, para jugar los dos al mismo tiempo, cada quien desde su celular 💞</p>
   <p class="sub" style="margin-bottom:12px">¿Quién eres?</p>
-  <div class="perfiles"><button class="ella" data-p="brittani"><span>🐝</span>Brittybee</button><button class="el" data-p="lalito"><span>🧢</span>Lalito</button></div>
+  <div class="perfiles"><button class="ella" data-p="brittani">Brittybee</button><button class="el" data-p="lalito">Lalito</button></div>
   <a class="volverPag" href="../">← Volver a tus 6 meses</a>
 </section>
 
@@ -215,14 +218,16 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     $('bJugar').disabled = !elegido;
     retratos();
     const ella = M.PERFIL !== 'lalito';
-    $('hola').textContent = ella ? '¡Hola, Brittybee! 🐝 Tu familia te espera' : '¡Hola, Lalito! 🧢 Tu familia te espera';
+    $('hola').textContent = ella ? '¡Hola, Brittybee! Tu familia te espera' : '¡Hola, Lalito! Tu familia te espera';
   }
   // Fotos de los personajes (con la ropa que traen puesta en el juego)
+  const FOTOS = {};
   function retratos() {
     try {
       const r = M.renderer, w0 = r.domElement.width, h0 = r.domElement.height, pr = r.getPixelRatio();
       const esc = new THREE.Scene(); esc.add(new THREE.HemisphereLight(0xffffff, 0x9fb8a8, .95)); const sol = new THREE.DirectionalLight(0xffffff, .6); sol.position.set(2, 4, 5); esc.add(sol);
       const cam = new THREE.PerspectiveCamera(30, 5 / 6, .1, 50); cam.position.set(0, 1.35, 4.6); cam.lookAt(0, 1.05, 0);
+      const camCara = new THREE.PerspectiveCamera(30, 1, .1, 50); camCara.position.set(0, 1.75, 2.6); camCara.lookAt(0, 1.62, 0);
       r.setPixelRatio(1); r.setSize(400, 480, false);
       const fondo = M.scene.background;
       for (const pf of ['brittani', 'lalito']) {
@@ -234,7 +239,8 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
           if (ropa.gorro && ropa.gorro !== 'nav' && p.gorro) { p.cabeza.remove(p.gorro); if (ropa.gorro === 'gorra') { const g = grupo(p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g).rotation.x = -.1; } }
         }
         a.raiz.rotation.y = pf === 'brittani' ? .35 : -.35; esc.add(a.raiz); esc.background = new THREE.Color(pf === 'brittani' ? '#ffc2da' : '#b9cdf5');
-        r.render(esc, cam); $(pf === 'brittani' ? 'retBrittani' : 'retLalito').src = r.domElement.toDataURL('image/png');
+        r.setSize(400, 480, false); r.render(esc, cam); $(pf === 'brittani' ? 'retBrittani' : 'retLalito').src = r.domElement.toDataURL('image/png');
+        a.raiz.rotation.y = 0; r.setSize(256, 256, false); r.render(esc, camCara); FOTOS[pf] = r.domElement.toDataURL('image/png');
         esc.remove(a.raiz);
       }
       r.setPixelRatio(pr); r.setSize(w0 / pr, h0 / pr, false); M.scene.background = fondo;
@@ -245,7 +251,8 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     for (const id of ['extra', 'pasos', 'selBar', 'tabs', 'stick', 'trabajo', 'hudVida']) $(id).hidden = true;
     $('abajo').hidden = false; document.body.classList.add('jugando'); horizontal();
     $('bandeja').innerHTML = ''; $('bandeja').onclick = null; $('bandeja').dataset.h = ''; $('contador').textContent = ''; $('pista').textContent = '';
-    $('titulo').innerHTML = `${TITULOS[j][0]}<small>${TITULOS[j][1]}</small>`;
+    const foto = FOTOS[M.PERFIL] ? `<img class="fotoPerfil ${M.PERFIL}" src="${FOTOS[M.PERFIL]}" alt="${M.NOMBRES[M.PERFIL]}">` : '';
+    $('titulo').innerHTML = j === 'vida' ? `${foto}<span>${M.NOMBRES[M.PERFIL]}<small>Nuestra vida 💞</small></span>` : `${TITULOS[j][0]}<small>${TITULOS[j][1]}</small>`;
     ver(null); $('ui').hidden = false;
     document.body.classList.toggle('vida', j === 'vida');
     if (j === 'vida') VIDA.iniciar(); else ESCENAS[j]();
