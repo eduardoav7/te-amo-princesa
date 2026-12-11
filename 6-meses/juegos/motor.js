@@ -13,11 +13,12 @@ const M = (() => {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;   // luz más real
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 300);
   const hemi = new THREE.HemisphereLight(0xfff4e6, 0x6a5a7a, .75); scene.add(hemi);
   const sol = new THREE.DirectionalLight(0xfff0dd, .75);
-  sol.position.set(8, 14, 10); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+  sol.position.set(8, 14, 10); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
   Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 50 });
   scene.add(sol, sol.target);
   const amb = new THREE.AmbientLight(0xffffff, .25); scene.add(amb);
@@ -142,15 +143,13 @@ const M = (() => {
   function crearAvatar(perfil) {
     let p;
     if (perfil === 'lalito') {
-      p = crearChico(); p.casco.visible = false; p.martillo.visible = false;
-      p.torso.material = mat('#2a2a33'); // le gusta la ropa negra
-      for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#2a2a33');
-      p.gorro = gorroNavidad(p.cabeza, .92);
+      p = crearChico(); p.casco.visible = false; p.martillo.visible = false;   // sudadera negra (le gusta la ropa negra)
+      if (p.ponerGorro) p.ponerGorro('nav'); else p.gorro = gorroNavidad(p.cabeza, .92);
     } else {
       p = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' });
     }
     const raiz = new THREE.Group(); raiz.add(p.g);
-    const lab = etiqueta(NOMBRES[perfil], perfil !== 'lalito'); lab.position.y = 2.75; raiz.add(lab);
+    const lab = etiqueta(NOMBRES[perfil], perfil !== 'lalito'); lab.position.y = (p.altura ? p.altura * (p.g.scale.y || 1) + .3 : 2.75); raiz.add(lab);
     return { perfil, p, raiz, lab, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null, vel: 2.6 };
   }
   function etiqueta(txt, ella) {

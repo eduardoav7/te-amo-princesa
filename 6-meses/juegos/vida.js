@@ -287,9 +287,9 @@ const VIDA = (() => {
     }
     for (let k = 0; k < 40; k++) { const x = 30 + rnd() * 190, z = CALLE_Z + 16 + rnd() * 14; if (libreDeArbol(x, z)) pinos.push([x, z, .9 + rnd() * .7, rnd() * 6]); }
     const instanciar = (g, color, partes) => { const im = new THREE.InstancedMesh(g, mat(color), pinos.length * partes.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(); let n = 0; for (const [x, z, s, r] of pinos) for (const [y, sc] of partes) { q.setFromAxisAngle(V3(0, 1, 0), r); e.set(sc * s, sc * s, sc * s); m4.compose(V3(x, y * s, z), q, e); im.setMatrixAt(n++, m4); } im.castShadow = true; im.receiveShadow = true; S.add(im); };
-    instanciar(geo('cil', .25, .32, 1.4, 6), '#6e4426', [[.7, 1]]);
-    instanciar(geo('cono', 1.9, 2.4, 8), '#2e6b45', [[2.3, 1], [3.6, .78], [4.8, .56]]);
-    instanciar(geo('cono', 1.3, .8, 8), '#f4f8ff', [[3.05, 1], [4.2, .78], [5.3, .56]]);
+    instanciar(geo('cil', .22, .3, 1.4, 8), '#4e3420', [[.7, 1]]);
+    instanciar(geo('cono', 1.9, 2.2, 10), '#1f4d36', [[2.1, 1], [3.1, .84], [4.1, .66], [5.0, .46]]);
+    instanciar(geo('cono', 1.15, .55, 10), '#eef3f8', [[2.85, 1], [3.8, .84], [4.75, .66], [5.6, .46]]);
     for (const [x, z, s] of pinos) bloquear(x - .4 * s, z - .4 * s, x + .4 * s, z + .4 * s, .2);
     // Cerca, muñeco de nieve y farolas
     for (let x = -13; x <= 13; x += 1.3) { if (Math.abs(x + 5) < 1.3 || (x > 2.5 && x < 11.5)) continue; malla(geo('caja', .14, 1, .14), '#ffffff', x, .5, 14.2, S); }
@@ -454,7 +454,7 @@ const VIDA = (() => {
       const quitar = [];
       for (const [lado, tipo] of [['brazoD', h.d], ['brazoI', h.i]]) {
         if (!tipo || !a.p[lado]) continue;
-        const g = modeloHerr(tipo); g.position.set(0, -.5, .04); if (h.inclina) g.rotation.x = h.inclina; a.p[lado].add(g); quitar.push([a.p[lado], g]);
+        const g = modeloHerr(tipo); g.position.set(0, a.p.manoY ?? -.5, .04); if (h.inclina) g.rotation.x = h.inclina; a.p[lado].add(g); quitar.push([a.p[lado], g]);
         if (h.mueve && lado === 'brazoD') { const t0 = performance.now(), base = g.rotation.x; const f = () => { if (!g.parent) return; const t = (performance.now() - t0) / 1000; g.rotation.z = Math.sin(t * 7) * .45; g.rotation.x = base + Math.sin(t * 3.5) * .15; requestAnimationFrame(f); }; f(); }
       }
       setTimeout(() => quitar.forEach(([p, g]) => p.remove(g)), seg * 1000);
@@ -591,11 +591,13 @@ const VIDA = (() => {
     el.raiz.position.set(inicio[M.otro.perfil][0], 0, inicio[M.otro.perfil][1]);
     yo.lab.visible = false;
     const brittani = M.PERFIL === 'brittani' ? yo : el;
-    const panza = malla(geo('esf', .32, 16, 12), mat('#f4d9a8'), 0, .95, .22, brittani.p.cuerpo); panza.visible = false;
+    const panza = malla(geo('esf', 1, 18, 14), brittani.p.torso.material, 0, .95, .22, brittani.p.cuerpo); panza.visible = false; panza.scale.set(.15, .16, .14);
+    const ponerPanza = (p) => { const a = p.anclaPanza || [0, .95, .22]; panza.position.set(a[0], a[1], a[2]); panza.material = p.torso.material; };
+    ponerPanza(brittani.p);
     const fam = {};
     function crearMiembro(m, tipo) {
       const raiz = new THREE.Group(); let p = null;
-      if (tipo === 'nina' || tipo === 'bebe') { const o = Object.assign({}, m.o); const rn = (st()._ropaNinas || {})[m.id]; if (rn) o.ropa = rn; if (tipo === 'bebe') { o.esc = .5; o.panal = true; o.peinado = 'bebe'; } p = MN.nina(o); raiz.add(p.g); }
+      if (tipo === 'nina' || tipo === 'bebe') { const o = Object.assign({}, m.o); const rn = (st()._ropaNinas || {})[m.id]; if (rn) o.ropa = rn; if (tipo === 'bebe') { o.esc = .5; o.panal = true; o.peinado = 'bebe'; } p = (window.REAL ? REAL.nina(o) : MN.nina(o)); raiz.add(p.g); }
       else { const lk = st()['_look_' + tipo] || {}; const an = crearMascota(tipo, lk.id, lk); const w = new THREE.Group(); w.add(an); raiz.add(w); }
       raiz.userData.miembro = m.id; raiz.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return { perfil: m.id, p, raiz, lab: null, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null, vel: tipo === 'bebe' ? 1.4 : tipo === 'perro' ? 3.8 : 2.6, m, tipo, timers: [] };
@@ -904,7 +906,7 @@ const VIDA = (() => {
       const mama = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' }), papa = crearChico();
       papa.casco.visible = false; papa.martillo.visible = false; papa.torso.material = mat('#2a2a33'); M.gorroNavidad(papa.cabeza, .92);
       mama.g.position.x = -1; papa.g.position.x = 1; cont.add(mama.g, papa.g);
-      const bebe = MN.nina(Object.assign({}, m.o, { esc: .38, panal: true, peinado: 'bebe' }));
+      const bebe = (window.REAL ? REAL.nina : MN.nina)(Object.assign({}, m.o, { esc: .38, panal: true, peinado: 'bebe' }));
       bebe.g.rotation.z = Math.PI / 2; bebe.g.position.set(-.55, 1.3, .45); cont.add(bebe.g);
       const aM = { p: mama, raiz: mama.g, estado: 'abraza', hasta: M.reloj + 9, t: 0, destino: null }, aP = { p: papa, raiz: papa.g, estado: 'baila', hasta: M.reloj + 9, t: 0, destino: null };
       M.avatares.push(aM, aP);
@@ -1228,10 +1230,11 @@ const VIDA = (() => {
         const nuevo = crearChica(r); const viejo = a.p;
         a.raiz.remove(viejo.g); a.raiz.add(nuevo.g); a.p = nuevo;
         nuevo.g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-        nuevo.cuerpo.add(panza); if (a === yo && primera) nuevo.g.visible = false;
+        nuevo.cuerpo.add(panza); ponerPanza(nuevo); if (a === yo && primera) nuevo.g.visible = false;
       } else {
         const r = Object.assign({ c: '#2a2a33', gorro: 'nav' }, st()._ropa_lalito || {});
         try { localStorage.setItem('n6-ropa-lalito', JSON.stringify({ c: r.c, gorro: r.gorro })); } catch (e) { }
+        if (a.p.pintarTop) { a.p.pintarTop(r.c); a.p.ponerGorro(r.gorro); return; }
         a.p.torso.material = mat(r.c); for (const b of [a.p.brazoI, a.p.brazoD]) b.children[0].material = mat(r.c);
         if (a.p.gorro) { a.p.cabeza.remove(a.p.gorro); a.p.gorro = null; }
         if (r.gorro === 'nav') a.p.gorro = M.gorroNavidad(a.p.cabeza, .92);
@@ -1702,7 +1705,7 @@ const VIDA = (() => {
       const luz = h < 6.5 || h > 20.5 ? 0 : h < 8 ? (h - 6.5) / 1.5 : h > 18.5 ? (20.5 - h) / 2 : 1;
       cielo.copy(CN).lerp(CD, luz); if (h > 17.5 && h < 20.5) cielo.lerp(CA, Math.sin((h - 17.5) / 3 * Math.PI) * .35);
       S.background.copy(cielo); S.fog.color.copy(cielo);
-      M.sol.intensity = .1 + luz * .6; M.hemi.intensity = .2 + luz * .4; M.amb.intensity = .18 + luz * .14;
+      M.sol.intensity = .12 + luz * .95; M.hemi.intensity = .16 + luz * .3; M.amb.intensity = .1 + luz * .06;
       for (const l of lucesCasa) l.intensity = luz > .6 ? .45 : .75;
       for (const l of farolas) l.intensity = luz < .5 ? 1.1 : 0;
       // Avisos de la hora
