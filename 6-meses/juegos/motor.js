@@ -145,7 +145,7 @@ const M = (() => {
       p = crearChico(); p.casco.visible = false; p.martillo.visible = false;
       p.torso.material = mat('#2a2a33'); // le gusta la ropa negra
       for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#2a2a33');
-      gorroNavidad(p.cabeza, .92);
+      p.gorro = gorroNavidad(p.cabeza, .92);
     } else {
       p = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' });
     }
