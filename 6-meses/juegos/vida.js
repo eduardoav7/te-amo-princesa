@@ -355,7 +355,7 @@ const VIDA = (() => {
     muro(CASA.x1, CASA.z2, CASA.x2, CASA.z2, [{ a: 1.2, b: 4, tipo: 'ventana', cortina: '#e0263d', lado: -.25 }, { a: 5, b: 7.2, tipo: 'puerta', hoja: -1.3, color: '#b5302f' }, { a: 13, b: 16, tipo: 'ventana', cortina: '#ffd34d', lado: -.25 }, { a: 17.5, b: 20.5, tipo: 'ventana', lado: -.25 }], crema, mFachada, 1);
     muro(CASA.x1, CASA.z1, CASA.x1, CASA.z2, [{ a: 2.5, b: 5, tipo: 'ventana', cortina: '#ff8fb8' }, { a: 10.5, b: 14.5, tipo: 'ventana', cortina: '#e0263d' }], crema, mFachada, -1);
     muro(CASA.x2, CASA.z1, CASA.x2, CASA.z2, [{ a: 2.5, b: 5, tipo: 'ventana', cortina: '#7fb2ec', lado: -.25 }, { a: 12, b: 15, tipo: 'ventana', lado: -.25 }], crema, mFachada, 1);
-    muro(CASA.x1, -2, CASA.x2, -2, [{ a: 5, b: 7, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }, { a: 11.5, b: 13.5, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }, { a: 17.5, b: 19.5, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }], crema);
+    muro(CASA.x1, -2, CASA.x2, -2, [{ a: 5, b: 7, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }, { a: 12.6, b: 14.6, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }, { a: 17.5, b: 19.5, tipo: 'puerta', hoja: 1.2, color: '#ffffff' }], crema);
     muro(-1, CASA.z1, -1, -2, [], rosa); muro(4, CASA.z1, 4, -2, [], banoM);
     muro(1, -2, 1, 1, [], crema); muro(1, 6, 1, CASA.z2, [], crema);
     malla(geo('caja', .3, .4, 5), crema, 1, ALTO - .2, 3.5, S);
@@ -383,31 +383,31 @@ const VIDA = (() => {
     const letrero = new THREE.Mesh(geo('plano', 4.6, .9), new THREE.MeshBasicMaterial({ map: texTexto(['Familia Avalos Alderete 💞'], { w: 1100, h: 180, tam: 64 }), transparent: true })); letrero.position.set(.8, ALTO - .45, CASA.z2 + .18); S.add(letrero);
     // Muebles
     const poner = (o, x, z, ry = 0, esc = 1, caja) => { o.position.set(x, o.position.y || 0, z); o.rotation.y = ry; o.scale.multiplyScalar(esc); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); S.add(o); if (caja) bloquear(x - caja[0] / 2, z - caja[1] / 2, x + caja[0] / 2, z + caja[1] / 2, .35); return o; };
-    poner(crearObjeto('alfombra'), -6.2, 4.4, 0, 1.4);
-    poner(crearObjeto('sofa'), -6.2, 7.6, Math.PI, 1.1, [3, 1.2]); poner(crearObjeto('sofa'), -9.9, 4.2, Math.PI / 2, 1, [1.2, 2.8]);
-    const ch = poner(MN.chimenea(), -6.2, -1.5, 0, 1.15, [2.8, .9]); M.animar(ch.userData.anim);
-    poner(crearObjeto('tele'), -2.4, 4.2, -Math.PI / 2, .9, [.6, 1.7]); poner(crearObjeto('mesa'), -6.2, 4.4, 0, .45, [1.4, .8]);
-    for (const [x, z, c] of [[-8.5, .7, '#e0263d'], [-9.9, 1.1, '#3f6fd8'], [-8.6, -1.1, '#ffd34d']]) poner(MN.regalo(c, mat('#ffffff'), .55), x, z, x);
-    poner(crearObjeto('lampara'), -10.2, 7.8, 0, 1, [.8, .8]);
+    poner(crearObjeto('alfombra'), -6.6, 4.4, 0, 1.4);
+    poner(crearObjeto('sofa'), -8.2, 7.7, Math.PI, 1.1, [3, 1.2]); poner(crearObjeto('sofa'), -9.9, 4.2, Math.PI / 2, 1, [1.2, 2.8]);
+    const ch = poner(MN.chimenea(), -8.6, -1.5, 0, 1.15, [2.8, .9]); M.animar(ch.userData.anim);
+    poner(crearObjeto('tele'), -2.4, 4.2, -Math.PI / 2, .9, [.6, 1.7]); poner(crearObjeto('mesa'), -6.6, 4.4, 0, .45, [1.4, .8]);
+    for (const [x, z, c] of [[-10.3, .9, '#e0263d'], [-10.2, 1.9, '#3f6fd8'], [-10.4, -.2, '#ffd34d']]) poner(MN.regalo(c, mat('#ffffff'), .55), x, z, x);
+    poner(crearObjeto('lampara'), -10.3, 6.5, 0, 1, [.8, .8]);
     const calcetines = [];
-    for (const [x, c] of [[-7.6, '#ff6fa6'], [-6.7, '#3f6fd8'], [-5.8, '#ff6f91'], [-4.9, '#7fb2ec'], [-4.0, '#ffe08a']]) { const k = MN.calcetin(c); k.position.set(x, 2.05, -.95); k.scale.setScalar(.6); S.add(k); calcetines.push(k); }
-    const cu = crearObjeto('cuadro'); cu.position.set(-6.2, 2.1, 8.75); cu.rotation.y = Math.PI; S.add(cu);
+    for (const [x, c] of [[-10, '#ff6fa6'], [-9.1, '#3f6fd8'], [-8.2, '#ff6f91'], [-7.3, '#7fb2ec'], [-6.4, '#ffe08a']]) { const k = MN.calcetin(c); k.position.set(x, 2.05, -.95); k.scale.setScalar(.6); S.add(k); calcetines.push(k); }
+    const cu = crearObjeto('cuadro'); cu.position.set(-1.6, 2.3, 8.75); cu.rotation.y = Math.PI; S.add(cu);
     poner(crearObjeto('mesa'), 6, 4.2, 0, 1, [3, 1.6]);
     for (const [x, z, r] of [[4.3, 4.2, Math.PI / 2], [7.7, 4.2, -Math.PI / 2]]) poner(MN.silla(), x, z, r, 1.1);
     const sillaAlta = new THREE.Group(); malla(geo('caja', .6, .08, .6), '#ffffff', 0, .9, 0, sillaAlta); for (const a of [-.25, .25]) for (const b of [-.25, .25]) malla(geo('cil', .03, .03, .9, 6), '#ffffff', a, .45, b, sillaAlta); malla(geo('caja', .6, .5, .06), '#ffd1e6', 0, 1.2, .3, sillaAlta); poner(sillaAlta, 6, 5.8, Math.PI);
     const cocina = new THREE.Group();
     malla(geo('caja', 9.6, 1.3, 1.3), '#ffffff', 0, .65, 0, cocina); malla(geo('caja', 9.8, .1, 1.45), '#3b3f5c', 0, 1.35, 0, cocina);
     for (let i = 0; i < 6; i++) { malla(geo('caja', 1.5, 1.1, .04), '#eef1f6', -4 + i * 1.6, .62, .66, cocina); malla(geo('caja', .4, .05, .05), '#c0c6d4', -4 + i * 1.6, 1.05, .7, cocina); }
-    for (let i = 0; i < 5; i++) malla(geo('caja', 1.7, 1, .6), '#ffffff', -3.6 + i * 1.8, 2.9, -.35, cocina);
+    for (const i of [0, 1, 4]) malla(geo('caja', 1.7, 1, .6), '#ffffff', -3.6 + i * 1.8, 2.9, -.35, cocina);   // sin tapar la ventana
     for (const [x, z] of [[-1.8, -.2], [-1.1, -.2], [-1.8, .3], [-1.1, .3]]) malla(geo('toro', .18, .03, 6, 14), '#2b2b33', x, 1.41, z, cocina).rotation.x = Math.PI / 2;
     malla(geo('caja', 1.2, .9, .05), '#2b2b33', -1.45, .62, .67, cocina);
     malla(geo('caja', 1.1, .1, .6), '#c9ced8', 2.2, 1.38, 0, cocina); malla(geo('cil', .04, .04, .5, 8), '#c9ced8', 2.2, 1.65, -.35, cocina);
     const olla = MN.olla('#7a8590'); olla.position.set(-1.8, 1.42, -.2); olla.scale.setScalar(.8); cocina.add(olla);
     const trastes = new THREE.Group(); trastes.position.set(3.3, 1.4, 0); cocina.add(trastes);
-    poner(cocina, 5.6, -1.15, 0, 1, [9.8, 1.4]);
-    const refri = new THREE.Group(); malla(geo('caja', 1.5, 3.2, 1.3), '#e8edf5', 0, 1.6, 0, refri); malla(geo('caja', 1.52, .04, 1.32), '#c0c6d4', 0, 2.2, 0, refri); for (const y of [1.2, 2.7]) malla(geo('caja', .06, .6, .08), '#c0c6d4', .6, y, .68, refri); poner(refri, 10.1, .8, -Math.PI / 2, 1, [1.4, 1.6]);
+    poner(cocina, 10.25, 2.9, -Math.PI / 2, 1, [1.4, 9.8]);
+    const refri = new THREE.Group(); malla(geo('caja', 1.5, 3.2, 1.3), '#e8edf5', 0, 1.6, 0, refri); malla(geo('caja', 1.52, .04, 1.32), '#c0c6d4', 0, 2.2, 0, refri); for (const y of [1.2, 2.7]) malla(geo('caja', .06, .6, .08), '#c0c6d4', .6, y, .68, refri); poner(refri, 5.2, -1.2, 0, 1, [1.6, 1.4]);
     const platosMascotas = [];
-    for (const [x, e] of [[9.2, '#ff8fb8'], [10.2, '#7fb2ec']]) { const p = new THREE.Group(); malla(geo('cil', .32, .26, .16, 16), e, 0, .08, 0, p); malla(geo('cil', .26, .26, .02, 16), '#a0522d', 0, .16, 0, p); poner(p, x, 8.2, 0); platosMascotas.push(p); }
+    for (const [x, e] of [[2, '#ff8fb8'], [3, '#7fb2ec']]) { const p = new THREE.Group(); malla(geo('cil', .32, .26, .16, 16), e, 0, .08, 0, p); malla(geo('cil', .26, .26, .02, 16), '#a0522d', 0, .16, 0, p); poner(p, x, 8.2, 0); platosMascotas.push(p); }
     malla(geo('caja', 3.1, .02, 1.7), '#c0263d', 6, 1.13, 4.2, S);
     const platoMesa = MN.platillo('pozole'); platoMesa.position.set(6, 1.14, 4.2); platoMesa.scale.setScalar(.7); platoMesa.visible = false; S.add(platoMesa);
     const cuartoNinas = new THREE.Group(); S.add(cuartoNinas);
@@ -418,11 +418,12 @@ const VIDA = (() => {
     const nombresPared = {};
     MIEMBROS.slice(0, 3).forEach((m, i) => { const n = new THREE.Mesh(geo('plano', 2.6, .6), new THREE.MeshBasicMaterial({ map: texTexto([m.nombre], { w: 512, h: 120, tam: 70 }), transparent: true })); n.position.set([-9.2, -6.2, -3][i], 2.6, -8.82); S.add(n); nombresPared[m.id] = n; });
     poner(MN.tina(), 1.6, -7.6, 0, 1.7, [2.4, 2.2]);
-    const wc = new THREE.Group(); malla(geo('cil', .38, .3, .7, 16), '#ffffff', 0, .35, 0, wc); malla(geo('cil', .42, .42, .08, 16), '#ffffff', 0, .74, 0, wc); malla(geo('caja', .9, .9, .35), '#ffffff', 0, 1.1, -.45, wc); poner(wc, 3.3, -3.4, -Math.PI / 2, 1, [.9, .9]);
-    const lav = new THREE.Group(); malla(geo('cil', .12, .16, 1.1, 10), '#ffffff', 0, .55, 0, lav); malla(geo('esf', .45, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#ffffff', { doble: true }), 0, 1.25, 0, lav); malla(geo('caja', .9, 1.1, .06), mat('#cfe6ff', { brillo: 120 }), 0, 2.4, -.4, lav); poner(lav, -.3, -3.6, Math.PI / 2, 1, [.9, .9]);
+    const wc = new THREE.Group(); malla(geo('cil', .38, .3, .7, 16), '#ffffff', 0, .35, 0, wc); malla(geo('cil', .42, .42, .08, 16), '#ffffff', 0, .74, 0, wc); malla(geo('caja', .9, .9, .35), '#ffffff', 0, 1.1, -.45, wc); poner(wc, 3.3, -5.1, -Math.PI / 2, 1, [.9, .9]);
+    const lav = new THREE.Group(); malla(geo('cil', .12, .16, 1.1, 10), '#ffffff', 0, .55, 0, lav); malla(geo('esf', .45, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#ffffff', { doble: true }), 0, 1.25, 0, lav); malla(geo('caja', .9, 1.1, .06), mat('#cfe6ff', { brillo: 120 }), 0, 2.4, -.4, lav); poner(lav, -.3, -5.4, Math.PI / 2, 1, [.9, .9]);
     poner(crearObjeto('cama'), 7.6, -6.7, 0, 1.15, [2.3, 3.2]); poner(crearObjeto('librero'), 10.5, -4, -Math.PI / 2, .9, [.6, 1.5]);
     for (const x of [5.6, 9.6]) { const b = new THREE.Group(); malla(geo('caja', .8, .9, .7), '#b57a46', 0, .45, 0, b); const l = crearObjeto('lampara'); l.scale.setScalar(.45); l.position.y = .9; b.add(l); poner(b, x, -8.2, 0, 1, [.8, .7]); }
-    const ESTUFA = [4.15, .3], FREGADERO = [7.8, .3];
+    const ESTUFA = [9.15, 1.45], FREGADERO = [9.15, 5.1];
+    const frente = (P, d = .6) => [P[0] - d, P[1]], encima = (P, y) => V3(P[0] + .3, y, P[1]), MIRA = Math.PI / 2;
 
     /* ================= LOS CARROS ================= */
     function carroFamiliar() {
@@ -537,7 +538,7 @@ const VIDA = (() => {
     armarFamilia();
 
     /* ---------- Quehaceres: juguetes, ropa, basura y trastes ---------- */
-    const LUGARES = [[-8.4, 2.2], [-3.6, 6.6], [-3.2, 1.2], [3, 6.6], [8.4, 7], [-7.4, -4], [-4, -3.4], [6.2, -4], [1.4, -4.6], [-9, 7], [2.8, 2.2], [9, 2]];
+    const LUGARES = [[-8.4, 2.2], [-3.6, 6.6], [-3.2, 1.2], [3, 6.6], [8.4, 7], [-7.4, -4], [-4, -3.4], [6.2, -4], [1.4, -4.6], [-4.8, 4.6], [2.8, 2.2], [9, 2]];
     const TIPOS = [['juguete', '🧸', 'Recoger el juguete'], ['ropa', '👕', 'Recoger la ropa sucia'], ['basura', '🗑️', 'Sacar la basura'], ['charco', '🧽', 'Limpiar el piso'], ['popo', '💩', 'Recoger la popó']];
     const tiradero = new THREE.Group(); S.add(tiradero);
     function modeloTiradero(tipo, r) {
@@ -834,7 +835,7 @@ const VIDA = (() => {
         if (t.cocina) {
           const res = t.opciones[i][4](); if (res === 'receta') return;
           if (!res) { M.aviso('No tienes ingredientes para eso 😅'); M.sonar('error'); return; }
-          p.hidden = true; ocupado = 'cocina'; irA(yo, ESTUFA[0], ESTUFA[1] + .6, () => { yo.raiz.rotation.y = Math.PI; M.accion(yo, 'cocina', 3); M.particulas('♨️', V3(ESTUFA[0], 2, ESTUFA[1] - .3), 6, .4); setTimeout(() => { ocupado = null; M.sonar('listo'); M.aviso('🍽️ ¡Ya está la comida! +3 platos'); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 3000); });
+          p.hidden = true; ocupado = 'cocina'; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 3); M.particulas('♨️', encima(ESTUFA, 2), 6, .4); setTimeout(() => { ocupado = null; M.sonar('listo'); M.aviso('🍽️ ¡Ya está la comida! +3 platos'); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 3000); });
           return;
         }
         const [k, cant, precio, n] = t.venta[i];
@@ -1400,8 +1401,8 @@ const VIDA = (() => {
     function pasoCocina() {
       const c = st()._cocina; if (!c || c.borrado) return; const r = RECETAS.find(x => x.id === c.r);
       M.accion(yo, 'cocina', 1.2); M.sonar('poner');
-      if (c.paso < r.ing.length) { M.particulas(r.ing[c.paso][0], V3(ESTUFA[0], 2.2, ESTUFA[1] - .3), 4, .45); datos.poner('_cocina', Object.assign({}, c, { paso: c.paso + 1 })); }
-      else if (c.toques < 5) { M.particulas('♨️', V3(ESTUFA[0], 2.2, ESTUFA[1] - .3), 3, .4); datos.poner('_cocina', Object.assign({}, c, { toques: c.toques + 1 })); }
+      if (c.paso < r.ing.length) { M.particulas(r.ing[c.paso][0], encima(ESTUFA, 2.2), 4, .45); datos.poner('_cocina', Object.assign({}, c, { paso: c.paso + 1 })); }
+      else if (c.toques < 5) { M.particulas('♨️', encima(ESTUFA, 2.2), 3, .4); datos.poner('_cocina', Object.assign({}, c, { toques: c.toques + 1 })); }
       else { progreso('receta'); datos.poner('_cocina', { borrado: true }); datos.poner('_mesa', { r: r.id, t: Date.now() }); gastar({ platos: 4 }); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 2 }); M.sonar('listo'); M.aviso(`${r.e} ¡${r.n} lista! Ya está en la mesa. ¡A cenar en familia! 🍽️`, 4000); }
       M.presencia({ vida: { acc: 'cocina' } });
     }
@@ -1409,7 +1410,7 @@ const VIDA = (() => {
     function modoCocina() {
       const c = st()._cocina; if (!c || c.borrado) return;
       panelAbierto = false; modo = 'cocina'; $('abajo').hidden = false; $('tabs').hidden = true;
-      parar(yo); yo.raiz.position.set(ESTUFA[0] - .35, 0, ESTUFA[1] + .7); yo.raiz.rotation.y = Math.PI; ponerPrimera(true, 0, .68);
+      parar(yo); yo.raiz.position.set(ESTUFA[0] - .7, 0, ESTUFA[1] + .35); yo.raiz.rotation.y = MIRA; ponerPrimera(true, MIRA + Math.PI, .68);
       pintarModoCocina();
       $('bandeja').onclick = (e) => {
         const b = e.target.closest('button'); if (!b) return; M.sonar('pop');
@@ -1634,14 +1635,14 @@ const VIDA = (() => {
       for (const [id, a] of Object.entries(AUTOS)) if (Math.hypot(p.x - a.x, p.z - a.z) < 4.2) op.push(['🚗', `Subir al ${id === 'familiar' ? 'familiar' : 'deportivo'}`, () => subirAuto(id)]);
       if (Math.hypot(p.x - MUELLE[0] + 2, p.z - MUELLE[1]) < 2.6) op.push(['🎣', 'Pescar', pescar]);
       const coc = st()._cocina;
-      if (coc && !coc.borrado && Math.hypot(p.x - ESTUFA[0], p.z - ESTUFA[1] - .6) < 3.2) { const r = RECETAS.find(x => x.id === coc.r); op.push(['👩‍🍳', `Cocinar ${r.n.toLowerCase()} juntos`, modoCocina]); }
-      else if (Math.hypot(p.x - ESTUFA[0], p.z - ESTUFA[1] - .6) < 2) op.push(['🍳', 'Cocinar', cocinar]);
+      if (coc && !coc.borrado && Math.hypot(p.x - frente(ESTUFA)[0], p.z - ESTUFA[1]) < 3.2) { const r = RECETAS.find(x => x.id === coc.r); op.push(['👩‍🍳', `Cocinar ${r.n.toLowerCase()} juntos`, modoCocina]); }
+      else if (Math.hypot(p.x - frente(ESTUFA)[0], p.z - ESTUFA[1]) < 2) op.push(['🍳', 'Cocinar', cocinar]);
       if (st()._mesa && !st()._mesa.borrado && Math.hypot(p.x - 6, p.z - 4.2) < 3) op.push(['🍽️', 'Cenar en familia', cenarFamilia]);
       if (Math.hypot(p.x - LAPTOP[0], p.z - LAPTOP[1]) < 2.2) op.push(['💻', 'Comprar por internet', tiendaLinea]);
       if (pedidos().some(([, v]) => Date.now() >= v.llega) && Math.hypot(p.x - PORCHE[0], p.z - PORCHE[1]) < 3.4) op.push(['📦', 'Recoger paquetes', recogerPaquetes]);
       if (Math.hypot(p.x - J0.x, p.z - J0.z) < 2.6) op.push(['🍪', st()._jengibre && !st()._jengibre.borrado ? 'Seguir la casa de jengibre' : 'Hacer casa de jengibre', modoJengibre]);
       const tr = (st()._trastes || {}).n || 0;
-      if (tr && Math.hypot(p.x - FREGADERO[0], p.z - FREGADERO[1] - .6) < 2) op.push(['🧽', `Lavar trastes (${tr})`, () => quehacer('trastes')]);
+      if (tr && Math.hypot(p.x - frente(FREGADERO)[0], p.z - FREGADERO[1]) < 2) op.push(['🧽', `Lavar trastes (${tr})`, () => quehacer('trastes')]);
       const are = (st()._arenero || {}).n || 0; if (are && fam.gato && Math.hypot(p.x - ARENERO[0], p.z - ARENERO[1]) < 2.2) op.push(['🧹', `Limpiar el arenero (${are})`, () => { ocupado = 'q'; M.accion(yo, 'recoge', 1.8); setTimeout(() => { datos.poner('_arenero', { n: 0 }); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Arenero limpio!'); }, 1600); }]);
       for (const [id, v] of tirados()) if (Math.hypot(p.x - v.x, p.z - v.z) < 2.2) { const T = TIPOS.find(x => x[0] === v.tipo) || ['pipi', '🧽', 'Limpiar el pipí']; op.push([T[1], T[2], () => quehacer(id)]); break; }
       return op;
@@ -1677,7 +1678,7 @@ const VIDA = (() => {
       M.presencia({ vida: { acc: 'trabajar' } });
     }
     function quehacer(id) {
-      if (id === 'trastes') { ocupado = 'q'; irA(yo, FREGADERO[0], FREGADERO[1] + .6, () => { yo.raiz.rotation.y = Math.PI; M.accion(yo, 'cocina', 2.5); M.particulas('🫧', V3(FREGADERO[0], 2, FREGADERO[1] - .3), 8, .35); setTimeout(() => { datos.poner('_trastes', { n: 0 }); progreso('trastes'); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Trastes limpios!'); }, 2500); }); return; }
+      if (id === 'trastes') { ocupado = 'q'; irA(yo, ...frente(FREGADERO), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 2.5); M.particulas('🫧', encima(FREGADERO, 2), 8, .35); setTimeout(() => { datos.poner('_trastes', { n: 0 }); progreso('trastes'); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Trastes limpios!'); }, 2500); }); return; }
       const v = st()[id]; if (!v) return;
       ocupado = 'q'; irA(yo, v.x + .7, v.z + .4, () => { M.accion(yo, 'recoge', 1.6); setTimeout(() => { datos.poner(id, Object.assign({}, v, { limpio: true })); progreso('limpio'); ocupado = null; M.sonar('listo'); M.particulas('✨', V3(v.x, 1, v.z), 8, .35); M.presencia({ vida: { acc: 'limpio' } }); }, 1500); });
     }
@@ -1817,7 +1818,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
+    VIDA._dbg = { irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
