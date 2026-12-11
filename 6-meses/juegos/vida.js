@@ -550,6 +550,26 @@ const VIDA = (() => {
 
     const frente = (P, d = .6) => [P[0] - d, P[1]], encima = (P, y) => V3(P[0] + .3, y, P[1]), MIRA = Math.PI / 2;
 
+    /* ================= GENTE DEL PUEBLO (se ven distintas a Brittybee y Lalito) ================= */
+    // Cambia colores de un personaje sin tocar los materiales compartidos
+    function recolorear(g, cambios) {
+      const tabla = {}; for (const [a, b] of Object.entries(cambios)) tabla[new THREE.Color(a).getHexString()] = b;
+      g.traverse(o => { if (!o.isMesh || !o.material || !o.material.color || o.material.map) return; const n = tabla[o.material.color.getHexString()]; if (n) o.material = mat(n, o.material.shininess ? { brillo: o.material.shininess } : {}); });
+    }
+    function gafas(cab, c = '#2b2b33') { const g = grupo(cab, 0, .45, .47); for (const s of [-1, 1]) { const l = malla(geo('toro', .11, .018, 6, 18), c, s * .17, 0, 0, g); malla(geo('circ', .1, 16), mat('#dff0ff', { op: .35 }), s * .17, 0, .005, g); } malla(geo('caja', .1, .02, .02), c, 0, .02, 0, g); return g; }
+    function bigote(cab, c) { const b = malla(geo('esf', 1, 12, 8), c, 0, .25, .47, cab); b.scale.set(.15, .045, .06); }
+    function gorraDe(cab, c) { const g = grupo(cab, 0, .8, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), c, 0, 0, 0, g); malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), c, 0, 0, .3, g).rotation.x = -.1; return g; }
+    function gafete(cuerpo, y, z, c) { malla(geo('caja', .14, .1, .02), '#ffffff', .12, y, z, cuerpo); malla(geo('caja', .14, .025, .022), c, .12, y + .04, z + .001, cuerpo); }
+    function mandil(cuerpo, c, y = .78, z = .27, w = .46) { malla(geo('caja', w, .62, .03), c, 0, y, z, cuerpo); malla(geo('caja', w * .55, .2, .03), c, 0, y + .38, z - .03, cuerpo); for (const s of [-1, 1]) malla(geo('caja', .04, .3, .03), c, s * w * .25, y + .55, z - .1, cuerpo).rotation.x = -.35; malla(geo('caja', w * .4, .12, .035), mat('#ffffff', { op: .5 }), 0, y - .1, z + .005, cuerpo); }
+    function chaleco(cuerpo, c) { const gm = new THREE.CylinderGeometry(.305, .335, .5, 20, 1, true, .55, Math.PI * 2 - 1.1); const v = new THREE.Mesh(gm, mat(c, { doble: true })); v.position.set(0, .92, 0); v.castShadow = true; cuerpo.add(v); }
+    const GENTE = {
+      maestra: () => { const p = crearChica({ top: 'sudaderaLila', abajo: 'faldaTablas', zapatos: 'flats', peinado: 'chongo' }); recolorear(p.g, { [PELO_ELLA]: '#d9b26a', '#c3a6f2': '#4f8fc0', '#b292e8': '#3c78aa', '#8f6fd6': '#33415e', [PIEL]: '#f2d2b6' }); gafas(p.cabeza, '#7a4a2a'); gafete(p.cuerpo, 1.0, .26, '#ffb238'); return p; },
+      refugio: () => { const p = crearChica({ top: 'blusaBlanca', abajo: 'jeans', zapatos: 'tenis', peinado: 'trenzas' }); recolorear(p.g, { [PELO_ELLA]: '#a8432a', '#fbf7f4': '#3fa37a', '#5b7fc4': '#2f7d5a', [PIEL]: '#f6d9c4', '#ff6fa3': '#ffd34d' }); gafete(p.cuerpo, 1.0, .27, '#d9822b'); return p; },
+      jugueteria: () => { const p = crearChica({ top: 'blusaRosa', abajo: 'short', zapatos: 'tenis', peinado: 'coleta' }); recolorear(p.g, { [PELO_ELLA]: '#141418', '#ff9ec2': '#ffd34d', '#7aa0dd': '#5a3a8a', [PIEL]: '#b97a52', '#ff6fa3': '#8a5cd6' }); mandil(p.cuerpo, '#8a5cd6'); gafete(p.cuerpo, 1.02, .3, '#8a5cd6'); return p; },
+      cajero: () => { const p = crearChico(); p.casco.visible = false; p.martillo.visible = false; recolorear(p.g, { '#7fb8e6': '#f4f1ea', '#2f5d95': '#3b3f4a', [PELO_EL]: '#7a5230', [PIEL]: '#d9a27e', '#ffffff': '#2b2b33' }); chaleco(p.cuerpo, '#2fa36b'); bigote(p.cabeza, '#5a3a20'); p.gorro = gorraDe(p.cabeza, '#2fa36b'); gafete(p.cuerpo, 1.02, .33, '#2fa36b'); return p; },
+      boutique: () => { const p = crearChica({ top: 'blusaBlanca', abajo: 'faldaTablas', zapatos: 'flats', acc: 'diadema', peinado: 'suelto' }); recolorear(p.g, { [PELO_ELLA]: '#ead9a6', '#8f6fd6': '#1b1b22', [PIEL]: '#f8e0cf' }); gafas(p.cabeza, '#c0263d'); return p; },
+    };
+
     /* ================= LOS CARROS ================= */
     function carroFamiliar() {
       const g = new THREE.Group(), c = mat('#8a8f99', { brillo: 90 }), v = mat('#22264a', { brillo: 140, op: .85 });
@@ -866,7 +886,7 @@ const VIDA = (() => {
       const k = TIENDA.kinder, a0 = AUTOS[autoId], puerta = [k.x, FRENTE_Z - .4];
       if (actorEsYo) { ocupado = 'kinder'; foco = [k.x, 2, FRENTE_Z - 3]; M.cam.yaw = Math.PI - .55; M.cam.dist = 12; M.cam.pitch = .42; }
       ocultarAutos(k.x, 9000);
-      const maestra = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'chongo' });
+      const maestra = GENTE.maestra();
       const mRaiz = new THREE.Group(); mRaiz.add(maestra.g); mRaiz.position.set(puerta[0] + 1.8, 0, puerta[1] + .2); mRaiz.rotation.y = Math.PI; S.add(mRaiz);
       const lab = M.etiqueta('Maestra', true); lab.position.y = 2.75; lab.scale.multiplyScalar(.7); mRaiz.add(lab);
       const mAv = { p: maestra, raiz: mRaiz, estado: 'quieta', hasta: 0, t: 0, destino: null, vel: 2 }; M.avatares.push(mAv);
@@ -1058,7 +1078,7 @@ const VIDA = (() => {
       return { x1, x2, z1, z2, puerta: [cx, z2 - 1.6] };
     }
     const lucesCuarto = (pts, alto, c = 0xfff4e0) => { for (const [x, z] of pts) { const l = new THREE.PointLight(c, .7, 18, 1.4); l.position.set(x, alto - .6, z); S.add(l); malla(geo('caja', 2.2, .08, .6), new THREE.MeshBasicMaterial({ color: 0xffffff }), x, alto - .05, z, S, false); } };
-    const npc = (persona, x, z, ry, nombreN) => { const r = new THREE.Group(); r.add(persona.g); r.position.set(x, 0, z); r.rotation.y = ry; S.add(r); const l = M.etiqueta(nombreN, true); l.position.y = 2.75; l.scale.multiplyScalar(.7); r.add(l); const a = { p: persona, raiz: r, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null }; M.avatares.push(a); return a; };
+    const npc = (persona, x, z, ry, nombreN) => { const r = new THREE.Group(); r.add(persona.g); r.position.set(x, 0, z); r.rotation.y = ry; S.add(r); const l = M.etiqueta(nombreN, !/o$/.test(nombreN)); l.position.y = 2.75; l.scale.multiplyScalar(.7); r.add(l); const a = { p: persona, raiz: r, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null }; M.avatares.push(a); return a; };
 
     /* ----- El refugio de mascotas ----- */
     const RX = 134, RZ = CALLE_Z - 4.4 - 8.5;
@@ -1068,7 +1088,7 @@ const VIDA = (() => {
     const mostrador = new THREE.Group(); malla(geo('caja', 4.4, 1.3, 1.1), '#ff9a3c', 0, .65, 0, mostrador); malla(geo('caja', 4.6, .1, 1.3), '#ffffff', 0, 1.35, 0, mostrador);
     const cartelRef = new THREE.Mesh(geo('plano', 4.4, 1), new THREE.MeshBasicMaterial({ map: texTexto(['Adopciones 💞'], { w: 700, h: 160, tam: 80 }), transparent: true })); cartelRef.position.set(0, 3.3, -1.4); mostrador.add(cartelRef);
     mostrador.position.set(RX + 7, 0, RZ + 3.2); S.add(mostrador); bloquear(RX + 4.8, RZ + 2.6, RX + 9.2, RZ + 3.8, .3);
-    npc(crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'chongo' }), RX + 7, RZ + 2, 0, 'Encargada');
+    npc(GENTE.refugio(), RX + 7, RZ + 2, 0, 'Encargada');
     const mascotasRef = [];
     function crearMascota(tipo, lookId, cu) {
       const L = tipo === 'perro' ? PERROS : GATOS, look = L.find(x => x.id === lookId) || L[0];
@@ -1174,7 +1194,7 @@ const VIDA = (() => {
     for (const [k, x, z] of vitrina) { const o = modeloJuguete(k); o.scale.multiplyScalar(1.4); o.position.set(x, 0, z); o.rotation.y = Math.PI / 2 * (x > JX ? -1 : 1); S.add(o); bloquear(x - .8, z - .8, x + .8, z + .8, .2); }
     { const c = new THREE.Mesh(geo('plano', 5.4, 1), new THREE.MeshBasicMaterial({ map: texTexto(['Juguetería 🧸 ¡Feliz Navidad!'], { w: 900, h: 150, tam: 62 }), transparent: true })); c.position.set(JX, 3.7, JZ - 8.7); S.add(c); }
     const cajaJ = [JX + 6.5, JZ + 5.4]; { const c = new THREE.Group(); malla(geo('caja', 1.1, 1.1, 3), '#ff6fa6', 0, .55, 0, c); malla(geo('caja', .5, .45, .4), '#c9ced8', 0, 1.35, -1, c); c.position.set(cajaJ[0], 0, cajaJ[1]); S.add(c); bloquear(cajaJ[0] - .55, cajaJ[1] - 1.5, cajaJ[0] + .55, cajaJ[1] + 1.5, .3); }
-    npc(crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'coletas' }), cajaJ[0] + 1.3, cajaJ[1] - .6, -Math.PI / 2, 'Vendedora');
+    npc(GENTE.jugueteria(), cajaJ[0] + 1.3, cajaJ[1] - .6, -Math.PI / 2, 'Vendedora');
     // Mesas de temporada con la decoración navideña
     { const x1 = SX + 7, x2 = SX + 13.6, z = SZ - 7.4; const its = SECC.decoracion.items;
       for (const [k, zz] of [[0, z], [1, z + 2.4]]) { malla(geo('caja', x2 - x1, .9, 1.2), '#c0263d', (x1 + x2) / 2, .45, zz, S); malla(geo('caja', x2 - x1 + .1, .08, 1.3), '#ffffff', (x1 + x2) / 2, .92, zz, S); bloquear(x1, zz - .6, x2, zz + .6, .3); for (let q = 0; q < 10; q++) agregarProd('decoracion', (q + k * 6) % its.length, x1 + .4 + q * .62, 1.32, zz); }
@@ -1190,7 +1210,7 @@ const VIDA = (() => {
     // Cajas para pagar, carritos y adornos
     const CAJAS = [[SX + 8.5, SZ + 5.6], [SX + 12, SZ + 5.6]];
     for (const [x, z] of CAJAS) { const c = new THREE.Group(); malla(geo('caja', 1.1, 1.1, 3), '#3b3f5c', 0, .55, 0, c); malla(geo('caja', .9, .06, 2.6), '#22264a', 0, 1.13, 0, c); malla(geo('caja', .5, .45, .4), '#c9ced8', 0, 1.4, -1, c); malla(geo('cil', .05, .05, 1.8, 6), '#c9ced8', .5, 2, -1.3, c); const n = new THREE.Mesh(geo('plano', .9, .5), new THREE.MeshBasicMaterial({ map: texTexto(['Caja ' + (x > SX + 10 ? 2 : 1)], { w: 256, h: 140, tam: 60 }) })); n.position.set(.5, 3, -1.3); c.add(n); c.position.set(x, 0, z); S.add(c); bloquear(x - .55, z - 1.5, x + .55, z + 1.5, .3); }
-    npc(crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', peinado: 'coletas' }), CAJAS[0][0] + 1.3, CAJAS[0][1] - .6, -Math.PI / 2, 'Cajera');
+    npc(GENTE.cajero(), CAJAS[0][0] + 1.3, CAJAS[0][1] - .6, -Math.PI / 2, 'Cajero');
     function carritoModelo() { const g = new THREE.Group(), m = mat('#c9ced8'); malla(geo('caja', 1, .06, 1.4), m, 0, .7, 0, g); for (const [w, h, d, x, z] of [[1, .6, .04, 0, .7], [1, .6, .04, 0, -.7], [.04, .6, 1.4, .5, 0], [.04, .6, 1.4, -.5, 0]]) malla(geo('caja', w, h, d), m, x, 1, z, g); malla(geo('cil', .03, .03, 1, 6), '#e0263d', 0, 1.45, -.85, g).rotation.z = Math.PI / 2; for (const x of [-.4, .4]) for (const z of [-.6, .6]) malla(geo('esf', .09, 8, 6), '#22264a', x, .09, z, g); return g; }
     for (let i = 0; i < 4; i++) { const c = carritoModelo(); c.position.set(SX - 13.6 + i * .45, 0, SZ + 9.6); c.rotation.y = Math.PI / 2; S.add(c); }
     bloquear(SX - 14.4, SZ + 8.8, SX - 11.6, SZ + 10.4, .2);
@@ -1210,11 +1230,11 @@ const VIDA = (() => {
       r.position.set(x, 0, z); S.add(r); bloquear(x - 1.1, z - 1.1, x + 1.1, z + 1.1, .25);
       const c = new THREE.Mesh(geo('plano', 3.4, .7), new THREE.MeshBasicMaterial({ map: texTexto([n], { w: 640, h: 130, tam: 58 }), transparent: true })); c.position.set(x, 3.2, z); S.add(c);
     }
-    for (const [ropa, x] of [[{ top: 'vestidoGala', abajo: 'pantBlanco', zapatos: 'cristal', acc: 'corona', peinado: 'chongo' }, BX - 9.4], [{ top: 'vestidoPrincesa', abajo: 'pantBlanco', zapatos: 'flats', acc: 'diadema', peinado: 'trenzas' }, BX + 9.4]]) { const mq = crearChica(ropa); mq.g.position.set(x, .25, BZ + 2.5); mq.g.rotation.y = x < BX ? Math.PI / 2 : -Math.PI / 2; S.add(mq.g); malla(geo('cil', .7, .7, .25, 20), '#ffffff', x, .12, BZ + 2.5, S); bloquear(x - .7, BZ + 1.8, x + .7, BZ + 3.2, .2); }
+    for (const [ropa, x] of [[{ top: 'vestidoGala', abajo: 'pantBlanco', zapatos: 'cristal', acc: 'corona', peinado: 'chongo' }, BX - 9.4], [{ top: 'vestidoPrincesa', abajo: 'pantBlanco', zapatos: 'flats', acc: 'diadema', peinado: 'trenzas' }, BX + 9.4]]) { const mq = crearChica(ropa); recolorear(mq.g, { [PIEL]: '#f1ede6', [PELO_ELLA]: '#e9e4dc' }); mq.g.position.set(x, .25, BZ + 2.5); mq.g.rotation.y = x < BX ? Math.PI / 2 : -Math.PI / 2; S.add(mq.g); malla(geo('cil', .7, .7, .25, 20), '#ffffff', x, .12, BZ + 2.5, S); bloquear(x - .7, BZ + 1.8, x + .7, BZ + 3.2, .2); }
     { const esp = new THREE.Mesh(geo('plano', 2, 3), mat('#dff0ff', { brillo: 140 })); esp.position.set(BX - 3, 1.8, BZ - 7.8); S.add(esp); malla(geo('caja', 2.3, 3.3, .1), '#ffd34d', BX - 3, 1.8, BZ - 7.88, S);
       const prob = new THREE.Group(); malla(geo('caja', 2.4, 3, .1), '#ff6fa6', 0, 1.5, -1.2, prob); for (const sx of [-1, 1]) malla(geo('caja', .1, 3, 2.4), '#ff6fa6', sx * 1.2, 1.5, 0, prob); malla(geo('caja', 2.4, 2.4, .05), new THREE.MeshLambertMaterial({ color: 0xffd1e6, transparent: true, opacity: .85 }), 0, 1.6, 1.2, prob); prob.position.set(BX + 3.5, 0, BZ - 6.4); S.add(prob);
       const c = new THREE.Mesh(geo('plano', 2, .5), new THREE.MeshBasicMaterial({ map: texTexto(['Probador'], { w: 360, h: 100, tam: 54 }), transparent: true })); c.position.set(BX + 3.5, 3.3, BZ - 5.1); S.add(c); bloquear(BX + 2.2, BZ - 7.7, BX + 4.8, BZ - 5.1, .2); }
-    npc(crearChica({ top: 'blusaBlanca', abajo: 'faldaTablas', zapatos: 'flats', acc: 'mono', peinado: 'coleta' }), BX + 6, BZ + 3.2, Math.PI, 'Vendedora');
+    npc(GENTE.boutique(), BX + 6, BZ + 3.2, Math.PI, 'Vendedora');
 
     /* ----- La ropa que trae puesta cada quien ----- */
     const ROPA_EL = { c: [['Sudadera negra', '#2a2a33', 0], ['Sudadera gris', '#8a8f99', 35], ['Sudadera azul marino', '#22305a', 35], ['Suéter rojo navideño', '#c0263d', 45], ['Suéter verde pino', '#1f6b42', 45], ['Sudadera blanca', '#f4f1ea', 35]], gorro: [['Gorro navideño', 'nav', 25], ['Gorra negra', 'gorra', 30], ['Sin gorro', 'nada', 0]] };
@@ -1948,7 +1968,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
+    VIDA._dbg = { GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
