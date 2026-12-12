@@ -785,7 +785,10 @@ const VIDA = (() => {
       if (toque && e.type === 'pointerup') M.tocarEn(e.clientX, e.clientY);
     };
     let corriendo = false; const salto = { v: 0, h: 0 };
-    $('bCorrer').onclick = () => { corriendo = !corriendo; $('bCorrer').classList.toggle('on', corriendo); yo.vel = corriendo ? 6.4 : 3.6; M.sonar('pop'); };
+    // Correr: se activa al tocar y se apaga solo cuando el personaje se detiene
+    const ponerCorrer = (si) => { corriendo = si; corrio = false; quietoDesde = 0; $('bCorrer').classList.toggle('on', si); yo.vel = si ? 8 : 3.6; };
+    $('bCorrer').onclick = () => { if (corriendo) return; ponerCorrer(true); M.sonar('pop'); };
+    let quietoDesde = 0, corrio = false;
     $('bSaltar').onpointerdown = (e) => { e.preventDefault(); if (salto.h > 0 || manejando || bloqueado()) return; salto.v = 7.5; salto.h = .001; M.accion(yo, 'brinca', .7); M.sonar('pop'); };
     M.animar((t, dt) => { if (salto.h > 0) { salto.h += salto.v * dt; salto.v -= 22 * dt; if (salto.h <= 0) { salto.h = 0; salto.v = 0; } yo.p.g.position.y = salto.h; } });
     M.animar(() => { const ver = !manejando && !trabajando(M.PERFIL) && !modo && $('abajo').hidden; $('bSaltar').hidden = !ver; $('bCorrer').hidden = !ver; });
@@ -802,15 +805,17 @@ const VIDA = (() => {
         if (libreAuto(fx, fz) && libreAuto(nx, nz)) { a.x = nx; a.z = nz; } else a.vel *= -.25;
         ponerAuto(a); return;
       }
-      if (!joy.activo || bloqueado()) return;
-      const L = Math.hypot(joy.x, joy.y); if (L < .15) { yo.base = null; return; }
+      const L = joy.activo && !bloqueado() ? Math.hypot(joy.x, joy.y) : 0;
+      if (L < .15) { if (yo.base === 'corre' || yo.base === 'camina') yo.base = null; if (corriendo && !yo.destino) { if (!quietoDesde) quietoDesde = performance.now(); else if (performance.now() - quietoDesde > (corrio ? 250 : 5000)) ponerCorrer(false); } return; }
+      quietoDesde = 0; if (corriendo) corrio = true;
       parar(yo);
       const s = Math.sin(M.cam.yaw), c = Math.cos(M.cam.yaw);
-      const mx = joy.x * c + joy.y * s, mz = -joy.x * s + joy.y * c, v = (corriendo ? 7.5 : 4) * Math.min(1, L) * dt, p = yo.raiz.position;
+      const mx = joy.x * c + joy.y * s, mz = -joy.x * s + joy.y * c, v = (corriendo ? 9.5 : 4) * Math.min(1, L) * dt, p = yo.raiz.position;
       const nx = p.x + mx * v, nz = p.z + mz * v;
       if (puntoLibre(nx, nz)) { p.x = nx; p.z = nz; } else if (puntoLibre(nx, p.z)) p.x = nx; else if (puntoLibre(p.x, nz)) p.z = nz;
       p.y = Math.abs(p.x - MUELLE[0]) < 3.4 && Math.abs(p.z - MUELLE[1]) < 1.3 ? .56 : 0;
-      yo.raiz.rotation.y = Math.atan2(mx, mz); yo.base = 'camina';
+      yo.raiz.rotation.y = Math.atan2(mx, mz); yo.base = corriendo ? 'corre' : 'camina';
+      if (corriendo && Math.random() < dt * 9) M.particulas('💨', V3(p.x - mx * .6, .3, p.z - mz * .6), 1, .15);
     });
     // Pasajeros (niñas, mascotas o el otro) que van en cada carro
     const pasajeros = (autoId) => Object.values(fam).filter(a => (st()[a.m.id] || {}).lugar === 'carro:' + autoId);
@@ -1968,7 +1973,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; } };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };

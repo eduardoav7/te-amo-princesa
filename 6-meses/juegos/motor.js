@@ -161,7 +161,7 @@ const M = (() => {
   function animarAvatares(t, dt) {
     for (const a of avatares) {
       if (!a.raiz.parent) continue;
-      a.t += dt * 6;
+      a.t += dt * (a.base === 'corre' && !a.destino ? 11 : 6);   // al correr las piernas van más rápido
       if (a.destino) {
         const d = V3(a.destino.x - a.raiz.position.x, 0, a.destino.z - a.raiz.position.z), L = d.length();
         if (L < .08) { a.raiz.position.x = a.destino.x; a.raiz.position.z = a.destino.z; const fin = a.destino.fin; a.destino = null; if (a.destino === null && a.mirar !== undefined) a.raiz.rotation.y = a.mirar; if (fin) fin(); }
@@ -170,7 +170,14 @@ const M = (() => {
       if (!a.p) { const h = a.raiz.children[0]; if (h) h.position.y = a.destino ? Math.abs(Math.sin(a.t * 1.4)) * .12 : Math.max(0, Math.sin(a.t * .5)) * .02; continue; }
       let e = a.destino ? (a.carga ? 'lleva' : 'camina') : (reloj < a.hasta ? a.estado : (a.base || 'quieta'));
       if (e === 'quieta') { animarPersona(a.p, 'saluda', 0); a.p.brazoD.rotation.set(0, 0, -.14); a.p.cuerpo.position.y = Math.sin(a.t * .3) * .01; }
+      else if (e === 'corre') {   // correr: pasos más largos, brazos doblados y el cuerpo inclinado
+        animarPersona(a.p, 'camina', a.t);
+        const p = a.p, sn = Math.sin(a.t);
+        p.piernaI.rotation.x = sn * 1.05; p.piernaD.rotation.x = -sn * 1.05; p.brazoI.rotation.x = -sn * 1.1; p.brazoD.rotation.x = sn * 1.1;
+        p.cuerpo.position.y = Math.abs(Math.cos(a.t)) * .16; p.cuerpo.rotation.x = .18;
+      }
       else animarPersona(a.p, e, a.t);
+      if (e !== 'corre' && a.p.cuerpo.rotation.x) a.p.cuerpo.rotation.x = 0;
     }
   }
   function accion(a, estado, seg = 1.6) { a.estado = estado; a.hasta = reloj + seg; }
