@@ -94,7 +94,7 @@ h1 { margin: 2px 0 4px; font: 400 clamp(44px, 12vw, 62px)/1 'Great Vibes', cursi
 <main>
   <p class="kicker">Debajo de nuestro árbol</p>
   <h1>6 regalos para ti</h1>
-  <p class="intro">Toca cada regalo para abrirlo, Tanny. Hay uno por cada mes que llevamos juntos 🎁</p>
+  <p class="intro">Toca cada regalo para abrirlo, mi Tanny. Hay uno por cada mes que llevamos juntos 🎁</p>
   <div class="escena"><svg id="escena" viewBox="0 0 520 560"></svg></div>
   <p class="contador" id="contador"></p>
 </main>
@@ -109,7 +109,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 const yo = (() => { try { return localStorage.getItem('n6-perfil'); } catch (e) { return null; } })() || 'brittani';
 const REGALOS = [
   { id: 'rasca', t: 'Rasca y gana', c: '#c8202f', l: '#f2c35b', x: 92, y: 470, w: 96, h: 74 },
-  { id: 'boleto', t: 'Un boleto para ti', c: '#1f6b42', l: '#fff3dc', x: 196, y: 482, w: 78, h: 62 },
+  { id: 'boleto', t: 'Mi boleto hacia ti', c: '#1f6b42', l: '#fff3dc', x: 196, y: 482, w: 78, h: 62 },
   { id: 'lista', t: 'Cuando por fin nos veamos', c: '#3f6fd8', l: '#ff8fb8', x: 280, y: 462, w: 104, h: 82 },
   { id: 'postal', t: 'Tu postal navideña', c: '#f2c35b', l: '#c8202f', x: 392, y: 486, w: 74, h: 58 },
   { id: 'reales', t: 'Regalos que viajaron hasta ti', c: '#d64570', l: '#ffffff', x: 140, y: 404, w: 70, h: 60 },
@@ -133,7 +133,7 @@ s += REGALOS.map((r, i) => `<g class="regalo${abiertos.has(r.id) ? ' abierto' : 
   <path d="M0 ${-r.h - 16} C-24 ${-r.h - 42} -30 ${-r.h - 14} 0 ${-r.h - 16} C30 ${-r.h - 14} 24 ${-r.h - 42} 0 ${-r.h - 16}Z" fill="${r.l}" stroke="#2c2a3a" stroke-width="2"/></g></g>
   ${abiertos.has(r.id) ? `<text y="${-r.h - 48}" text-anchor="middle" font-size="20">✨</text>` : ''}</g>`).join('');
 $('escena').innerHTML = `<style>@keyframes titila{50%{opacity:.35}}</style>` + s;
-const contador = () => { $('contador').innerHTML = abiertos.size >= 6 ? 'Abriste todos tus regalos 💞 Te amo, Tanny' : `Regalos abiertos: <b>${abiertos.size}</b> de 6`; };
+const contador = () => { $('contador').innerHTML = abiertos.size >= 6 ? 'Abriste todos tus regalos 💞 Te amo, mi Tanny' : `Regalos abiertos: <b>${abiertos.size}</b> de 6`; };
 contador();
 $('escena').addEventListener('click', (e) => {
   const g = e.target.closest('.regalo'); if (!g) return; const r = REGALOS[+g.dataset.i];
@@ -167,10 +167,10 @@ const REALES = `
 function abrir(r) {
   const h = $('hoja'); let c = `<button class="cerrar" id="x" aria-label="Cerrar">✕</button><div class="n">Regalo ${REGALOS.indexOf(r) + 1} de 6</div><h2>${r.t}</h2>`;
   if (r.id === 'rasca') c += `<div class="rasca"><div class="premio"><b>¡Ganaste!</b><span>Un abrazo de 10 minutos sin soltarte el primer día que nos veamos… y todos los que quieras después 🫂</span></div><canvas id="raspa"></canvas></div><p class="t">Raspa con tu dedo la parte dorada ✨</p>`;
-  if (r.id === 'boleto') c += `<div class="boleto"><div class="izq"><div class="cab">✈️ Pase de abordar</div><div class="ruta"><span>TÚ<small>Donde estés</small></span>✈︎<span>YO<small>Esperándote</small></span></div>
-    <div class="campos"><div>Pasajera<b>Brittani «Tanny»</b></div><div>Vuelo<b>TQM-614</b></div><div>Fecha<b>Muy pronto 💞</b></div><div>Asiento<b>Junto a mí</b></div><div>Clase<b>Primera, obvio</b></div><div>Regreso<b>No incluido: es para siempre</b></div></div><div class="barras"></div></div>
+  if (r.id === 'boleto') c += `<div class="boleto"><div class="izq"><div class="cab">✈️ Pase de abordar</div><div class="ruta"><span>MLM<small>Morelia</small></span>✈︎<span>SFG<small>San Felipe</small></span></div>
+    <div class="campos"><div>Pasajero<b>Eduardo «Lalito»</b></div><div>Vuelo<b>TQM-614</b></div><div>Fecha<b>Muy pronto 💞</b></div><div>Destino<b>Los brazos de mi Tanny</b></div><div>Clase<b>Enamorado</b></div><div>Equipaje<b>Puro amor</b></div></div><div class="barras"></div></div>
     <div class="der"><span>Válido</span><b>1</b><span>abrazo</span><span style="margin-top:6px">nunca<br>vence</span></div></div>
-    <p class="t">Todavía no sabemos el día, pero este boleto ya está apartado a tu nombre. Guárdalo bien, que lo vamos a usar 💞</p>`;
+    <p class="t">Este boleto es mío, mi Tanny: es mi promesa de ir hasta donde tú estés. Todavía no sabemos el día, pero ya tengo mi lugar apartado. Guárdalo bien, que lo voy a usar 💞</p>`;
   if (r.id === 'lista') c += `<p class="t" style="margin-top:0">Todo lo que vamos a hacer el día que nos veamos. Palomea cada cosa cuando la cumplamos, y agrega las tuyas 💕</p><ul class="lista" id="ulLista"></ul>
     <form class="agregar" id="fLista"><input id="nLista" maxlength="120" placeholder="Agrega lo que tú quieras hacer…"><button>Agregar</button></form>`;
   if (r.id === 'postal') c += `<div class="postal"><img src="../wrapped/fotos/nosotros.jpg" alt="Brittybee y Lalito abrazados"><div class="pie"><p>Feliz Navidad, mi Tanny.<br>De tu Lalito, con todo mi amor 💞</p><div class="timbre">🎄</div></div></div><button class="boton" id="bPostal">📸 Guardar postal</button>`;

@@ -40,9 +40,9 @@ h1 { margin: 2px 0 8px; font: 400 clamp(44px, 12vw, 64px)/1 'Great Vibes', cursi
 <main>
   <p class="kicker">De mi corazón al tuyo</p>
   <h1>La distancia entre nosotros</h1>
-  <div class="mapa"><svg id="mapa" viewBox="120 90 600 760" aria-label="Mapa de Brownsville, Tennessee, Morelia y San Felipe, Guanajuato"></svg></div>
-  <p class="km"><b id="km">1,952</b><span id="kmTxt">kilómetros el 14 de junio</span></p>
-  <p class="frase" id="frase">El día que nos hicimos novios yo estaba en Tennessee: nos separaban 1,952 kilómetros y una frontera… y ni uno solo pudo con lo que siento por ti.</p>
+  <div class="mapa"><svg id="mapa" viewBox="60 140 680 640" aria-label="Mapa de Morelia, Michoacán, a San Felipe, Guanajuato"></svg></div>
+  <p class="km"><b id="km">0</b><span id="kmTxt">kilómetros en línea recta</span></p>
+  <p class="frase" id="frase">Eso es lo que hay de Morelia a San Felipe, de mí a ti… y ni uno solo de esos kilómetros puede con lo que siento por ti, mi Tanny.</p>
   <div class="datos">
     <div class="dato"><div class="e">💬</div><b>Menos de un segundo</b><small>tarda un «te amo, Muchi» en recorrer toda esta distancia</small></div>
     <div class="dato"><div class="e">🌙</div><b>El mismo cielo</b><small>nos tapa a los dos cada noche, aunque estemos lejos</small></div>
@@ -53,7 +53,7 @@ h1 { margin: 2px 0 8px; font: 400 clamp(44px, 12vw, 64px)/1 'Great Vibes', cursi
   <p class="besos" id="besos"></p>
   <div class="pronto">
     <h2>Pronto…</h2>
-    <p>Ya estamos más cerquita que nunca, Tanny. Todavía no sabemos el día, pero ya existe: en algún lugar del calendario está esperándonos la fecha en que por fin te voy a abrazar. Y cada día que pasa es un día menos para llegar a ella.</p>
+    <p>Estamos más cerquita de lo que parece, mi Tanny. Todavía no sabemos el día, pero ya existe: en algún lugar del calendario está esperándonos la fecha en que por fin te voy a abrazar. Y cada día que pasa es un día menos para llegar a ella.</p>
   </div>
 </main>
 <script src="../../reino-dulce/nube.js?v=1"></script>
@@ -66,34 +66,20 @@ const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const 
 const svg = $('mapa'); let M;
 fetch('mapa.json').then(r => r.json()).then(j => { M = j; dibujar(); });
 function dibujar() {
-  el('rect', { width: 800, height: 900, fill: '#bfe0f5' });
-  // olas suaves
-  for (let i = 0; i < 18; i++) el('path', { d: `M${(i * 97) % 800} ${(i * 173) % 900} q10 -6 20 0 t20 0`, stroke: '#a7d1ec', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' });
-  const colores = { 'United States of America': '#fff3df', Mexico: '#ffe6dc' };
-  for (const [n, d] of Object.entries(M.paises)) el('path', { d, fill: colores[n] || '#f3efe6', stroke: '#e0c9b0', 'stroke-width': 2, 'stroke-linejoin': 'round' });
-  for (const [, d] of M.estados) el('path', { d, fill: 'none', stroke: '#ead8c1', 'stroke-width': 1.2 });
-  el('path', { d: M.tn, fill: '#ffd7e2', stroke: '#e6a3b8', 'stroke-width': 1.6 });
-  el('path', { d: M.paises['United States of America'], fill: 'none', stroke: '#d8b896', 'stroke-width': 2.4 });
-  el('path', { d: M.paises.Mexico, fill: 'none', stroke: '#d8b896', 'stroke-width': 2.4 });
-  // el 14 de junio: Tennessee ↔ San Felipe (tenue)
-  const d1 = 'M' + M.arco.map(p => p.join(' ')).join(' L');
-  el('path', { d: d1, fill: 'none', stroke: '#d64570', 'stroke-width': 3, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round', opacity: .45 });
-  const mid = M.arco[Math.floor(M.arco.length * .45)];
-  const tj = el('text', { x: mid[0] + 14, y: mid[1], 'font-family': 'Caveat, cursive', 'font-weight': 700, 'font-size': 30, fill: '#b8264f', opacity: .8 }); tj.textContent = '14 de junio: 1,952 km';
-  // la mudanza: de Tennessee a Morelia (agosto)
-  const d2 = 'M' + M.mudanza.map(p => p.join(' ')).join(' L');
-  const mud = el('path', { d: d2, fill: 'none', stroke: '#3f6fd8', 'stroke-width': 3, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round', opacity: .55 });
-  // pin fantasma en Brownsville
-  const gB = el('g', { transform: `translate(${M.el[0]} ${M.el[1]})`, opacity: .75 });
-  el('circle', { r: 8, fill: '#3f6fd8', stroke: '#fff', 'stroke-width': 3 }, gB);
-  const tb = el('text', { x: -14, y: -16, 'text-anchor': 'end', 'font-family': 'Nunito, sans-serif', 'font-weight': 800, 'font-size': 19, fill: '#3f6fd8' }, gB); tb.textContent = 'Brownsville, TN (junio)';
-  // hoy: Morelia ↔ San Felipe
-  const d3 = 'M' + M.arco2.map(p => p.join(' ')).join(' L');
-  el('path', { d: d3, fill: 'none', stroke: '#fff', 'stroke-width': 10, 'stroke-linecap': 'round' });
-  const ruta = el('path', { d: d3, fill: 'none', stroke: '#d64570', 'stroke-width': 5, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round' });
-  ruta.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -24 }], { duration: 800, iterations: Infinity });
+  el('rect', { x: 0, y: 0, width: 800, height: 900, fill: '#fff6ea' });
+  const COL = { 'Michoacán': '#dfe9ff', 'Guanajuato': '#ffe0ea' };
+  for (const [n, d] of M.estados) el('path', { d, fill: COL[n] || '#fbf1e3', stroke: '#e2cdb2', 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+  for (const [n, , [cx, cy]] of M.estados) {
+    if (cx < 70 || cx > 730 || cy < 150 || cy > 770) continue;
+    const t = el('text', { x: n === 'Michoacán' ? cx - 30 : n === 'Guanajuato' ? cx + 70 : cx, y: n === 'Guanajuato' ? cy - 40 : cy, 'text-anchor': 'middle', 'font-family': 'Nunito, sans-serif', 'font-weight': 900, 'font-size': COL[n] ? 22 : 16, fill: COL[n] ? '#9a7a8a' : '#c9b49a', 'letter-spacing': 2 });
+    t.textContent = n.toUpperCase();
+  }
+  const d3 = 'M' + M.arco.map(p => p.join(' ')).join(' L');
+  el('path', { d: d3, fill: 'none', stroke: '#fff', 'stroke-width': 12, 'stroke-linecap': 'round' });
+  const ruta = el('path', { d: d3, fill: 'none', stroke: '#d64570', 'stroke-width': 6, 'stroke-dasharray': '2 14', 'stroke-linecap': 'round' });
+  ruta.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -32 }], { duration: 900, iterations: Infinity });
   pin(M.morelia, 'Yo', 'Morelia, Michoacán', '#3f6fd8', 'der', 60);
-  pin(M.ella, 'Tú', 'San Felipe, Guanajuato', '#d64570', 'der', -10);
+  pin(M.ella, 'Tú', 'San Felipe, Guanajuato', '#d64570', 'der', 0);
   avion();
 }
 function pin([px, py], quien, lugar, c, lado, dy = 0) {
@@ -115,18 +101,17 @@ function avion() {
   el('path', { d: 'M-2 4 c-3 -3 -8 -1 -6 3 l6 5 l6 -5 c2 -4 -3 -6 -6 -3z', fill: '#ff5f87' }, av);
   let ida = true, k = 0, ult = performance.now();
   (function f(now) {
-    k += Math.max(0, now - ult) / 2600; ult = now; if (k >= 1) { k = 0; ida = !ida; }
-    const a = M.arco2, n = a.length - 1, s = ida ? k : 1 - k, i = Math.min(n - 1, Math.floor(s * n)), fr = s * n - i;
+    k += Math.max(0, now - ult) / 3600; ult = now; if (k >= 1) { k = 0; ida = !ida; }
+    const a = M.arco, n = a.length - 1, s = ida ? k : 1 - k, i = Math.min(n - 1, Math.floor(s * n)), fr = s * n - i;
     const p = [a[i][0] + (a[i + 1][0] - a[i][0]) * fr, a[i][1] + (a[i + 1][1] - a[i][1]) * fr];
     const ang = Math.atan2(a[i + 1][1] - a[i][1], a[i + 1][0] - a[i][0]) * 180 / Math.PI + (ida ? 0 : 180);
-    av.setAttribute('transform', `translate(${p[0]} ${p[1] - 14 - Math.sin(s * Math.PI) * 22}) rotate(${ang}) scale(1)`);
+    av.setAttribute('transform', `translate(${p[0]} ${p[1] - 20 - Math.sin(s * Math.PI) * 40}) rotate(${ang}) scale(1.4)`);
     requestAnimationFrame(f);
   })(ult);
 }
-// contador de kilómetros: de 1,952 (junio) a 197 (hoy)
-const KM0 = 1952, KM1 = 197; let k0 = null;
-setTimeout(() => { (function c(n) { if (k0 === null) k0 = n; const f = Math.min(1, (n - k0) / 2600), e = 1 - (1 - f) ** 3; $('km').textContent = Math.round(KM0 + (KM1 - KM0) * e).toLocaleString('es-MX');
-  if (f < 1) requestAnimationFrame(c); else { $('kmTxt').textContent = 'kilómetros entre nosotros hoy'; $('frase').textContent = 'El 14 de junio yo estaba en Tennessee y nos separaban 1,952 kilómetros y una frontera. Desde agosto estoy en Morelia y son solo 197. La distancia se hizo diez veces más chiquita… y lo que siento por ti, diez veces más grande 💞'; } })(performance.now()); }, 1400);
+// contador de kilómetros (Morelia → San Felipe)
+const KM = 197; let k0 = null;
+(function c(n) { if (k0 === null) k0 = n; const f = Math.min(1, (n - k0) / 2000), e = 1 - (1 - f) ** 3; $('km').textContent = Math.round(KM * e).toLocaleString('es-MX'); if (f < 1) requestAnimationFrame(c); })(performance.now());
 // besos volando (se guardan para los dos)
 let besos = { brittani: 0, lalito: 0 }; try { besos = Object.assign(besos, JSON.parse(localStorage.getItem('n6-besos') || '{}')); } catch (e) { }
 let tema = null;
@@ -140,7 +125,7 @@ $('beso').onclick = () => {
   const desde = yo === 'lalito' ? M.morelia : M.ella, hacia = yo === 'lalito' ? M.ella : M.morelia;
   const b = el('text', { 'font-size': 40, 'text-anchor': 'middle' }); b.textContent = '💋';
   const t0 = performance.now();
-  (function f(n) { const s = Math.min(1, (n - t0) / 1600), px = desde[0] + (hacia[0] - desde[0]) * s, py = desde[1] + (hacia[1] - desde[1]) * s - Math.sin(s * Math.PI) * 60; b.setAttribute('x', px); b.setAttribute('y', py - 30); if (s < 1) requestAnimationFrame(f); else { b.textContent = '💞'; setTimeout(() => b.remove(), 700); } })(t0);
+  (function f(n) { const s = Math.min(1, (n - t0) / 1600), px = desde[0] + (hacia[0] - desde[0]) * s, py = desde[1] + (hacia[1] - desde[1]) * s; const px2 = px + Math.sin(s * Math.PI) * 120; b.setAttribute('x', px2); b.setAttribute('y', py - 30); if (s < 1) requestAnimationFrame(f); else { b.textContent = '💞'; setTimeout(() => b.remove(), 700); } })(t0);
 };
 }
 </script>

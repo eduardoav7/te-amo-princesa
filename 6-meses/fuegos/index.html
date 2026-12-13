@@ -43,7 +43,7 @@ function deTexto(txt, fuente) {
 }
 const corazon = () => { const p = []; for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2; p.push([16 * Math.sin(a) ** 3 / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17]); } return p; };
 let FORMAS = null;
-document.fonts.ready.then(() => { FORMAS = { corazon: corazon(), seis: deTexto('6', '900 100px Nunito, sans-serif'), teamo: deTexto('Te amo', '400 70px "Great Vibes", cursive'), nombres: deTexto('B ♥ E', '400 64px "Great Vibes", cursive'), tanny: deTexto('Tanny', '400 74px "Great Vibes", cursive') }; });
+document.fonts.ready.then(() => { FORMAS = { corazon: corazon(), seis: deTexto('6', '900 100px Nunito, sans-serif'), teamo: deTexto('Te amo', '400 70px "Great Vibes", cursive'), nombres: deTexto('B ♥ E', '400 64px "Great Vibes", cursive'), tanny: deTexto('mi Tanny', '400 58px "Great Vibes", cursive') }; });
 let lanzados = 0;
 const ORDEN = [null, null, 'corazon', null, 'seis', null, 'teamo', null, 'nombres', null, 'corazon', 'tanny'];
 function lanzar(tx, ty, forma) {
