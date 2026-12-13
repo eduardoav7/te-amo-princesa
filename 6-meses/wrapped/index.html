@@ -19,6 +19,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .marca { position: absolute; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 24px); left: 14px; font: 900 13px var(--font); letter-spacing: .04em; opacity: .9; }
 .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 80px 28px 70px; opacity: 0; pointer-events: none; transition: opacity .4s; overflow: hidden; }
 .slide.on { opacity: 1; }
+.slide.on .boton { pointer-events: auto; }
 .slide > * { position: relative; z-index: 2; }
 .slide .kicker { font: 900 15px var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin: 0 0 10px; }
 .slide h2 { margin: 0; font: 900 clamp(34px, 9.5vw, 50px)/1.02 var(--font); letter-spacing: -.02em; }
@@ -146,7 +147,8 @@ $('slides').innerHTML = S.map((s, i) => `<section class="slide" style="${s.bg}">
 $('barras').innerHTML = S.map(() => '<span><i></i></span>').join('');
 const slides = [...document.querySelectorAll('.slide')], barras = [...document.querySelectorAll('.barras i')];
 const DUR = 10000; /* cada diapositiva dura 10 segundos */ let i = 0, t0 = 0, pausa = false, pausaT = 0;
-const musica = new Audio('../../4-meses/mirando-las-estrellas.mp3'); musica.loop = true; musica.volume = .7; let sonido = true;
+const musica = new Audio('canciones/cinderella.mp3'); musica.loop = true; musica.volume = .6;   // coro de Cinderella en las diapositivas sin canción
+ let sonido = true;
 function ir(n) {
   i = Math.max(0, Math.min(S.length - 1, n)); t0 = performance.now();
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
@@ -170,18 +172,43 @@ $('historia').addEventListener('pointerup', (e) => {
 });
 $('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
 ir(0); requestAnimationFrame(tick);
-// Guardar la tarjeta final como imagen
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('#guardar')) return;
+// Guardar la tarjeta final como imagen (en el celular se abre para compartir o guardar en la galería)
+const fotoN = new Image(); fotoN.src = 'fotos/nosotros.jpg';
+async function hacerImagen() {
+  await document.fonts.ready;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, '#ff5f87'); g.addColorStop(1, '#8a2be2'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(90, 520, 900, 880, 60) : x.rect(90, 520, 900, 880); x.fill();
-  x.textAlign = 'center'; x.fillStyle = '#8a2be2'; x.font = '900 40px Nunito, sans-serif'; x.fillText('NUESTRO WRAPPED 2026', 540, 640);
-  x.fillStyle = '#d7263d'; x.font = '700 110px Caveat, cursive'; x.fillText('Brittani y Eduardo', 540, 770);
-  const filas = [['JUNTOS', dias + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], [DATOS.mensajes ? 'MENSAJES' : 'DESDE QUE NOS CONOCIMOS', DATOS.mensajes ? fmt(DATOS.mensajes) : fmt(desde) + ' días'], ['PRÓXIMA META', 'Casarnos algún día 💍']];
-  filas.forEach(([a, b], k) => { x.fillStyle = '#5d6186'; x.font = '900 34px Nunito, sans-serif'; x.fillText(a, 540, 890 + k * 125); x.fillStyle = '#22264a'; x.font = '900 52px Nunito, sans-serif'; x.fillText(b, 540, 950 + k * 125); });
-  x.fillStyle = '#fff'; x.font = '700 80px Caveat, cursive'; x.fillText('Te amo, mi princesa 💞', 540, 1560);
-  const a = document.createElement('a'); a.download = 'nuestro-wrapped-2026.png'; a.href = c.toDataURL('image/png'); a.click();
+  const caja = (X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
+  // foto de los dos
+  if (fotoN.complete && fotoN.naturalWidth) { x.save(); x.translate(540, 330); x.rotate(-.05); x.fillStyle = '#fff'; caja(-330, -250, 660, 500, 30); x.fill(); caja(-310, -230, 620, 460, 20); x.clip(); const k = Math.max(620 / fotoN.naturalWidth, 460 / fotoN.naturalHeight); x.drawImage(fotoN, -fotoN.naturalWidth * k / 2, -fotoN.naturalHeight * k / 2, fotoN.naturalWidth * k, fotoN.naturalHeight * k); x.restore(); }
+  x.fillStyle = '#fff'; caja(90, 640, 900, 900, 60); x.fill();
+  x.textAlign = 'center'; x.fillStyle = '#8a2be2'; x.font = '900 40px Nunito, sans-serif'; x.fillText('NUESTRO WRAPPED 2026', 540, 740);
+  x.fillStyle = '#d7263d'; x.font = '700 110px Caveat, cursive'; x.fillText('Brittani y Eduardo', 540, 860);
+  const filas = [['JUNTOS', dias + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], [DATOS.mensajes ? 'MENSAJES' : 'DESDE QUE NOS CONOCIMOS', DATOS.mensajes ? fmt(DATOS.mensajes) : fmt(desde) + ' días'], ['PRÓXIMA META', 'Casarnos algún día']];
+  filas.forEach(([a, b], k) => { x.fillStyle = '#5d6186'; x.font = '900 34px Nunito, sans-serif'; x.fillText(a, 540, 990 + k * 130); x.fillStyle = '#22264a'; x.font = '900 54px Nunito, sans-serif'; x.fillText(b, 540, 1052 + k * 130); });
+  x.fillStyle = '#fff'; x.font = '700 88px Caveat, cursive'; x.fillText('Te amo, mi princesa', 540, 1700);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+function mostrarImagen(url) {
+  let v = document.getElementById('verImagen');
+  if (!v) { v = document.createElement('div'); v.id = 'verImagen'; v.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px'; document.body.appendChild(v); }
+  v.innerHTML = `<img src="${url}" alt="Nuestro Wrapped" style="max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5)"><p style="margin:0;font:800 16px var(--font);text-align:center">Mantén presionada la imagen para guardarla 📸</p><button style="font:900 16px var(--font);background:#fff;color:#22264a;border:0;border-radius:999px;padding:12px 22px">Cerrar</button>`;
+  v.querySelector('button').onclick = (e) => { e.stopPropagation(); v.remove(); };
+  v.addEventListener('pointerup', (e) => e.stopPropagation()); v.addEventListener('pointerdown', (e) => e.stopPropagation());
+}
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('#guardar')) return;
+  e.stopPropagation(); const btn = $('guardar'); btn.textContent = '⏳ Preparando…';
+  try {
+    const blob = await hacerImagen(), archivo = new File([blob], 'nuestro-wrapped-2026.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try { await navigator.share({ files: [archivo], title: 'Nuestro Wrapped 2026' }); btn.textContent = '📸 Guardar imagen'; return; } catch (err) { if (err.name === 'AbortError') { btn.textContent = '📸 Guardar imagen'; return; } }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.download = 'nuestro-wrapped-2026.png'; a.href = url; document.body.appendChild(a); a.click(); a.remove();
+    mostrarImagen(url);
+  } catch (err) { console.error(err); }
+  btn.textContent = '📸 Guardar imagen';
 });
 </script>
 </body>
