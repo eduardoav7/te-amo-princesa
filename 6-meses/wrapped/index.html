@@ -48,6 +48,25 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .toca { position: absolute; z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); left: 0; right: 0; text-align: center; font: 800 13px var(--font); opacity: .7; animation: late 1.6s ease-in-out infinite; }
 @keyframes late { 50% { opacity: .3; } }
 .sonido { position: absolute; z-index: 7; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 18px; cursor: pointer; }
+.foto { display: block; width: min(78vw, 330px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; border: 5px solid #fff; box-shadow: 0 14px 40px rgba(0,0,0,.35); transform: rotate(-3deg); margin: 0 0 18px; }
+.portada { position: relative; width: min(62vw, 250px); aspect-ratio: 1; margin: 4px 0 16px; }
+.portada img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+.portada .vinilo { position: absolute; z-index: 1; inset: 4% -28% 4% 30%; border-radius: 50%; background: radial-gradient(circle, #e8e8e8 0 7%, #111 8% 30%, #1d1d1d 31% 33%, #111 34% 60%, #1d1d1d 61% 63%, #111 64% 100%); animation: gira 3s linear infinite; }
+.portada .pos { position: absolute; z-index: 3; left: -12px; top: -14px; font: 900 44px/1 var(--font); background: #fff; color: #22264a; border-radius: 14px; padding: 6px 10px; box-shadow: 0 6px 16px rgba(0,0,0,.35); transform: rotate(-6deg); }
+.portada.uno .pos { background: #ffd24a; }
+.on .portada.uno img { animation: brilla 2s ease-in-out infinite; }
+@keyframes brilla { 50% { box-shadow: 0 0 60px rgba(255,210,74,.75), 0 16px 40px rgba(0,0,0,.55); } }
+.eq { display: flex; align-items: flex-end; gap: 5px; height: 28px; margin-top: 14px; }
+.eq i { width: 6px; height: 30%; border-radius: 3px; background: #fff; animation: eq .9s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; } .eq i:nth-child(4) { animation-delay: -.15s; } .eq i:nth-child(5) { animation-delay: -.45s; }
+@keyframes eq { 50% { height: 100%; } }
+.quizas { display: grid; gap: 12px; margin-top: 18px; }
+.quizas .q { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px; }
+.quizas img { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; }
+.quizas b { display: block; font: 900 19px/1.2 var(--font); } .quizas small { font: 700 14px var(--font); opacity: .8; }
+.on .quizas .q { animation: duda 3s ease-in-out infinite; } .on .quizas .q:nth-child(2) { animation-delay: 1s; } .on .quizas .q:nth-child(3) { animation-delay: 2s; }
+@keyframes duda { 0%, 30%, 100% { background: rgba(255,255,255,.12); transform: none; } 12% { background: rgba(255,255,255,.35); transform: scale(1.04); } }
+.meses .mes { margin: 4px 0; font-size: 15.5px; }
 </style>
 </head>
 <body>
@@ -72,19 +91,31 @@ const DATOS = {
   horasLlamada: null,      // ej. 312
   llamadaLarga: null,      // ej. '7 horas y 20 minutos'
   quienEscribe: null,      // ej. { brittani: 52, lalito: 48 }  (porcentaje de mensajes)
-  canciones: [             // la #1 suena de fondo
-    { n: 'Mirando las estrellas', a: 'Tombochio' },
-    // { n: 'Otra canción', a: 'Artista' },
+  // Top 5 (del 1 al 5). Cada una suena su coro 10 segundos
+  canciones: [
+    { n: 'Mirando las estrellas', a: 'Tombochio', img: 'fotos/1.jpg', audio: 'canciones/1.mp3' },
+    { n: 'Neo Roneo', a: 'Rusowsky ft. Latin Mafia', img: 'fotos/2.jpg', audio: 'canciones/2.mp3' },
+    { n: 'Es por ti', a: 'Juanes', img: 'fotos/3.jpg', audio: 'canciones/3.mp3' },
+    { n: 'Tus latidos', a: 'Calibre 50', img: 'fotos/4.jpg', audio: 'canciones/4.mp3' },
+    { n: 'bby romeo', a: 'Rusowsky y Ralphie Choo', img: 'fotos/5.jpg', audio: 'canciones/5.mp3' },
+  ],
+  // Antes de la #1: quizás…
+  quizas: [
+    { n: 'Te quiero tanto', a: 'Kevin Kaarl', img: 'fotos/kevin.jpg' },
+    { n: 'Mirando las estrellas', a: 'Tombochio', img: 'fotos/1.jpg' },
+    { n: 'Heaven', a: 'Bryan Adams', img: 'fotos/heaven.jpg' },
   ],
   meses: [
-    ['Jun', '14 de junio: me dijiste que sí y empezó todo 💞'],
-    ['Jul', 'Empezaste tu servicio social y lo hicimos juntos 🏥'],
-    ['Sep', '3 meses: tu primera página con carta, fotos y juego 🌸'],
-    ['Oct', 'Te di tu anillo de promesa 💍'],
-    ['Nov', 'Tu cumpleaños, 5 meses y tu anillo de Cenicienta 👑'],
-    ['Dic', 'Nuestra primera Navidad juntos 🎄'],
+    ['Abr', 'Te conocí 💫'],
+    ['May', 'Nació un amor eterno 💞'],
+    ['Jun', 'Nos hicimos novios 💍'],
+    ['Jul', 'Nuestro primer mes y tu muñequito de tuercas 🔩'],
+    ['Ago', 'Nuestro segundo mes 🌻'],
+    ['Sep', 'Tu primera página de 3 meses 🌸'],
+    ['Oct', 'Tu anillo de promesa 💍'],
+    ['Nov', 'Tu cumpleaños y tu anillo de Cenicienta 👑'],
+    ['Dic', 'Nuestro medio año juntos y nuestra primera Navidad juntos 🎄'],
   ],
-  regalos: 8, anillos: 2,
 };
 /* ===================================================================== */
 const S = [];
@@ -93,30 +124,40 @@ const dias = Math.max(0, Math.round((hoy - DATOS.novios) / 864e5)), desde = Math
 const fmt = (n) => Number(n).toLocaleString('es-MX');
 const fondo = (a, b, c) => `background: linear-gradient(160deg, ${a}, ${b});` + (c ? '' : '');
 const formas = (c1, c2) => `<span class="forma" style="width:260px;height:260px;background:${c1};opacity:.55;top:-60px;right:-80px"></span><span class="forma" style="width:200px;height:200px;background:${c2};opacity:.5;bottom:-50px;left:-60px;animation-delay:-4s"></span>`;
-S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<p class="kicker entra">Brittybee 🐝 y Lalito 🧢</p><h2 class="entra d1">Nuestro<br>Wrapped</h2><p class="mano entra d2">Medio año juntos, en resumen ✨</p><p class="entra d3">Toca para empezar</p>` });
+S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<img class="foto entra" src="fotos/nosotros.jpg" alt="Brittybee y Lalito"><p class="kicker entra d1">Brittybee 🐝 y Lalito 🧢</p><h2 class="entra d1">Nuestro<br>Wrapped</h2><p class="mano entra d2">Medio año juntos, en resumen ✨</p><p class="entra d3">Toca para empezar</p>` });
 S.push({ bg: fondo('#1b2050', '#3b2a6b'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Todo empezó…</p><h2 class="entra d1">El 20 de abril,<br>a las 10:48 pm</h2><p class="entra d2">en ${DATOS.juego}. Un «hola» que me cambió la vida 🎮💞</p><p class="mano entra d3">Desde ese día: ${fmt(desde)} días</p>` });
-S.push({ bg: fondo('#d7263d', '#ff8fab'), f: formas('#ffd24a', '#ffffff'), h: `<p class="kicker entra">El 14 de junio te hice mi novia</p><h2 class="entra d1">Llevamos</h2><div class="grande entra d2" id="cuentaDias">${dias}</div><h2 class="entra d2">días juntos</h2><p class="entra d3">Son ${fmt(dias * 24)} horas y ${fmt(dias * 1440)} minutos queriéndote 🥹</p>` });
+S.push({ bg: fondo('#d7263d', '#ff8fab'), f: formas('#ffd24a', '#ffffff'), h: `<p class="kicker entra">El 14 de junio nuestros corazones se eligieron para siempre</p><h2 class="entra d1">Llevamos</h2><div class="grande entra d2" id="cuentaDias">${dias}</div><h2 class="entra d2">días juntos</h2><p class="entra d3">Son ${fmt(dias * 24)} horas y ${fmt(dias * 1440)} minutos amándote 🥹</p>` });
 if (DATOS.mensajes) S.push({ bg: fondo('#1f7a45', '#14462c'), f: formas('#9be0c4', '#ffd24a'), h: `<p class="kicker entra">Nos mandamos</p><div class="grande entra d1">${fmt(DATOS.mensajes)}</div><h2 class="entra d2">mensajes 💬</h2>${DATOS.quienEscribe ? `<p class="entra d3">Brittybee escribió el ${DATOS.quienEscribe.brittani}% y Lalito el ${DATOS.quienEscribe.lalito}% 😄</p>` : ''}${DATOS.hora ? `<p class="entra d4">Nuestra hora favorita para hablar: <b>${DATOS.hora}</b> 🌙</p>` : ''}` });
 if (DATOS.palabra) S.push({ bg: fondo('#ff6fa6', '#ffb238'), f: formas('#fff', '#d7263d'), h: `<p class="kicker entra">Lo que más nos decimos</p><h2 class="entra d1" style="font-size:clamp(44px,13vw,70px)">«${DATOS.palabra}»</h2>${DATOS.vecesPalabra ? `<p class="entra d2">${fmt(DATOS.vecesPalabra)} veces 💞</p>` : ''}${DATOS.emoji ? `<p class="entra d3">Y nuestro emoji: <span style="font-size:48px;vertical-align:middle">${DATOS.emoji}</span></p>` : ''}` });
 if (DATOS.horasLlamada) S.push({ bg: fondo('#3f6fd8', '#1b2050'), f: formas('#7fb2ec', '#c9a8ff'), h: `<p class="kicker entra">En llamadas y videollamadas</p><div class="grande entra d1">${fmt(DATOS.horasLlamada)}</div><h2 class="entra d2">horas 📞</h2>${DATOS.llamadaLarga ? `<p class="entra d3">La más larga: ${DATOS.llamadaLarga} 😳</p>` : ''}<p class="entra d4">La distancia no pudo con nosotros 💪</p>` });
-S.push({ bg: fondo('#22264a', '#8a2be2'), f: formas('#ff8fab', '#ffd24a'), h: `<p class="kicker entra">Nuestra canción #1</p><div class="disco entra d1"></div><h2 class="entra d2">${DATOS.canciones[0].n}</h2><p class="entra d2">${DATOS.canciones[0].a}</p>${DATOS.canciones.length > 1 ? `<ol class="lista entra d3" style="margin-top:10px">${DATOS.canciones.slice(1, 5).map(c => `<li><span>${c.n}<small>${c.a}</small></span></li>`).join('')}</ol>` : `<p class="mano entra d3">La que siempre va a ser nuestra 🎶</p>`}`, musica: true });
-S.push({ bg: fondo('#f2c35b', '#ff6fa6'), f: formas('#fff', '#d7263d'), h: `<p class="kicker entra" style="color:#22264a">Nuestros momentos</p><h2 class="entra d1" style="color:#22264a">Mes a mes</h2><div class="entra d2" style="color:#22264a;margin-top:10px">${DATOS.meses.map(([m, t]) => `<div class="mes"><b>${m}</b><span>${t}</span></div>`).join('')}</div>` });
-S.push({ bg: fondo('#8e1f2c', '#d7263d'), f: formas('#ffd24a', '#ff8fab'), h: `<p class="kicker entra">En 6 meses</p><div class="grande entra d1">${DATOS.regalos}</div><h2 class="entra d2">regalos digitales 🎁</h2><p class="entra d3">Páginas, cartas, juegos, una animación, un reino en 3D, un calendario de adviento… y ${DATOS.anillos} anillos 💍</p><p class="mano entra d4">Y todos los que faltan</p>` });
-S.push({ bg: fondo('#1b2050', '#d7263d'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Lo que sigue</p><h2 class="entra d1">Nuestra boda en 2030 💍</h2><p class="entra d2">Faltan como ${fmt(Math.round((new Date(2030, 0, 1) - hoy) / 864e5))} días, pero ya estoy contando cada uno contigo.</p><p class="mano entra d3">Gracias por este medio año, mi princesa. Te amo 💞</p>` });
-S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<div class="tarjetaFinal entra" id="tarjeta"><p style="margin:0;font:900 12px var(--font);letter-spacing:.12em;text-transform:uppercase;color:#8a2be2">Nuestro Wrapped 2026</p><h3>Brittani y Eduardo</h3><div class="datos"><div>Juntos<b>${dias} días</b></div><div>Canción #1<b>${DATOS.canciones[0].n}</b></div>${DATOS.mensajes ? `<div>Mensajes<b>${fmt(DATOS.mensajes)}</b></div>` : `<div>Desde que nos conocimos<b>${fmt(desde)} días</b></div>`}<div>Próxima meta<b>2030 💍</b></div></div></div><button class="boton entra d2" id="guardar">📸 Guardar imagen</button>`, fin: true });
+S.push({ bg: fondo('#22264a', '#8a2be2'), f: formas('#ff8fab', '#ffd24a'), h: `<p class="kicker entra">Lo que más escuchamos</p><h2 class="entra d1">Nuestras<br>top 5<br>canciones 🎶</h2><p class="mano entra d2">De la 5 a la 1…</p><p class="entra d3">Sube el volumen 🔊</p>` });
+const COLORES = [['#3a2a10', '#0d0d12'], ['#ff5f87', '#2b1a4a'], ['#0a4fd6', '#0b1a4a'], ['#7a5a3c', '#1d2a3a'], ['#d9b800', '#2a2a12']];
+const cancion = (k) => { const c = DATOS.canciones[k]; return { bg: fondo(...COLORES[k]), f: formas('rgba(255,255,255,.25)', 'rgba(255,255,255,.15)'), audio: c.audio, h: `<p class="kicker entra">${k === 0 ? 'Y nuestra canción número 1 es…' : 'Número ' + (k + 1)}</p><div class="portada entra d1${k === 0 ? ' uno' : ''}"><div class="vinilo"></div><img src="${c.img}" alt=""><span class="pos">#${k + 1}</span></div><h2 class="entra d2">${c.n}</h2><p class="entra d2">${c.a}</p><div class="eq entra d3"><i></i><i></i><i></i><i></i><i></i></div>${k === 0 ? '<p class="mano entra d4">La que siempre va a ser nuestra 💞</p>' : ''}` }; };
+for (let k = 4; k >= 1; k--) S.push(cancion(k));
+S.push({ bg: fondo('#1b2050', '#000'), f: formas('#c9a8ff', '#ff8fab'), quizas: true, h: `<p class="kicker entra">Antes de la número 1…</p><h2 class="entra d1">¿Quizás…?</h2><div class="quizas entra d2">${DATOS.quizas.map(q => `<div class="q"><img src="${q.img}" alt=""><span><b>${q.n}</b><small>${q.a}</small></span></div>`).join('')}</div><p class="mano entra d3">Mmm… ¿cuál será? 🤔</p>` });
+S.push(cancion(0));
+S.push({ bg: fondo('#f2c35b', '#ff6fa6'), f: formas('#fff', '#d7263d'), h: `<p class="kicker entra" style="color:#22264a">Nuestros momentos</p><h2 class="entra d1" style="color:#22264a">Mes a mes</h2><div class="entra d2 meses" style="color:#22264a;margin-top:8px">${DATOS.meses.map(([m, t]) => `<div class="mes"><b>${m}</b><span>${t}</span></div>`).join('')}</div>` });
+S.push({ bg: fondo('#8e1f2c', '#d7263d'), f: formas('#ffd24a', '#ff8fab'), h: `<p class="kicker entra">En estos 6 meses aprendí</p><h2 class="entra d1">que mi lugar favorito eres tú 🏡</h2><p class="entra d2">Tus risas, nuestras pláticas, nuestros juegos, cada «te amo» y hasta los días difíciles: todo es más bonito contigo.</p><p class="mano entra d3">Y lo mejor todavía está por venir ✨</p>` });
+S.push({ bg: fondo('#1b2050', '#d7263d'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Lo que sigue</p><h2 class="entra d1">Algún día nos casaremos 💍</h2><p class="entra d2">Todavía no sé en qué año será, pero sí sé con quién: contigo. Y ya estoy contando cada día a tu lado.</p><p class="mano entra d3">Gracias por este medio año, mi princesa. Te amo 💞</p>` });
+S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<div class="tarjetaFinal entra" id="tarjeta"><p style="margin:0;font:900 12px var(--font);letter-spacing:.12em;text-transform:uppercase;color:#8a2be2">Nuestro Wrapped 2026</p><h3>Brittani y Eduardo</h3><div class="datos"><div>Juntos<b>${dias} días</b></div><div>Canción #1<b>${DATOS.canciones[0].n}</b></div>${DATOS.mensajes ? `<div>Mensajes<b>${fmt(DATOS.mensajes)}</b></div>` : `<div>Desde que nos conocimos<b>${fmt(desde)} días</b></div>`}<div>Próxima meta<b>Casarnos algún día 💍</b></div></div></div><button class="boton entra d2" id="guardar">📸 Guardar imagen</button>`, fin: true });
 
 const $ = (id) => document.getElementById(id);
 $('slides').innerHTML = S.map((s, i) => `<section class="slide" style="${s.bg}">${s.f}${s.h}</section>`).join('') ;
 $('barras').innerHTML = S.map(() => '<span><i></i></span>').join('');
 const slides = [...document.querySelectorAll('.slide')], barras = [...document.querySelectorAll('.barras i')];
-const DUR = 7000; let i = 0, t0 = 0, pausa = false, pausaT = 0;
+const DUR = 10000; /* cada diapositiva dura 10 segundos */ let i = 0, t0 = 0, pausa = false, pausaT = 0;
 const musica = new Audio('../../4-meses/mirando-las-estrellas.mp3'); musica.loop = true; musica.volume = .7; let sonido = true;
 function ir(n) {
   i = Math.max(0, Math.min(S.length - 1, n)); t0 = performance.now();
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
   barras.forEach((b, k) => b.style.width = k < i ? '100%' : '0');
-  if (i > 0 && sonido && musica.paused) musica.play().catch(() => { });
+  // las canciones del top suenan su coro; en las demás, música de fondo
+  clip.pause();
+  if (S[i].audio) { musica.pause(); clip.src = S[i].audio; clip.currentTime = 0; if (sonido) clip.play().catch(() => { }); }
+  else if (S[i].quizas) musica.pause();
+  else if (i > 0 && sonido && musica.paused) musica.play().catch(() => { });
 }
+const clip = new Audio(); clip.volume = .9;
 function tick(t) {
   if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && i > 0) ir(i + 1); }
   requestAnimationFrame(tick);
@@ -127,7 +168,7 @@ $('historia').addEventListener('pointerup', (e) => {
   if (larga || e.target.closest('button, a')) return;
   const x = e.clientX / innerWidth; ir(x < .3 ? i - 1 : i + 1);
 });
-$('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; sonido ? musica.play().catch(() => { }) : musica.pause(); };
+$('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
 ir(0); requestAnimationFrame(tick);
 // Guardar la tarjeta final como imagen
 document.addEventListener('click', (e) => {
@@ -137,7 +178,7 @@ document.addEventListener('click', (e) => {
   x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(90, 520, 900, 880, 60) : x.rect(90, 520, 900, 880); x.fill();
   x.textAlign = 'center'; x.fillStyle = '#8a2be2'; x.font = '900 40px Nunito, sans-serif'; x.fillText('NUESTRO WRAPPED 2026', 540, 640);
   x.fillStyle = '#d7263d'; x.font = '700 110px Caveat, cursive'; x.fillText('Brittani y Eduardo', 540, 770);
-  const filas = [['JUNTOS', dias + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], [DATOS.mensajes ? 'MENSAJES' : 'DESDE QUE NOS CONOCIMOS', DATOS.mensajes ? fmt(DATOS.mensajes) : fmt(desde) + ' días'], ['PRÓXIMA META', '2030 💍']];
+  const filas = [['JUNTOS', dias + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], [DATOS.mensajes ? 'MENSAJES' : 'DESDE QUE NOS CONOCIMOS', DATOS.mensajes ? fmt(DATOS.mensajes) : fmt(desde) + ' días'], ['PRÓXIMA META', 'Casarnos algún día 💍']];
   filas.forEach(([a, b], k) => { x.fillStyle = '#5d6186'; x.font = '900 34px Nunito, sans-serif'; x.fillText(a, 540, 890 + k * 125); x.fillStyle = '#22264a'; x.font = '900 52px Nunito, sans-serif'; x.fillText(b, 540, 950 + k * 125); });
   x.fillStyle = '#fff'; x.font = '700 80px Caveat, cursive'; x.fillText('Te amo, mi princesa 💞', 540, 1560);
   const a = document.createElement('a'); a.download = 'nuestro-wrapped-2026.png'; a.href = c.toDataURL('image/png'); a.click();
