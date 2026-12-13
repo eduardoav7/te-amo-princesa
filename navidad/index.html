@@ -133,6 +133,13 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
       + g(xe, y, s, brazo('M-32 -96 Q-44 -74 -38 -52', '#1f1f27', -38, -50) + brazo('M32 -96 Q60 -70 50 -56', '#1f1f27', 50, -56))
       + g(xa, y, s, brazo('M20 -76 Q24 -60 30 -50', '#2f5d95', 30, -50) + brazo('M-20 -76 Q-50 -64 -52 -56', '#2f5d95', -52, -56));
   }
+  // Los dos con su taza de chocolate en las manos
+  function conTazas(cx, y, s, t) {
+    const xe = cx - 50 * s, xa = cx + 50 * s;
+    const taza = (x0, y0, w, c) => `<g transform="translate(${x0} ${y0})">${[0, 1, 2].map(j => `<path d="M${-w / 3 + j * w / 3} ${-w * .7} q-3 -6 0 -12" stroke="#fff" stroke-width="1.8" fill="none" opacity="${.3 + .5 * Math.abs(Math.sin(t * 2 + j))}" transform="translate(0 ${-((t * 8 + j * 5) % 8)})"/>`).join('')}<path d="M${w / 2} ${-w * .35} q${w * .45} 0 ${w * .45} ${w * .3} q0 ${w * .3} ${-w * .45} ${w * .3}" fill="none" stroke="${INK}" stroke-width="4"/><path d="M${w / 2} ${-w * .35} q${w * .45} 0 ${w * .45} ${w * .3} q0 ${w * .3} ${-w * .45} ${w * .3}" fill="none" stroke="${c}" stroke-width="2"/><rect x="${-w / 2}" y="${-w * .6}" width="${w}" height="${w * 1.05}" rx="${w * .18}" fill="${c}" stroke="${INK}" stroke-width="1.8"/><ellipse cx="0" cy="${-w * .58}" rx="${w * .42}" ry="${w * .12}" fill="#6b3a22"/></g>`;
+    return g(xe, y, s, EL('feliz', { sinBrazos: true }) + taza(0, -68, 20, '#d64550') + brazo('M-32 -96 Q-36 -70 -12 -66', '#1f1f27', -12, -66) + brazo('M32 -96 Q36 -70 12 -66', '#1f1f27', 12, -66))
+      + g(xa, y, s, ELLA('feliz', { sinBrazos: true }) + taza(0, -54, 16, '#f48fb1') + brazo('M-20 -76 Q-24 -58 -9 -53', '#2f5d95', -9, -53) + brazo('M20 -76 Q24 -58 9 -53', '#2f5d95', 9, -53));
+  }
   function abrazo(xa, xe, y, s) {
     const hx = (xa - xe) / s - 14;
     return g(xe, y, s, brazo(`M-32 -96 Q-70 -80 ${hx} -62`, '#1f1f27', hx, -62) + brazo('M32 -96 Q44 -74 38 -52', '#1f1f27', 38, -50)) + g(xe, y, s, EL('feliz', { sinBrazos: true })) + g(xa, y, s, ELLA('feliz'), 'rotate(-5 0 -40)');
@@ -152,8 +159,8 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
     chimenea: t => { const fl = Math.sin(t * 12) * 3;
       return `<rect width="400" height="260" fill="#6e3a2e"/><rect y="200" width="400" height="60" fill="#8a5a3b"/>${[...Array(8)].map((_, i) => `<path d="M${i * 50} 0 V200" stroke="#5e3026" stroke-width="2"/>`).join('')}
         <g transform="translate(110 200)"><rect x="-70" y="-110" width="140" height="110" fill="#b07a5a" stroke="${INK}" stroke-width="2.4"/><rect x="-80" y="-120" width="160" height="14" fill="#8a5a3b" stroke="${INK}" stroke-width="2.4"/><rect x="-42" y="-74" width="84" height="74" rx="6" fill="#2a1a14"/><path d="M-26 0 Q-20 ${-40 + fl} 0 ${-56 - fl} Q18 ${-36 + fl} 26 0 Z" fill="#ff9a3c"/><path d="M-12 0 Q-6 ${-26 - fl} 4 ${-36 + fl} Q12 -20 14 0 Z" fill="#ffd166"/><circle cx="0" cy="-30" r="${54 + fl}" fill="#ffb347" opacity=".12"/>${[-50, -25, 0, 25, 50].map((x, i) => `<path d="M${x - 8} -106 h16 v14 l-8 6 l-8 -6 Z" fill="${['#d64550', '#2f8f5b', '#f2c35b', '#d64550', '#2f8f5b'][i]}" stroke="${INK}" stroke-width="1.4"/>`).join('')}</g>`
-        + arbol(345, 200, .62, t) + deLaMano(250, 236, .68)
-        + [0, 1].map(i => `<g transform="translate(${226 + i * 48} 150)"><rect x="-8" y="-10" width="16" height="16" rx="3" fill="${i ? '#f48fb1' : '#d64550'}" stroke="${INK}" stroke-width="1.6"/>${[0, 1, 2].map(j => `<path d="M${-4 + j * 4} -14 q-3 -6 0 -12" stroke="#fff" stroke-width="1.6" fill="none" opacity="${.3 + .5 * Math.abs(Math.sin(t * 2 + j))}" transform="translate(0 ${-((t * 8 + j * 5) % 8)})"/>`).join('')}</g>`).join('') + cora(250, 70 - 4 * Math.sin(t * 2), 1.4); },
+        + arbol(345, 200, .62, t) + conTazas(250, 236, .68, t)
+        + cora(250, 70 - 4 * Math.sin(t * 2), 1.4); },
     patinaje: t => { const x = 200 + Math.sin(t * .9) * 90;
       return fondoNoche(t) + `<path d="M0 150 Q100 130 200 145 T400 140 V170 H0 Z" fill="#dbe7f7"/>${[30, 360].map(a => arbol(a, 168, .45, t)).join('')}<ellipse cx="200" cy="215" rx="230" ry="60" fill="#bcd7f2"/><ellipse cx="200" cy="215" rx="230" ry="60" fill="#fff" opacity="${.12 + .06 * Math.sin(t * 2)}"/>`
         + [0, 1, 2].map(i => `<path d="M${x - 120 + i * 30} ${222 + i * 4} q30 -6 60 0" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`).join('')
@@ -169,7 +176,7 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
       const forma = (k, c) => k === 'corazon' ? cora(0, 0, 2.2, c) : k === 'estrella' ? `<path d="M0 -16 l5 10 l11 1 l-8 8 l2 11 l-10 -5 l-10 5 l2 -11 l-8 -8 l11 -1 Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/>` : `<path d="M0 -18 L14 6 H-14 Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/><rect x="-3" y="6" width="6" height="6" fill="#7a4a2a"/>`;
       return `<rect width="400" height="260" fill="#fdeedd"/>${[...Array(8)].map((_, i) => `<rect x="${i * 50}" y="0" width="25" height="150" fill="#f7dcc7"/>`).join('')}<rect y="150" width="400" height="110" fill="#e9c9a8"/><ellipse cx="200" cy="190" rx="130" ry="26" fill="#fff" stroke="${INK}" stroke-width="2"/>`
         + formas.slice(0, n).map(([k, c], i) => g(110 + i * 36, 186 + (i % 2) * 6, 1, `<circle r="15" fill="#d9a066" stroke="${INK}" stroke-width="1.4"/>` + g(0, 0, .6, forma(k, c)))).join('')
-        + g(70, 250, .62, EL('feliz')) + g(330, 250, .62, ELLA('feliz')) + `<path d="M318 172 l18 -24" stroke="#d64550" stroke-width="5" stroke-linecap="round"/>`; },
+        + g(70, 250, .62, EL('feliz')) + g(330, 250, .62, ELLA('feliz')) + ``; },
     luces: t => { let foc = ''; for (let f = 0; f < 3; f++) for (let i = 0; i < 14; i++) { const x = 10 + i * 29, y = 40 + f * 30 + Math.sin(i * .8) * 8; foc += `<circle cx="${x}" cy="${y}" r="3.5" fill="${['#ffd166', '#ff7aa2', '#9be0c4', '#fff'][(i + f) % 4]}" opacity="${.35 + .65 * Math.abs(Math.sin(t * 2 + i + f))}"/>`; }
       return fondoNoche(t) + `<path d="M0 40 Q200 70 400 40 M0 70 Q200 100 400 70 M0 100 Q200 130 400 100" stroke="#2b2b33" stroke-width="1.4" fill="none"/>` + foc + `<rect y="200" width="400" height="60" fill="#dbe7f7"/>` + arbol(200, 205, .9, t) + abrazo(300, 350, 240, .6) + g(80, 240, .6, '') + copos(t, 30); },
     navidad: t => fondoNoche(t) + `<path d="M0 200 Q200 170 400 200 V260 H0 Z" fill="#eef3fb"/>` + arbol(200, 200, .95, t) + regalo(150, 214, .8, '#d64550') + regalo(250, 216, .7, '#2f8f5b') + regalo(280, 220, .5, '#f48fb1')
@@ -192,7 +199,7 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
     11: { ico: '🎶', tipo: 'cancion', t: 'Una canción navideña', cancion: 'All I Want for Christmas Is You', artista: 'Mariah Carey', p: ['Porque esta Navidad no quiero nada debajo del árbol: lo único que quiero eres tú.', 'Cada vez que la escuche este diciembre voy a pensar en ti, y en el día en que por fin podamos cantarla juntos 💞'] },
     12: { ico: '⛸️', tipo: 'escena', esc: 'patinaje', t: 'Patinando juntos', pie: 'Seguro me voy a caer… pero mientras me sostengas de la mano, todo bien 😂💞' },
     13: { ico: '🎄', tipo: 'arbol', t: 'Decora nuestro árbol', pie: 'Escoge un adorno y toca el árbol para ponerlo. Se queda guardado para que lo veas cuando quieras' },
-    14: { ico: '💞', tipo: 'carta', t: 'Felices 6 meses', p: ['Hoy cumplimos seis meses, mi amor. Medio año de nosotros.', 'Seis meses de mensajes de buenos días, de llamadas que se alargan, de extrañarnos y de elegirnos todos los días. Seis meses en los que me has enseñado que el amor de verdad no se mide en kilómetros.', 'Hace un mes celebramos tu cumpleaños, y hoy celebro algo que me hace igual de feliz: que sigas aquí, conmigo. Gracias por estos seis meses tan bonitos.', 'Que vengan muchísimos más, hasta el 2030 y después también. Te amo con todo mi corazón 💞'] },
+    14: { ico: '💞', tipo: 'carta', t: 'Felices 6 meses', p: ['Hoy cumplimos seis meses, mi amor. Medio año de nosotros.', 'Seis meses de mensajes de buenos días, de llamadas que se alargan, de extrañarnos y de elegirnos todos los días. Seis meses en los que me has enseñado que el amor de verdad no se mide en kilómetros.', 'Hace un mes celebramos tu cumpleaños, y hoy celebro algo que me hace igual de feliz: que sigas aquí, conmigo. Gracias por estos seis meses tan bonitos.', 'Que vengan muchísimos más, hasta el día en que nos casemos y después también, toda la vida. Te amo con todo mi corazón 💞'] },
     15: { ico: '🎤', tipo: 'vale', t: 'Vale por una canción cantada por mí', d: 'La que tú quieras, cuando quieras… aunque desafine 😅' },
     16: { ico: '❓', tipo: 'trivia', t: 'Trivia de nosotros' },
     17: { ico: '💌', tipo: 'carta', t: 'Nuestra primera Navidad juntos', p: ['Así me la imagino: tú y yo poniendo el árbol, peleándonos de broma por dónde va cada esfera, y nuestros gatitos tumbando los adornos.', 'Chocolate caliente, una cobija, villancicos de fondo y tu cabeza recargada en mi hombro. A las doce, un abrazo largo, larguísimo, de esos que no te he podido dar todavía.', 'Mientras llega ese día, esta Navidad te abrazo desde aquí con todo mi corazón. Falta menos, princesa 💞'] },
@@ -328,7 +335,7 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
       ['¿A qué hora nos conocimos aquella noche?', ['10:48 de la noche', '11:11 de la noche', '9:30 de la noche'], 0],
       ['¿En qué juego nos conocimos?', ['Free Fire', 'Minecraft', 'Roblox'], 0],
       ['¿Qué día nos hicimos novios?', ['20 de abril', '14 de junio', '14 de julio'], 1],
-      ['¿En qué año nos vamos a casar?', ['2028', '2030', '2035'], 1],
+      ['¿Qué es lo que más quiero contigo algún día?', ['Viajar por el mundo', 'Casarnos', 'Tener una granja'], 1],
       ['¿Cuál es nuestra canción?', ['Mirando las estrellas', 'Neo Romeo', 'Bby Romeo'], 0],
       ['¿Qué princesa fuiste en tu Baile Real?', ['Rapunzel', 'Bella', 'Cenicienta'], 2],
       ['¿Qué tenía el anillo de tu cumpleaños?', ['Un corazón rosa', 'Un carruaje y una piedra azul', 'Una estrella'], 1],
@@ -357,7 +364,7 @@ textarea { width: 100%; font: 500 16px/1.4 var(--t-cuerpo); border: 2px solid #e
 
   /* ---------- Deseos 2027 ---------- */
   function deseos() {
-    const MIOS = ['Vernos en persona por primera vez y darte ese abrazo que te debo', 'Celebrar nuestro primer año juntos el 14 de junio', 'Seguir eligiéndonos todos los días', 'Que te vaya increíble en todo lo que te propongas', 'Estar un año más cerquita de nuestro 2030'];
+    const MIOS = ['Vernos en persona por primera vez y darte ese abrazo que te debo', 'Celebrar nuestro primer año juntos el 14 de junio', 'Seguir eligiéndonos todos los días', 'Que te vaya increíble en todo lo que te propongas', 'Estar un año más cerquita del día en que nos casemos'];
     let suyos = lee('deseos', []);
     function pinta() {
       $('ds').innerHTML = MIOS.map(x => `<li>${esc(x)}</li>`).join('') + suyos.map(x => `<li class="suyo">${esc(x)}</li>`).join('');
