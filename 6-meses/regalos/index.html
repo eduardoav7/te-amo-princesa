@@ -158,7 +158,7 @@ const mezclarL = (r) => { if (!r || !r.items) return; let c = false, f = false; 
 if (window.NUBE) { temaL = NUBE.SALA + '/n6/lista'; NUBE.suscribir(temaL, mezclarL); NUBE.conectar(); }
 function pintarLista() {
   const its = Object.entries(lista.items).filter(([, it]) => !it.borrado).sort((a, b) => a[1].c - b[1].c);
-  $('ulLista').innerHTML = its.map(([id, it]) => `<li class="${it.hecho ? 'hecho' : ''}"><input type="checkbox" data-id="${id}" ${it.hecho ? 'checked' : ''} aria-label="Cumplido"><span>${esc(it.txt)}${it.de === 'brittani' ? '<small>Lo agregaste tú 💕</small>' : ''}</span>${it.de === yo && id[0] !== 'b' ? `<button class="quitar" data-q="${id}" aria-label="Quitar">🗑️</button>` : ''}</li>`).join('');
+  $('ulLista').innerHTML = its.map(([id, it]) => `<li class="${it.hecho ? 'hecho' : ''}"><input type="checkbox" data-id="${id}" ${it.hecho ? 'checked' : ''} aria-label="Cumplido"><span>${esc(it.txt)}${id[0] !== 'b' ? `<small>${it.de === yo ? 'Lo agregaste tú 💕' : (it.de === 'brittani' ? 'Lo agregó Brittybee 💕' : 'Lo agregó Lalito 💙')}</small>` : ''}</span>${it.de === yo && id[0] !== 'b' ? `<button class="quitar" data-q="${id}" aria-label="Quitar">🗑️</button>` : ''}</li>`).join('');
 }
 const REALES = `
 <div><svg viewBox="0 0 100 90"><text x="50" y="62" text-anchor="middle" font-size="54">🐶</text><path d="M30 76 q20 10 40 0" stroke="#c8202f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>Tu Snoopy</b></div>
