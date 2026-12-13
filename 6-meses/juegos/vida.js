@@ -907,7 +907,7 @@ const VIDA = (() => {
     let corriendo = false; const salto = { v: 0, h: 0 };
     // Correr: se activa al tocar y se apaga solo cuando el personaje se detiene
     // Correr: con un solo toque se queda corriendo (mucho más rápido) hasta que el personaje se detiene
-    const ponerCorrer = (si) => { corriendo = si; corrio = false; quietoDesde = 0; $('bCorrer').classList.toggle('on', si); yo.vel = si ? 10.5 : 3.6; };
+    const ponerCorrer = (si) => { corriendo = si; corrio = false; quietoDesde = 0; $('bCorrer').classList.toggle('on', si); yo.vel = si ? 7.2 : 3.6; };
     $('bCorrer').onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); if (corriendo || manejando || bloqueado()) return; ponerCorrer(true); M.sonar('pop'); };
     $('bCorrer').onclick = (e) => e.preventDefault();
     let quietoDesde = 0, corrio = false;
@@ -951,7 +951,7 @@ const VIDA = (() => {
       quietoDesde = 0; if (corriendo) corrio = true;
       parar(yo);
       const s = Math.sin(M.cam.yaw), c = Math.cos(M.cam.yaw);
-      const mx = joy.x * c + joy.y * s, mz = -joy.x * s + joy.y * c, v = (corriendo ? 13.5 : 4) * (corriendo ? 1 : Math.min(1, L)) * dt, p = yo.raiz.position;
+      const mx = joy.x * c + joy.y * s, mz = -joy.x * s + joy.y * c, v = (corriendo ? 8 : 4) * (corriendo ? 1 : Math.min(1, L)) * dt, p = yo.raiz.position;
       const nx = p.x + mx * v, nz = p.z + mz * v;
       if (puntoLibre(nx, nz)) { p.x = nx; p.z = nz; } else if (puntoLibre(nx, p.z)) p.x = nx; else if (puntoLibre(p.x, nz)) p.z = nz;
       p.y = Math.abs(p.x - MUELLE[0]) < 3.4 && Math.abs(p.z - MUELLE[1]) < 1.3 ? .56 : 0;
