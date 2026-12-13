@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El cielo del 14 de junio ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Lora:ital@0;1&display=swap">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: #eef0ff; font: 600 16px/1.5 'Nunito', system-ui, sans-serif; overflow-x: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #1d2a6b 0, #0b1030 55%, #04061a 100%); background-attachment: fixed; }
+#fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.volver { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; color: #dfe3ff; font: 900 14px 'Nunito', sans-serif; text-decoration: none; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 12px; }
+main { position: relative; z-index: 2; max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 60px) 14px 50px; text-align: center; }
+.kicker { font: 900 12px 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #f2c35b; margin: 0; }
+h1 { margin: 4px 0 6px; font: 400 clamp(46px, 13vw, 68px)/1 'Great Vibes', cursive; color: #fff; text-shadow: 0 0 24px rgba(160,180,255,.55); }
+.intro { margin: 0 auto 16px; max-width: 34ch; color: #c9cff5; font: italic 16px/1.5 'Lora', serif; }
+.lugares { display: inline-flex; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px; gap: 4px; margin-bottom: 14px; }
+.lugares button { border: 0; border-radius: 999px; padding: 9px 14px; font: 800 14px 'Nunito', sans-serif; color: #dfe3ff; background: transparent; cursor: pointer; }
+.lugares button.on { background: #f2c35b; color: #1b1f4a; }
+.domo { position: relative; width: min(94vw, 540px); aspect-ratio: 1; margin: 0 auto; }
+#cielo { width: 100%; height: 100%; display: block; border-radius: 50%; touch-action: manipulation; cursor: pointer; }
+.punto { position: absolute; font: 900 12px 'Nunito', sans-serif; color: #9aa6e8; }
+.contador { margin: 14px 0 0; font: 800 14px 'Nunito', sans-serif; color: #c9cff5; }
+.contador b { color: #f2c35b; }
+.pista { margin: 4px 0 0; font: 600 13px 'Nunito', sans-serif; color: #8f99d6; }
+/* tarjeta de cada estrella */
+#tarjeta { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(3,5,20,.6); backdrop-filter: blur(3px); }
+#tarjeta[hidden] { display: none; }
+.caja { width: min(92vw, 420px); background: linear-gradient(170deg, #1f2a6e, #12183f); border: 1.5px solid rgba(242,195,91,.5); border-radius: 22px; padding: 24px 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: aparece .5s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes aparece { from { opacity: 0; transform: scale(.85) translateY(20px); } }
+.caja .estrella { font-size: 40px; filter: drop-shadow(0 0 12px #f2c35b); }
+.caja h2 { margin: 4px 0 2px; font: 400 44px/1 'Great Vibes', cursive; color: #fff; }
+.caja .sub { margin: 0 0 12px; font: 800 12px 'Nunito', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #f2c35b; }
+.caja p.m { margin: 0; font: 17px/1.6 'Lora', serif; color: #e6e9ff; text-align: left; }
+.caja button { margin-top: 16px; border: 0; border-radius: 999px; padding: 11px 22px; font: 900 15px 'Nunito', sans-serif; background: #f2c35b; color: #1b1f4a; cursor: pointer; }
+.final { margin: 18px auto 0; max-width: 36ch; font: 700 28px/1.2 'Caveat', cursive; color: #fff3c4; opacity: 0; transition: opacity 2s; }
+.final.ve { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="fondo"></canvas>
+<a class="volver" href="../">← Volver</a>
+<main>
+  <p class="kicker">La noche del 14 de junio de 2026</p>
+  <h1>Nuestro cielo</h1>
+  <p class="intro">Así estaban las estrellas, de verdad, la noche en que me dijiste que sí.</p>
+  <div class="lugares">
+    <button data-l="ella" class="on">🌙 Tu cielo · San Felipe</button>
+    <button data-l="el">⭐ Mi cielo · Brownsville</button>
+  </div>
+  <div class="domo" id="domo">
+    <canvas id="cielo" aria-label="Mapa de las estrellas"></canvas>
+    <span class="punto" style="top:-20px;left:50%;transform:translateX(-50%)">N</span>
+    <span class="punto" style="bottom:-20px;left:50%;transform:translateX(-50%)">S</span>
+    <span class="punto" style="left:-16px;top:50%;transform:translateY(-50%)">E</span>
+    <span class="punto" style="right:-16px;top:50%;transform:translateY(-50%)">O</span>
+  </div>
+  <p class="contador" id="contador">Estrellas descubiertas: <b>0</b> de 6</p>
+  <p class="pista" id="pista">Toca las estrellas que brillan con un anillo dorado ✨</p>
+  <p class="final" id="final"></p>
+</main>
+<div id="tarjeta" hidden><div class="caja"><div class="estrella">⭐</div><h2 id="tNom"></h2><p class="sub" id="tSub"></p><p class="m" id="tMsg"></p><button id="tOk">Seguir mirando ✨</button></div></div>
+
+<script>
+'use strict';
+{
+const $ = (id) => document.getElementById(id);
+const ESPECIALES = {
+  Vega: { nom: 'Vega', sub: 'La princesa del cielo', m: 'Cuenta una leyenda japonesa que Vega es Orihime, una princesa que tejía las telas más bonitas del cielo. Un día se enamoró de un muchacho, y su amor fue tan grande que el cielo entero tuvo que acomodarse para ellos. Esa noche, mientras me decías que sí, ella brillaba justo arriba de ti.' },
+  Altair: { nom: 'Altair', sub: 'El que cruzó el río de estrellas', m: 'Altair es Hikoboshi, el muchacho que amaba a la princesa. Los separaba la Vía Láctea, un río enorme de estrellas, pero él lo cruzaba para llegar a ella. Entre tú y yo también hay un río: casi dos mil kilómetros. Y yo lo voy a cruzar las veces que haga falta, Tanny.' },
+  Deneb: { nom: 'Deneb', sub: 'El Triángulo de Verano', m: 'Deneb, Vega y Altair forman el Triángulo de Verano, las tres estrellas que reinan en el cielo de junio. Es el verano en que empezó lo nuestro. Desde ahora, cada vez que lo veas, acuérdate de que ese triángulo está ahí por nosotros.' },
+  Arcturus: { nom: 'Arturo', sub: 'La más brillante de la noche', m: 'Arturo fue la estrella más brillante de esa noche. Pero te digo un secreto: para mí, la luz más bonita del 14 de junio no estaba en el cielo. Estaba en tu sonrisa cuando me dijiste que sí.' },
+  Antares: { nom: 'Antares', sub: 'El corazón del Escorpión', m: 'Antares es roja y late en el pecho de la constelación del Escorpión; por eso la llaman «el corazón». Así estaba el mío esa noche: rojo, acelerado y nervioso, esperando tu respuesta. Desde entonces late por ti.' },
+  Polaris: { nom: 'La Estrella Polar', sub: 'La que nunca se mueve', m: 'Todas las estrellas giran durante la noche, menos esta. Los viajeros la usaban para no perderse, porque siempre está en el mismo lugar. Así es lo que siento por ti, Brittybee: pase lo que pase, gire lo que gire el mundo, yo sigo aquí.' },
+};
+const FINAL = 'Mientras tú mirabas tu cielo en San Felipe y yo el mío en Brownsville, las estrellas eran las mismas. Desde esa noche, el cielo también es nuestro 💞';
+let D = null, lugar = 'ella', vistas = new Set(JSON.parse(localStorage.getItem('n6-cielo') || '[]')), corazonT = vistas.size >= 6 ? -99 : null;
+const cv = $('cielo'), x = cv.getContext('2d'); let S = 0, dpr = 1;
+function tam() { dpr = devicePixelRatio || 1; S = cv.clientWidth; cv.width = S * dpr; cv.height = S * dpr; }
+addEventListener('resize', tam);
+const P = (px, py) => [S / 2 + px * S / 2 * .97, S / 2 + py * S / 2 * .97];
+const color = (bv) => bv < 0 ? '#bcd0ff' : bv < .4 ? '#e6ecff' : bv < .8 ? '#fff6e0' : bv < 1.3 ? '#ffe0b0' : '#ffbe8a';
+const fugaces = [];
+let t0 = performance.now();
+function dibujar(now) {
+  if (!D) return requestAnimationFrame(dibujar);
+  const t = (now - t0) / 1000, L = D[lugar];
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, S, S);
+  // fondo del domo
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, '#101a52'); g.addColorStop(.8, '#0a1140'); g.addColorStop(1, '#1b2a66');
+  x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 1, 0, 7); x.clip();
+  // Vía Láctea
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const [w, a] of [[S * .2, .05], [S * .12, .07], [S * .05, .08]]) for (const seg of L.via) {
+    x.beginPath(); seg.forEach(([px, py], i) => { const [X, Y] = P(px, py); i ? x.lineTo(X, Y) : x.moveTo(X, Y); });
+    x.strokeStyle = `rgba(190,200,255,${a})`; x.lineWidth = w; x.stroke();
+  }
+  // constelaciones
+  x.strokeStyle = 'rgba(150,170,255,.22)'; x.lineWidth = 1;
+  for (const seg of L.lineas) { x.beginPath(); seg.forEach(([px, py], i) => { const [X, Y] = P(px, py); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); }
+  // estrellas
+  for (let i = 0; i < L.estrellas.length; i++) {
+    const [px, py, m, nm, bv] = L.estrellas[i], [X, Y] = P(px, py);
+    const r = Math.max(.5, (5.3 - m) * .62) * S / 520 * 1.25, tw = .75 + .25 * Math.sin(t * (1.3 + (i % 7) * .3) + i);
+    x.globalAlpha = Math.min(1, .35 + (5 - m) * .22) * tw; x.fillStyle = color(bv);
+    if (m < 1.8) { const h = x.createRadialGradient(X, Y, 0, X, Y, r * 4.5); h.addColorStop(0, color(bv)); h.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = h; x.beginPath(); x.arc(X, Y, r * 4.5, 0, 7); x.fill(); x.fillStyle = '#fff'; }
+    x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill();
+    x.globalAlpha = 1;
+    if (ESPECIALES[nm]) {
+      const vista = vistas.has(nm), pul = 1 + .18 * Math.sin(t * 3 + i);
+      x.strokeStyle = vista ? 'rgba(255,255,255,.35)' : '#f2c35b'; x.lineWidth = 1.6;
+      x.beginPath(); x.arc(X, Y, (r + 9) * (vista ? 1 : pul), 0, 7); x.stroke();
+      x.fillStyle = vista ? 'rgba(255,255,255,.6)' : '#f2c35b'; x.font = `800 ${Math.max(10, S / 44)}px Nunito, sans-serif`; x.textAlign = 'center';
+      x.fillText(ESPECIALES[nm].nom, X, Y - r - 14);
+    }
+  }
+  // estrellas fugaces
+  if (Math.random() < .006) fugaces.push({ x: Math.random() * S, y: Math.random() * S * .6, vx: (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 3), vy: 2 + Math.random() * 2, v: 1 });
+  for (const f of fugaces) { f.x += f.vx; f.y += f.vy; f.v -= .02; const gr = x.createLinearGradient(f.x, f.y, f.x - f.vx * 12, f.y - f.vy * 12); gr.addColorStop(0, `rgba(255,255,255,${f.v})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.strokeStyle = gr; x.lineWidth = 2; x.beginPath(); x.moveTo(f.x, f.y); x.lineTo(f.x - f.vx * 12, f.y - f.vy * 12); x.stroke(); }
+  for (let i = fugaces.length - 1; i >= 0; i--) if (fugaces[i].v <= 0) fugaces.splice(i, 1);
+  // nuestra constelación: un corazón con nuestras iniciales
+  if (corazonT !== null) {
+    const k = Math.min(1, corazonT === -99 ? 1 : (t - corazonT) / 4), cx = S / 2, cy = S * .5, R = S * .15;
+    const pts = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI * 2; pts.push([cx + R * 16 * Math.sin(a) ** 3 / 16, cy - R * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]); }
+    const n = Math.floor(k * (pts.length - 1));
+    x.strokeStyle = 'rgba(255,160,190,.85)'; x.lineWidth = 1.6; x.shadowColor = '#ff8fb8'; x.shadowBlur = 10;
+    x.beginPath(); for (let i = 0; i <= n; i++) i ? x.lineTo(...pts[i]) : x.moveTo(...pts[i]); x.stroke(); x.shadowBlur = 0;
+    for (let i = 0; i <= n; i++) { x.fillStyle = '#fff'; x.beginPath(); x.arc(...pts[i], 2.3 + .8 * Math.sin(t * 4 + i), 0, 7); x.fill(); }
+    if (k >= 1) { x.globalAlpha = Math.min(1, (t - (corazonT === -99 ? -10 : corazonT) - 4) / 1.5); x.fillStyle = '#fff'; x.font = `400 ${S / 11}px "Great Vibes", cursive`; x.textAlign = 'center'; x.fillText('B ♥ E', cx, cy + S * .02); x.globalAlpha = 1; }
+  }
+  x.restore();
+  requestAnimationFrame(dibujar);
+}
+function contador() {
+  $('contador').innerHTML = `Estrellas descubiertas: <b>${vistas.size}</b> de 6`;
+  if (vistas.size >= 6) { $('pista').textContent = 'Encontraste nuestra constelación 💞'; $('final').textContent = FINAL; $('final').classList.add('ve'); }
+}
+cv.addEventListener('click', (e) => {
+  if (!D) return; const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let mejor = null, md = 1e9;
+  for (const [px, py, , nm] of D[lugar].estrellas) if (ESPECIALES[nm]) { const [X, Y] = P(px, py), d = Math.hypot(X - mx, Y - my); if (d < md) { md = d; mejor = nm; } }
+  if (mejor && md < 38) {
+    const s = ESPECIALES[mejor]; $('tNom').textContent = s.nom; $('tSub').textContent = s.sub; $('tMsg').textContent = s.m; $('tarjeta').hidden = false;
+    vistas.add(mejor); try { localStorage.setItem('n6-cielo', JSON.stringify([...vistas])); } catch (e2) { }
+  }
+});
+$('tOk').onclick = () => { $('tarjeta').hidden = true; if (vistas.size >= 6 && corazonT === null) corazonT = (performance.now() - t0) / 1000; contador(); };
+$('tarjeta').addEventListener('click', (e) => { if (e.target.id === 'tarjeta') $('tOk').click(); });
+document.querySelectorAll('.lugares button').forEach(b => b.onclick = () => { lugar = b.dataset.l; document.querySelectorAll('.lugares button').forEach(y => y.classList.toggle('on', y === b)); });
+fetch('cielo.json').then(r => r.json()).then(j => { D = j; });
+tam(); contador(); requestAnimationFrame(dibujar);
+
+/* estrellitas del fondo de la página */
+const fc = $('fondo'), fx = fc.getContext('2d'); const pf = [];
+const ft = () => { const r = devicePixelRatio || 1; fc.width = innerWidth * r; fc.height = innerHeight * r; fx.setTransform(r, 0, 0, r, 0, 0); };
+ft(); addEventListener('resize', ft);
+for (let i = 0; i < 90; i++) pf.push([Math.random(), Math.random(), Math.random() * 1.3 + .3, Math.random() * 6]);
+(function f(n) { fx.clearRect(0, 0, innerWidth, innerHeight); for (const [a, b, r, o] of pf) { fx.globalAlpha = .3 + .3 * Math.sin(n / 900 + o); fx.fillStyle = '#fff'; fx.beginPath(); fx.arc(a * innerWidth, b * innerHeight, r, 0, 7); fx.fill(); } requestAnimationFrame(f); })(0);
+}
+</script>
+</body>
+</html>

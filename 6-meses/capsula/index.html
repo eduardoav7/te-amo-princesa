@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestra cápsula del tiempo ⏳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Lora:ital@0;1&display=swap">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: #3a2a20; font: 600 16px/1.5 'Nunito', system-ui, sans-serif; overflow-x: hidden;
+  background: radial-gradient(circle at 50% 0%, #fff3dc 0, #f6dfb8 45%, #e8c792 100%); background-attachment: fixed; }
+.volver { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; color: #6e4426; font: 900 14px 'Nunito', sans-serif; text-decoration: none; background: rgba(255,255,255,.6); border-radius: 999px; padding: 7px 12px; }
+main { max-width: 540px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 58px) 16px 50px; text-align: center; }
+.kicker { font: 900 12px 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #b0532a; margin: 0; }
+h1 { margin: 2px 0 6px; font: 400 clamp(44px, 12vw, 62px)/1 'Great Vibes', cursive; color: #8e1f2c; }
+.intro { margin: 0 auto; max-width: 36ch; font: italic 16.5px/1.55 'Lora', serif; color: #5a4030; }
+.capsula { width: min(70vw, 260px); margin: 18px auto 0; }
+.capsula svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 14px 18px rgba(90,50,20,.3)); }
+.reloj { display: flex; justify-content: center; gap: 8px; margin: 14px 0 0; }
+.reloj div { background: #fff8ec; border: 2px solid #c99a5a; border-radius: 12px; padding: 6px 10px; min-width: 62px; }
+.reloj b { display: block; font: 700 32px/1 'Caveat', cursive; color: #8e1f2c; }
+.reloj span { font: 900 10px 'Nunito', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #8a6a4a; }
+.abre { margin: 8px 0 0; font: 800 14px 'Nunito', sans-serif; color: #7a5a3a; }
+.carta { margin: 22px 0 0; background: #fffaf0; border-radius: 18px; padding: 18px 16px; text-align: left; box-shadow: 0 8px 22px rgba(90,50,20,.15); border: 2px dashed #d9b27a; }
+.carta h2 { margin: 0 0 6px; font: 700 28px/1.1 'Caveat', cursive; color: #8e1f2c; }
+.carta p { margin: 0; font: 15.5px/1.5 'Lora', serif; color: #5a4030; }
+textarea { width: 100%; min-height: 170px; margin-top: 10px; border: 2px solid #e2c79a; border-radius: 14px; padding: 12px; font: 17px/1.55 'Lora', serif; color: #3a2a20; background: #fff; resize: vertical; }
+textarea:focus { outline: 3px solid rgba(200,32,47,.25); }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+button { border: 0; border-radius: 999px; padding: 12px 18px; font: 900 15px 'Nunito', sans-serif; cursor: pointer; }
+.sellar { background: #8e1f2c; color: #fff; }
+.guardar { background: #f2e0c0; color: #6e4426; }
+.sello { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.sello .cera { flex: none; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0434f, #a3141f 60%, #7a0d16); display: grid; place-items: center; color: #f7c6c6; font: 400 26px 'Great Vibes', cursive; box-shadow: inset 0 -3px 6px rgba(0,0,0,.3); }
+.estado { margin: 10px 0 0; font: 700 13px 'Nunito', sans-serif; color: #8a6a4a; }
+.quien { margin-top: 22px; }
+.quien button { margin: 6px; padding: 16px 22px; font-size: 18px; color: #fff; }
+.abierta { white-space: pre-wrap; font: 17px/1.6 'Lora', serif; background: #fff; border-radius: 12px; padding: 12px; margin-top: 8px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="volver" href="../">← Volver</a>
+<main>
+  <p class="kicker">Para abrir en nuestro primer aniversario</p>
+  <h1>Cápsula del tiempo</h1>
+  <p class="intro">Cada uno escribe un mensaje para leerlo el 14 de junio de 2027, cuando cumplamos un año. Ninguno de los dos podrá leer el del otro hasta ese día.</p>
+  <div class="capsula"><svg viewBox="0 0 260 330" id="dibujo"></svg></div>
+  <div class="reloj" id="reloj"><div><b id="rD">0</b><span>días</span></div><div><b id="rH">0</b><span>horas</span></div><div><b id="rM">0</b><span>min</span></div></div>
+  <p class="abre">Se abre el 14 de junio de 2027 💞</p>
+
+  <div class="quien" id="quien" hidden>
+    <p class="intro" style="font-style:normal">¿Quién va a escribir?</p>
+    <button data-p="brittani" style="background:#d64570">Brittybee</button><button data-p="lalito" style="background:#2a2a33">Lalito</button>
+  </div>
+
+  <div id="app" hidden>
+    <div class="carta" id="miCarta"></div>
+    <div class="carta" id="suCarta"></div>
+    <p class="estado" id="estado"></p>
+  </div>
+</main>
+<script src="../../reino-dulce/nube.js?v=1"></script>
+<script>
+'use strict';
+{
+const $ = (id) => document.getElementById(id);
+const ABRE = new Date(2027, 5, 14), N = { brittani: 'Brittybee', lalito: 'Lalito' };
+const abierta = () => Date.now() >= ABRE;
+let yo = (() => { try { return localStorage.getItem('n6-perfil'); } catch (e) { return null; } })();
+const otro = () => yo === 'lalito' ? 'brittani' : 'lalito';
+// el mensaje se guarda un poquito escondido (no es un candado de verdad, pero nadie lo ve por accidente)
+const tapar = (s) => btoa(unescape(encodeURIComponent(s)));
+const destapar = (s) => { try { return decodeURIComponent(escape(atob(s))); } catch (e) { return ''; } };
+let st = { brittani: null, lalito: null }, tema = null, borrador = '';
+try { st = Object.assign(st, JSON.parse(localStorage.getItem('n6-capsula') || '{}')); } catch (e) { }
+const guardar = () => { try { localStorage.setItem('n6-capsula', JSON.stringify(st)); } catch (e) { } if (tema) NUBE.publicarRetenido(tema, st); };
+function mezclar(r) { if (!r) return; let c = false, f = false; for (const p of ['brittani', 'lalito']) { const a = st[p], b = r[p]; if (b && (!a || b.t > a.t)) { st[p] = b; c = true; } else if (a && (!b || a.t > b.t)) f = true; } if (c) { try { localStorage.setItem('n6-capsula', JSON.stringify(st)); } catch (e) { } pintar(); } if (f) guardar(); }
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function pintar() {
+  if (!yo) return;
+  const mio = st[yo], suyo = st[otro()], abre = abierta();
+  if (abre) {
+    $('miCarta').innerHTML = `<h2>Lo que escribí yo</h2>${mio ? `<div class="abierta">${esc(destapar(mio.txt))}</div>` : '<p>No alcancé a escribir nada 🙈</p>'}`;
+    $('suCarta').innerHTML = `<h2>Lo que me escribió ${N[otro()]} 💌</h2>${suyo ? `<div class="abierta">${esc(destapar(suyo.txt))}</div>` : `<p>${N[otro()]} no escribió nada… ¡pero te ama igual! 💞</p>`}`;
+    return;
+  }
+  if (mio && mio.sellado) {
+    $('miCarta').innerHTML = `<h2>Tu mensaje</h2><div class="sello"><span class="cera">${yo === 'lalito' ? 'L' : 'B'}</span><p>Ya está sellado y guardado en la cápsula desde el ${new Date(mio.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })}. Ni ${yo === 'lalito' ? 'tú mismo' : 'tú misma'} podrás leerlo hasta el 14 de junio 🔒</p></div>`;
+  } else {
+    $('miCarta').innerHTML = `<h2>Tu mensaje para el futuro</h2><p>Escríbele a ${N[otro()]} lo que quieras que lea cuando cumplamos un año: lo que sientes hoy, lo que sueñas, lo que te gustaría que hubiera pasado para entonces…</p>
+      <textarea id="txt" maxlength="3000" placeholder="Querido ${N[otro()]}, cuando leas esto…">${esc(borrador || (mio ? destapar(mio.txt) : ''))}</textarea>
+      <div class="acciones"><button class="guardar" id="bGuardar">💾 Guardar borrador</button><button class="sellar" id="bSellar">🔒 Sellar la cápsula</button></div>`;
+    $('txt').oninput = (e) => { borrador = e.target.value; };
+    $('bGuardar').onclick = () => { const t = $('txt').value.trim(); if (!t) return; st[yo] = { txt: tapar(t), t: Date.now(), sellado: false }; guardar(); $('estado').textContent = 'Borrador guardado ✓ Todavía puedes cambiarlo.'; };
+    $('bSellar').onclick = () => { const t = $('txt').value.trim(); if (!t) { $('estado').textContent = 'Escribe algo antes de sellar 💭'; return; } if (!confirm('Una vez sellada ya no podrás leerla ni cambiarla hasta el 14 de junio de 2027. ¿Sellar?')) return; st[yo] = { txt: tapar(t), t: Date.now(), sellado: true }; borrador = ''; guardar(); pintar(); animarSello(); };
+  }
+  $('suCarta').innerHTML = `<h2>El mensaje de ${N[otro()]}</h2>${suyo && suyo.sellado ? `<div class="sello"><span class="cera">${otro() === 'lalito' ? 'L' : 'B'}</span><p>${N[otro()]} ya selló su mensaje para ti. Lo podrás leer el 14 de junio de 2027 💌</p></div>` : `<p>${N[otro()]} todavía no sella su mensaje… ⏳</p>`}`;
+}
+function animarSello() { const c = document.querySelector('#miCarta .cera'); if (c) c.animate([{ transform: 'scale(2.2) rotate(-30deg)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1.3)' }); }
+function empezar() {
+  $('quien').hidden = true; $('app').hidden = false; pintar();
+  if (window.NUBE) { tema = NUBE.SALA + '/n6/capsula'; NUBE.suscribir(tema, mezclar); NUBE.conectar(); setInterval(() => { $('estado').textContent = NUBE.estado().conectados ? '☁️ Conectado: tu cápsula se guarda para los dos' : '⏳ Conectando…'; }, 2500); }
+}
+document.querySelectorAll('#quien button').forEach(b => b.onclick = () => { yo = b.dataset.p; try { localStorage.setItem('n6-perfil', yo); } catch (e) { } empezar(); });
+if (!yo) $('quien').hidden = false; else empezar();
+// cuenta regresiva
+const tic = () => { const s = Math.max(0, Math.floor((ABRE - Date.now()) / 1000)); $('rD').textContent = Math.floor(s / 86400); $('rH').textContent = Math.floor(s % 86400 / 3600); $('rM').textContent = Math.floor(s % 3600 / 60); };
+tic(); setInterval(tic, 20000);
+// la cápsula
+$('dibujo').innerHTML = `
+<defs><linearGradient id="met" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a3a"/><stop offset=".35" stop-color="#f3d58e"/><stop offset=".6" stop-color="#c9a052"/><stop offset="1" stop-color="#7a5a2a"/></linearGradient>
+<linearGradient id="vid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cde6f5" stop-opacity=".6"/><stop offset=".4" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#a8cbe0" stop-opacity=".6"/></linearGradient></defs>
+<ellipse cx="130" cy="318" rx="80" ry="9" fill="#5a3a1a" opacity=".25"/>
+<rect x="62" y="70" width="136" height="230" rx="40" fill="url(#vid)" stroke="#8a6a3a" stroke-width="4"/>
+<g transform="translate(130 190)"><rect x="-34" y="-58" width="50" height="66" rx="4" fill="#fff3dc" stroke="#c99a5a" stroke-width="2" transform="rotate(-10)"/><rect x="-14" y="-40" width="54" height="70" rx="4" fill="#fde3ea" stroke="#d64570" stroke-width="2" transform="rotate(8)"/>
+<path d="M6 0 c-6 -6 -15 -1 -11 6 l11 9 l11 -9 c4 -7 -5 -12 -11 -6z" fill="#d64570" transform="translate(8 -2)"/></g>
+<rect x="52" y="40" width="156" height="46" rx="16" fill="url(#met)" stroke="#6a4a1a" stroke-width="3"/>
+<rect x="52" y="280" width="156" height="36" rx="14" fill="url(#met)" stroke="#6a4a1a" stroke-width="3"/>
+<rect x="56" y="58" width="148" height="6" fill="#6a4a1a" opacity=".35"/>
+<g transform="translate(130 30)"><rect x="-16" y="-6" width="32" height="26" rx="5" fill="#c9a052" stroke="#6a4a1a" stroke-width="2.5"/><path d="M-10 -6 V-16 a10 10 0 0 1 20 0 V-6" fill="none" stroke="#6a4a1a" stroke-width="4"/><circle cy="6" r="3.5" fill="#6a4a1a"/></g>
+<text x="130" y="304" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="12" letter-spacing="2" fill="#5a3a1a">14 · VI · 2027</text>`;
+}
+</script>
+</body>
+</html>

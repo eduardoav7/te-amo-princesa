@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestra esfera de nieve 🔮</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Lora:ital@0;1&display=swap">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: #f4f1ff; font: 600 16px/1.5 'Nunito', system-ui, sans-serif; overflow-x: hidden; text-align: center;
+  background: radial-gradient(circle at 50% 35%, #3a2b6e 0, #1d1740 50%, #0e0b22 100%); background-attachment: fixed; }
+.volver { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; color: #e5dcff; font: 900 14px 'Nunito', sans-serif; text-decoration: none; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 12px; }
+main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 58px) 16px 40px; }
+.kicker { font: 900 12px 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #f2c35b; margin: 0; }
+h1 { margin: 2px 0 4px; font: 400 clamp(44px, 12vw, 62px)/1 'Great Vibes', cursive; color: #fff; }
+.esfera { position: relative; width: min(88vw, 400px); margin: 14px auto 0; touch-action: none; cursor: grab; user-select: none; }
+.esfera svg { display: block; width: 100%; height: auto; overflow: visible; }
+.esfera.agita { animation: agita .6s ease-in-out; }
+@keyframes agita { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg) translateX(-8px); } 45% { transform: rotate(6deg) translateX(8px); } 70% { transform: rotate(-4deg); } }
+#nieve { position: absolute; pointer-events: none; }
+.pensamiento { min-height: 130px; margin: 18px auto 0; max-width: 34ch; display: grid; place-items: center; }
+.pensamiento p { margin: 0; font: italic 19px/1.55 'Lora', serif; color: #fff; transition: opacity .6s, transform .6s; }
+.pensamiento p.fuera { opacity: 0; transform: translateY(10px); }
+.instr { margin: 4px 0 0; font: 800 14px 'Nunito', sans-serif; color: #c6baf0; }
+.boton { margin-top: 12px; border: 0; border-radius: 999px; padding: 13px 22px; font: 900 16px 'Nunito', sans-serif; color: #2a1f55; background: #f2c35b; box-shadow: 0 6px 18px rgba(242,195,91,.35); cursor: pointer; }
+.cuenta { margin-top: 10px; font: 700 22px/1.2 'Caveat', cursive; color: #f2c35b; }
+</style>
+</head>
+<body>
+<a class="volver" href="../">← Volver</a>
+<main>
+  <p class="kicker">Ábrela, sacúdela y escucha</p>
+  <h1>Nuestra esfera de nieve</h1>
+  <div class="esfera" id="esfera">
+    <svg id="svg" viewBox="0 0 400 470" aria-label="Esfera de nieve con Brittybee y Lalito abrazados"></svg>
+    <canvas id="nieve"></canvas>
+  </div>
+  <div class="pensamiento"><p id="pens">Dentro de esta esfera guardé un pedacito de nuestra Navidad. Sacúdela 💫</p></div>
+  <p class="instr" id="instr">Sacude el celular o toca la esfera</p>
+  <button class="boton" id="sacudir">🔮 Sacudir</button>
+  <p class="cuenta" id="cuenta"></p>
+</main>
+<script src="../../navidad/personajes.js"></script>
+<script>
+'use strict';
+{
+const $ = (id) => document.getElementById(id);
+const PENSAMIENTOS = [
+  'Si pudiera meter un momento en una esfera de cristal, sería el día en que por fin te abrace.',
+  'Me encanta imaginarnos así: abrazados, con frío en la nariz y calor en el corazón.',
+  'Eres lo más bonito que me trajo este 2026, Tanny.',
+  'Cada copo de nieve que cae aquí adentro es un «te amo, Muchi» que te dije este medio año.',
+  'Aunque estemos lejos, en mi corazón siempre estamos así de juntitos.',
+  'Contigo hasta el invierno se siente tibio.',
+  'Prométeme que algún día vamos a ver la nieve de verdad, los dos, tomados de la mano.',
+  'Mi Navidad favorita todavía no llega: es la primera que pasemos juntos en persona.',
+  'Brittybee, eres mi regalo favorito. Y no necesito abrirte para saberlo.',
+  'Si me preguntan qué quiero para Navidad, la respuesta siempre eres tú.',
+  'Seis meses y todavía me pones nervioso cuando me dices «te amo».',
+  'Esta esfera se queda quieta cuando no la tocas… mi corazón no: late por ti todo el tiempo.',
+];
+const PJ_ = PJ;
+const g = (x, y, s, c, extra = '') => `<g transform="translate(${x} ${y}) scale(${s}) ${extra}">${c}</g>`;
+const INK = PJ_.INK;
+const pino = (x, y, s) => g(x, y, s, `<rect x="-6" y="-4" width="12" height="16" fill="#7a4a2a" stroke="${INK}" stroke-width="2"/><path d="M0 -120 L42 -66 H24 L54 -24 H32 L64 12 H-64 L-32 -24 H-54 L-24 -66 H-42 Z" fill="#2f8f5b" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-30 -66 H30 M-46 -24 H46" stroke="#eef6ff" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M0 -136 l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-11 6 l3 -11 l-8 -7 l11 -1z" fill="#f2c35b" stroke="${INK}" stroke-width="1.6"/>`);
+// La esfera: cristal, base de madera dorada y nosotros abrazados adentro
+const CX = 200, CY = 200, R = 170;
+const pareja = (() => { const s = .62, xe = 182, xa = 232, y = 318; const hx = (xa - xe) / s - 14;
+  return g(xe, y, s, PJ_.brazo(`M-32 -96 Q-70 -80 ${hx} -62`, '#1f1f27', hx, -62) + PJ_.brazo('M32 -96 Q44 -74 38 -52', '#1f1f27', 38, -50)) + g(xe, y, s, PJ_.el('casual', 'feliz', { sinBrazos: true })) + g(xa, y, s, PJ_.ella('casual', 'feliz', '#5b8fd6'), 'rotate(-5 0 -40)'); })();
+$('svg').innerHTML = `
+<defs>
+  <radialGradient id="cristal" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset=".55" stop-color="#bcd6ff" stop-opacity=".12"/><stop offset="1" stop-color="#7aa0e8" stop-opacity=".35"/></radialGradient>
+  <linearGradient id="cieloE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a6b"/><stop offset="1" stop-color="#4a5fb0"/></linearGradient>
+  <linearGradient id="madera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5a34"/><stop offset="1" stop-color="#5e3219"/></linearGradient>
+  <linearGradient id="oro" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b88a2a"/><stop offset=".5" stop-color="#f6dc8a"/><stop offset="1" stop-color="#b88a2a"/></linearGradient>
+  <clipPath id="dentro"><circle cx="${CX}" cy="${CY}" r="${R - 4}"/></clipPath>
+</defs>
+<ellipse cx="200" cy="452" rx="150" ry="14" fill="#000" opacity=".35"/>
+<g clip-path="url(#dentro)">
+  <rect x="0" y="0" width="400" height="400" fill="url(#cieloE)"/>
+  ${[...Array(26)].map((_, i) => `<circle cx="${(i * 71) % 360 + 20}" cy="${(i * 37) % 150 + 40}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${.4 + (i % 4) * .15}"/>`).join('')}
+  <circle cx="290" cy="90" r="22" fill="#fff6d8" opacity=".9"/>
+  <path d="M0 300 Q100 260 200 285 T400 280 V400 H0 Z" fill="#e7f0ff"/>
+  <path d="M0 330 Q120 300 220 320 T400 318 V400 H0 Z" fill="#ffffff"/>
+  ${pino(95, 300, .8)}${pino(318, 292, .62)}${pino(60, 318, .45)}
+  ${pareja}
+  <text x="205" y="182" text-anchor="middle" font-size="22">💞</text>
+</g>
+<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#cristal)" stroke="#dbe8ff" stroke-width="3" stroke-opacity=".6"/>
+<path d="M88 128 Q110 70 170 52" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".35"/>
+<path d="M300 300 Q320 270 326 240" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".2"/>
+<path d="M58 352 Q200 392 342 352 L358 440 Q200 470 42 440 Z" fill="url(#madera)" stroke="#3b1f10" stroke-width="2.5"/>
+<path d="M60 358 Q200 396 340 358" stroke="url(#oro)" stroke-width="7" fill="none"/>
+<rect x="120" y="398" width="160" height="40" rx="8" fill="url(#oro)" stroke="#8a6420" stroke-width="2"/>
+<text x="200" y="418" text-anchor="middle" font-family="Great Vibes, cursive" font-size="20" fill="#5e3219">Brittybee y Lalito</text>
+<text x="200" y="432" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="9" letter-spacing="2" fill="#5e3219">6 MESES · NAVIDAD 2026</text>`;
+
+/* ===== La nieve adentro de la esfera ===== */
+const esf = $('esfera'), cv = $('nieve'), x = cv.getContext('2d');
+let W = 0, K = 1, P = [];
+function tam() { const r = esf.getBoundingClientRect(); W = r.width; K = W / 400; const d = devicePixelRatio || 1; cv.style.left = '0'; cv.style.top = '0'; cv.style.width = W + 'px'; cv.style.height = W * 470 / 400 + 'px'; cv.width = W * d; cv.height = W * 470 / 400 * d; x.setTransform(d * K, 0, 0, d * K, 0, 0); }
+tam(); addEventListener('resize', tam);
+for (let i = 0; i < 230; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (R - 12); P.push({ x: CX + Math.cos(a) * r, y: 330 + Math.random() * 30, vx: 0, vy: 0, r: .8 + Math.random() * 2.1, quieto: true }); }
+function sacudir(fuerza = 1) {
+  esf.classList.remove('agita'); void esf.offsetWidth; esf.classList.add('agita');
+  for (const p of P) { p.quieto = false; p.vx = (Math.random() - .5) * 9 * fuerza; p.vy = -(3 + Math.random() * 8) * fuerza; }
+  siguiente();
+}
+(function f() {
+  x.clearRect(0, 0, 400, 470); x.save(); x.beginPath(); x.arc(CX, CY, R - 5, 0, 7); x.clip();
+  for (const p of P) {
+    if (!p.quieto) {
+      p.vx *= .985; p.vy = p.vy * .985 + .045; p.x += p.vx + Math.sin(p.y / 30) * .25; p.y += p.vy;
+      const dx = p.x - CX, dy = p.y - CY, d = Math.hypot(dx, dy);
+      if (d > R - 10) { p.x = CX + dx / d * (R - 10); p.y = CY + dy / d * (R - 10); p.vx *= -.4; p.vy *= -.4; }
+      const suelo = 300 + Math.abs(p.x - 200) * .05 + 30 * (1 - Math.min(1, Math.abs(p.x - 200) / 170));
+      if (p.y > suelo && Math.abs(p.vy) < .6 && Math.random() < .05) p.quieto = true;
+    }
+    x.globalAlpha = .9; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
+  }
+  x.restore(); requestAnimationFrame(f);
+})();
+
+/* ===== Pensamientos ===== */
+let i = -1, vistos = 0;
+function siguiente() {
+  const p = $('pens'); p.classList.add('fuera');
+  setTimeout(() => { i = (i + 1) % PENSAMIENTOS.length; p.textContent = PENSAMIENTOS[i]; p.classList.remove('fuera'); vistos++; $('cuenta').textContent = vistos >= PENSAMIENTOS.length ? 'Ya leíste todos mis pensamientos… pero puedes seguir sacudiéndola 💞' : `${vistos} de ${PENSAMIENTOS.length} pensamientos`; }, 450);
+}
+
+/* ===== Sacudir: botón, tocar, arrastrar o mover el celular ===== */
+let permiso = false;
+async function pedirPermiso() {
+  if (permiso) return; permiso = true;
+  try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch (e) { }
+}
+let ultimo = 0;
+addEventListener('devicemotion', (e) => {
+  const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+  const m = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0), ahora = Date.now();
+  if (m > 32 && ahora - ultimo > 1200) { ultimo = ahora; sacudir(1.2); }
+});
+$('sacudir').onclick = () => { pedirPermiso(); sacudir(1); };
+let arr = null;
+esf.addEventListener('pointerdown', (e) => { pedirPermiso(); arr = { x: e.clientX, y: e.clientY, t: Date.now(), d: 0 }; esf.setPointerCapture(e.pointerId); });
+esf.addEventListener('pointermove', (e) => { if (!arr) return; arr.d += Math.hypot(e.clientX - arr.x, e.clientY - arr.y); arr.x = e.clientX; arr.y = e.clientY; });
+esf.addEventListener('pointerup', () => { if (!arr) return; sacudir(Math.min(1.6, .8 + arr.d / 400)); arr = null; });
+}
+</script>
+</body>
+</html>

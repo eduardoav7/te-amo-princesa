@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6 regalos bajo el árbol 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Lora:ital@0;1&family=Courier+Prime:wght@700&display=swap">
+<style>
+:root { --rojo: #c8202f; --verde: #1f6b42; --oro: #f2c35b; --ink: #2c2a3a; --crema: #fff8ec; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: var(--ink); font: 600 16px/1.5 'Nunito', system-ui, sans-serif; overflow-x: hidden; text-align: center;
+  background: radial-gradient(circle at 50% 30%, #4a1a22 0, #2a0d14 55%, #16060a 100%); background-attachment: fixed; }
+.volver { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; color: #ffe8c8; font: 900 14px 'Nunito', sans-serif; text-decoration: none; background: rgba(255,255,255,.1); border-radius: 999px; padding: 7px 12px; }
+main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 58px) 12px 40px; color: #fff3dc; }
+.kicker { font: 900 12px 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); margin: 0; }
+h1 { margin: 2px 0 4px; font: 400 clamp(44px, 12vw, 62px)/1 'Great Vibes', cursive; color: #fff; }
+.intro { margin: 0 auto; max-width: 34ch; font: italic 16px/1.5 'Lora', serif; color: #f3d9c4; }
+.escena { width: min(96vw, 520px); margin: 6px auto 0; }
+.escena svg { display: block; width: 100%; height: auto; overflow: visible; }
+.regalo { cursor: pointer; }
+.regalo .tapa { transition: transform .6s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: center bottom; }
+.regalo.abierto .tapa { transform: translate(18px, -26px) rotate(22deg); }
+.regalo:not(.abierto) .caja { animation: brinca 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.regalo.agita .caja { animation: agita .5s ease-in-out; }
+@keyframes brinca { 0%, 82%, 100% { transform: none; } 88% { transform: translateY(-6px) rotate(-3deg); } 94% { transform: translateY(0) rotate(2deg); } }
+@keyframes agita { 25% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
+.contador { margin: 4px 0 0; font: 800 14px 'Nunito', sans-serif; color: #f3d9c4; }
+.contador b { color: var(--oro); }
+/* modal */
+#modal { position: fixed; z-index: 20; inset: 0; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 20px) 14px 30px; background: rgba(15,4,8,.7); backdrop-filter: blur(4px); }
+#modal[hidden] { display: none; }
+.hoja { position: relative; max-width: 440px; margin: 0 auto; background: var(--crema); border-radius: 24px; padding: 26px 18px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: sale .55s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes sale { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+.cerrar { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f1e3cf; font: 900 18px 'Nunito', sans-serif; color: var(--ink); cursor: pointer; }
+.hoja .n { font: 900 11px 'Nunito', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); }
+.hoja h2 { margin: 2px 0 12px; font: 400 40px/1.05 'Great Vibes', cursive; color: var(--rojo); }
+.hoja p.t { margin: 10px 0 0; font: 16.5px/1.6 'Lora', serif; color: #4a3a40; }
+.boton { display: inline-block; margin-top: 14px; border: 0; border-radius: 999px; padding: 12px 20px; font: 900 15px 'Nunito', sans-serif; background: var(--rojo); color: #fff; cursor: pointer; text-decoration: none; }
+.boton.sec { background: #f1e3cf; color: var(--ink); }
+/* rasca y gana */
+.rasca { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1.6; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 4px dashed var(--oro); background: linear-gradient(135deg, #fff3c4, #ffd1e3); display: grid; place-items: center; padding: 16px; }
+.rasca .premio b { display: block; font: 400 34px/1 'Great Vibes', cursive; color: var(--rojo); }
+.rasca .premio span { font: 800 15px/1.4 'Nunito', sans-serif; color: var(--ink); }
+.rasca canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+/* boleto */
+.boleto { display: grid; grid-template-columns: 1fr 96px; text-align: left; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.15); border: 2px solid #e8d8c0; }
+.boleto .izq { padding: 14px; background: linear-gradient(135deg, #fff, #fff4f7); }
+.boleto .der { border-left: 3px dashed #e8c0cc; padding: 14px 8px; background: #c8202f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 900 10px/1.2 'Nunito', sans-serif; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
+.boleto .der b { font: 400 30px/1 'Great Vibes', cursive; text-transform: none; letter-spacing: 0; }
+.boleto .cab { font: 900 12px 'Nunito', sans-serif; letter-spacing: .18em; color: var(--rojo); text-transform: uppercase; }
+.boleto .ruta { display: flex; align-items: center; gap: 8px; margin: 8px 0; font: 900 26px/1 'Nunito', sans-serif; }
+.boleto .ruta small { display: block; font: 700 11px 'Nunito', sans-serif; color: #7a6a70; }
+.boleto .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.boleto .campos div { font: 800 10px 'Nunito', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a7a80; }
+.boleto .campos b { display: block; font: 700 14px/1.25 'Courier Prime', monospace; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.barras { height: 34px; margin-top: 10px; background: repeating-linear-gradient(90deg, #2c2a3a 0 2px, transparent 2px 4px, #2c2a3a 4px 7px, transparent 7px 9px); opacity: .8; }
+/* lista */
+.lista { list-style: none; padding: 0; margin: 8px 0 0; text-align: left; }
+.lista li { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1.5px dashed #ead7bd; font: 16px/1.35 'Lora', serif; }
+.lista input { width: 24px; height: 24px; accent-color: var(--rojo); flex: none; }
+.lista li.hecho span { text-decoration: line-through; color: #9a8a80; }
+.lista li small { display: block; font: 800 11px 'Nunito', sans-serif; color: #b0532a; }
+.lista .quitar { margin-left: auto; border: 0; background: none; font-size: 16px; cursor: pointer; }
+.agregar { display: flex; gap: 8px; margin-top: 12px; }
+.agregar input { flex: 1; min-width: 0; border: 2px solid #e2c79a; border-radius: 12px; padding: 10px 12px; font: 16px 'Lora', serif; }
+.agregar button { border: 0; border-radius: 12px; padding: 0 16px; font: 900 15px 'Nunito', sans-serif; background: var(--verde); color: #fff; cursor: pointer; }
+/* postal */
+.postal { position: relative; background: #fffdf6; border-radius: 6px; padding: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.18); transform: rotate(-1.5deg); border: 1px solid #eadcc4; }
+.postal img { display: block; width: 100%; border-radius: 4px; }
+.postal .pie { display: grid; grid-template-columns: 1fr 64px; gap: 10px; margin-top: 10px; text-align: left; align-items: center; }
+.postal .pie p { margin: 0; font: 700 22px/1.15 'Caveat', cursive; color: #5a3a40; }
+.postal .timbre { width: 64px; height: 74px; border: 3px dotted #c8202f; display: grid; place-items: center; font-size: 30px; background: #fde3ea; transform: rotate(5deg); }
+/* regalos reales */
+.reales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 0; }
+.reales div { background: #fff; border-radius: 16px; padding: 10px 6px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.reales svg { width: 100%; height: 86px; display: block; }
+.reales b { display: block; font: 900 12.5px/1.2 'Nunito', sans-serif; margin-top: 4px; }
+/* abre cuando */
+.sobres { display: grid; gap: 10px; margin-top: 6px; }
+.sobres button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid #ead7bd; background: #fff; border-radius: 16px; padding: 12px; font: 800 16px 'Nunito', sans-serif; color: var(--ink); cursor: pointer; }
+.sobres button span { font-size: 28px; }
+.sobres .msj { display: none; margin: -4px 0 0; padding: 12px 14px; background: #fff3dc; border-radius: 0 0 16px 16px; font: 16px/1.55 'Lora', serif; text-align: left; color: #4a3a40; }
+.sobres .msj.on { display: block; animation: sale .4s both; }
+#verImagen { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; color: #fff; }
+#verImagen img { max-width: 100%; max-height: 76vh; border-radius: 10px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a class="volver" href="../">← Volver</a>
+<main>
+  <p class="kicker">Debajo de nuestro árbol</p>
+  <h1>6 regalos para ti</h1>
+  <p class="intro">Toca cada regalo para abrirlo, Tanny. Hay uno por cada mes que llevamos juntos 🎁</p>
+  <div class="escena"><svg id="escena" viewBox="0 0 520 560"></svg></div>
+  <p class="contador" id="contador"></p>
+</main>
+<div id="modal" hidden><div class="hoja" id="hoja"></div></div>
+
+<script src="../../reino-dulce/nube.js?v=1"></script>
+<script>
+'use strict';
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const yo = (() => { try { return localStorage.getItem('n6-perfil'); } catch (e) { return null; } })() || 'brittani';
+const REGALOS = [
+  { id: 'rasca', t: 'Rasca y gana', c: '#c8202f', l: '#f2c35b', x: 92, y: 470, w: 96, h: 74 },
+  { id: 'boleto', t: 'Un boleto para ti', c: '#1f6b42', l: '#fff3dc', x: 196, y: 482, w: 78, h: 62 },
+  { id: 'lista', t: 'Cuando por fin nos veamos', c: '#3f6fd8', l: '#ff8fb8', x: 280, y: 462, w: 104, h: 82 },
+  { id: 'postal', t: 'Tu postal navideña', c: '#f2c35b', l: '#c8202f', x: 392, y: 486, w: 74, h: 58 },
+  { id: 'reales', t: 'Regalos que viajaron hasta ti', c: '#d64570', l: '#ffffff', x: 140, y: 404, w: 70, h: 60 },
+  { id: 'cuando', t: 'Abre esto cuando…', c: '#8a5cd6', l: '#f2c35b', x: 336, y: 400, w: 76, h: 56 },
+];
+let abiertos = new Set(JSON.parse(localStorage.getItem('n6-regalos') || '[]'));
+
+/* ===== El árbol y los regalos ===== */
+let s = `<defs><linearGradient id="ramas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa86a"/><stop offset="1" stop-color="#1a5a37"/></linearGradient>
+  <radialGradient id="brillo"><stop offset="0" stop-color="#fff6c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="260" cy="548" rx="240" ry="14" fill="#000" opacity=".3"/>
+  <rect x="240" y="380" width="40" height="40" fill="#6e4426"/>`;
+for (const [top, w, bot] of [[40, 90, 150], [100, 130, 240], [180, 170, 330], [260, 210, 410]]) s += `<path d="M260 ${top} Q${260 + w * .35} ${(top + bot) / 2} ${260 + w} ${bot} Q260 ${bot + 22} ${260 - w} ${bot} Q${260 - w * .35} ${(top + bot) / 2} 260 ${top}Z" fill="url(#ramas)" stroke="#164f30" stroke-width="3"/>`;
+for (let i = 0; i < 30; i++) { const r = Math.random(), lvl = Math.floor(r * 4), yy = 120 + lvl * 85 + Math.random() * 30, ww = 60 + lvl * 42; s += `<circle cx="${260 + (Math.random() * 2 - 1) * ww * .8}" cy="${yy}" r="${i % 3 ? 5 : 7}" fill="${['#c8202f', '#f2c35b', '#7fb2ec', '#ff8fb8', '#ffffff'][i % 5]}" style="animation:titila 1.8s ${(i % 6) * .3}s infinite"/>`; }
+s += `<g transform="translate(260 34)"><circle r="44" fill="url(#brillo)"/><path d="M0 -26 l8 17 l18 2 l-14 12 l4 18 l-16 -9 l-16 9 l4 -18 l-14 -12 l18 -2z" fill="#ffd34d" stroke="#a87a1a" stroke-width="2"/></g>`;
+s += REGALOS.map((r, i) => `<g class="regalo${abiertos.has(r.id) ? ' abierto' : ''}" data-i="${i}" transform="translate(${r.x} ${r.y})">
+  <g class="caja"><rect x="${-r.w / 2}" y="${-r.h}" width="${r.w}" height="${r.h}" rx="5" fill="${r.c}" stroke="#2c2a3a" stroke-width="2.5"/>
+  <rect x="-7" y="${-r.h}" width="14" height="${r.h}" fill="${r.l}"/>
+  <text x="${r.w / 2 - 12}" y="-10" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#fff" opacity=".9">${i + 1}</text>
+  <g class="tapa"><rect x="${-r.w / 2 - 5}" y="${-r.h - 16}" width="${r.w + 10}" height="18" rx="4" fill="${r.c}" stroke="#2c2a3a" stroke-width="2.5"/><rect x="-8" y="${-r.h - 16}" width="16" height="18" fill="${r.l}"/>
+  <path d="M0 ${-r.h - 16} C-24 ${-r.h - 42} -30 ${-r.h - 14} 0 ${-r.h - 16} C30 ${-r.h - 14} 24 ${-r.h - 42} 0 ${-r.h - 16}Z" fill="${r.l}" stroke="#2c2a3a" stroke-width="2"/></g></g>
+  ${abiertos.has(r.id) ? `<text y="${-r.h - 48}" text-anchor="middle" font-size="20">✨</text>` : ''}</g>`).join('');
+$('escena').innerHTML = `<style>@keyframes titila{50%{opacity:.35}}</style>` + s;
+const contador = () => { $('contador').innerHTML = abiertos.size >= 6 ? 'Abriste todos tus regalos 💞 Te amo, Tanny' : `Regalos abiertos: <b>${abiertos.size}</b> de 6`; };
+contador();
+$('escena').addEventListener('click', (e) => {
+  const g = e.target.closest('.regalo'); if (!g) return; const r = REGALOS[+g.dataset.i];
+  if (g.classList.contains('abierto')) return abrir(r);
+  g.classList.add('agita'); setTimeout(() => { g.classList.remove('agita'); g.classList.add('abierto'); abiertos.add(r.id); try { localStorage.setItem('n6-regalos', JSON.stringify([...abiertos])); } catch (er) { } contador(); setTimeout(() => abrir(r), 650); }, 500);
+});
+
+/* ===== El contenido de cada regalo ===== */
+const CUANDO = [
+  ['🌙', 'no puedas dormir', 'Cierra los ojos e imagina que estoy a tu lado, acariciándote el cabello hasta que te quedes dormida. Respira despacito… estoy aquí. Mañana te voy a dar los buenos días como siempre. Descansa, mi princesa. Bau 💞'],
+  ['🌧️', 'tengas un mal día', 'Los días feos también se acaban, Chiqui. Y aunque hoy todo salga mal, hay algo que no cambia: te amo exactamente igual que ayer y que mañana. Escríbeme, cuéntame todo, que para eso estoy. Tú puedes con todo, y si no, lo cargamos juntos.'],
+  ['🥺', 'me extrañes', 'Yo también te estoy extrañando, te lo aseguro. Mira el cielo un ratito: es el mismo que estoy viendo yo. Cada día que pasa es uno menos para abrazarte de verdad. Te amo, Muchi.'],
+  ['😂', 'quieras reírte', 'Imagíname intentando bailar contigo, pisándote los pies y diciendo que es un paso nuevo. O imagíname el día que nos veamos, llorando de emoción antes que tú… sí, ya sé que me va a pasar 😂. Ahora sonríe, que así te ves más bonita.'],
+  ['💭', 'dudes de ti', 'Escúchame bien, Brittybee: eres increíble. Eres inteligente, hermosa, valiente y tienes el corazón más bonito que conozco. Si un día no lo puedes ver, préstame mis ojos un ratito: yo te veo perfecta.'],
+];
+const LISTA0 = ['Darte el abrazo más largo de la historia', 'Tomarte de la mano y no soltarte', 'Mirarte a los ojos y decirte «te amo, Muchi»', 'Tomarnos nuestra primera foto juntos', 'Ver una película abrazados', 'Ir por algo rico y compartirlo', 'Caminar juntos bajo las estrellas', 'Bailar nuestra canción'];
+let lista = { items: {} }, temaL = null;
+try { lista = JSON.parse(localStorage.getItem('n6-lista') || 'null') || lista; } catch (e) { }
+LISTA0.forEach((txt, i) => { if (!lista.items['b' + i]) lista.items['b' + i] = { txt, de: 'lalito', c: i, t: 1 }; });
+const guardarL = () => { try { localStorage.setItem('n6-lista', JSON.stringify(lista)); } catch (e) { } if (temaL) NUBE.publicarRetenido(temaL, lista); };
+const mezclarL = (r) => { if (!r || !r.items) return; let c = false, f = false; for (const [id, it] of Object.entries(r.items)) { const a = lista.items[id]; if (!a || it.t > a.t) { lista.items[id] = it; c = true; } } for (const [id, it] of Object.entries(lista.items)) { const b = r.items[id]; if (!b || b.t < it.t) f = true; } if (c) { try { localStorage.setItem('n6-lista', JSON.stringify(lista)); } catch (e) { } if (!$('modal').hidden && $('ulLista')) pintarLista(); } if (f) guardarL(); };
+if (window.NUBE) { temaL = NUBE.SALA + '/n6/lista'; NUBE.suscribir(temaL, mezclarL); NUBE.conectar(); }
+function pintarLista() {
+  const its = Object.entries(lista.items).filter(([, it]) => !it.borrado).sort((a, b) => a[1].c - b[1].c);
+  $('ulLista').innerHTML = its.map(([id, it]) => `<li class="${it.hecho ? 'hecho' : ''}"><input type="checkbox" data-id="${id}" ${it.hecho ? 'checked' : ''} aria-label="Cumplido"><span>${esc(it.txt)}${it.de === 'brittani' ? '<small>Lo agregaste tú 💕</small>' : ''}</span>${it.de === yo && id[0] !== 'b' ? `<button class="quitar" data-q="${id}" aria-label="Quitar">🗑️</button>` : ''}</li>`).join('');
+}
+const REALES = `
+<div><svg viewBox="0 0 100 90"><text x="50" y="62" text-anchor="middle" font-size="54">🐶</text><path d="M30 76 q20 10 40 0" stroke="#c8202f" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>Tu Snoopy</b></div>
+<div><svg viewBox="0 0 100 90"><path d="M50 86 L36 50 M50 86 L50 46 M50 86 L64 50" stroke="#3f7d3a" stroke-width="4"/>${[[34, 40, '#ff8fb8'], [50, 34, '#f2c35b'], [66, 40, '#c98bff'], [42, 26, '#7fb2ec'], [58, 26, '#ff6f91']].map(([cx, cy, c]) => `<g transform="translate(${cx} ${cy})">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="5" ry="9" cy="-7" fill="${c}" stroke="#fff" stroke-width="1" stroke-dasharray="2 2" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#fff3c4"/></g>`).join('')}<path d="M36 70 L50 86 L64 70 Z" fill="#fff3dc" stroke="#d9b27a" stroke-width="2"/></svg><b>Flores tejidas</b></div>
+<div><svg viewBox="0 0 100 90"><path d="M50 86 L40 52 M50 86 L50 48 M50 86 L60 52" stroke="#2f6b3a" stroke-width="4"/>${[[38, 42], [50, 34], [62, 42], [44, 28], [56, 28]].map(([cx, cy]) => `<g transform="translate(${cx} ${cy})"><circle r="9" fill="#c8202f"/><path d="M-5 -2 q5 -7 10 0 q-5 6 -10 0z" fill="#8e1f2c"/><circle r="3" fill="#a3141f"/></g>`).join('')}<path d="M34 68 L50 86 L66 68 Z" fill="#2c2a3a" stroke="#f2c35b" stroke-width="2"/></svg><b>Flores eternas</b></div>`;
+function abrir(r) {
+  const h = $('hoja'); let c = `<button class="cerrar" id="x" aria-label="Cerrar">✕</button><div class="n">Regalo ${REGALOS.indexOf(r) + 1} de 6</div><h2>${r.t}</h2>`;
+  if (r.id === 'rasca') c += `<div class="rasca"><div class="premio"><b>¡Ganaste!</b><span>Un abrazo de 10 minutos sin soltarte el primer día que nos veamos… y todos los que quieras después 🫂</span></div><canvas id="raspa"></canvas></div><p class="t">Raspa con tu dedo la parte dorada ✨</p>`;
+  if (r.id === 'boleto') c += `<div class="boleto"><div class="izq"><div class="cab">✈️ Pase de abordar</div><div class="ruta"><span>TÚ<small>Donde estés</small></span>✈︎<span>YO<small>Esperándote</small></span></div>
+    <div class="campos"><div>Pasajera<b>Brittani «Tanny»</b></div><div>Vuelo<b>TQM-614</b></div><div>Fecha<b>Muy pronto 💞</b></div><div>Asiento<b>Junto a mí</b></div><div>Clase<b>Primera, obvio</b></div><div>Regreso<b>No incluido: es para siempre</b></div></div><div class="barras"></div></div>
+    <div class="der"><span>Válido</span><b>1</b><span>abrazo</span><span style="margin-top:6px">nunca<br>vence</span></div></div>
+    <p class="t">Todavía no sabemos el día, pero este boleto ya está apartado a tu nombre. Guárdalo bien, que lo vamos a usar 💞</p>`;
+  if (r.id === 'lista') c += `<p class="t" style="margin-top:0">Todo lo que vamos a hacer el día que nos veamos. Palomea cada cosa cuando la cumplamos, y agrega las tuyas 💕</p><ul class="lista" id="ulLista"></ul>
+    <form class="agregar" id="fLista"><input id="nLista" maxlength="120" placeholder="Agrega lo que tú quieras hacer…"><button>Agregar</button></form>`;
+  if (r.id === 'postal') c += `<div class="postal"><img src="../wrapped/fotos/nosotros.jpg" alt="Brittybee y Lalito abrazados"><div class="pie"><p>Feliz Navidad, mi Tanny.<br>De tu Lalito, con todo mi amor 💞</p><div class="timbre">🎄</div></div></div><button class="boton" id="bPostal">📸 Guardar postal</button>`;
+  if (r.id === 'reales') c += `<div class="reales">${REALES}</div><p class="t">Algunos regalos no caben en una página, así que viajaron desde mí hasta ti: un Snoopy para que lo abraces cuando me extrañes, un ramo de flores tejidas y un ramo de flores eternas… porque lo nuestro tampoco se va a marchitar nunca.</p>`;
+  if (r.id === 'cuando') c += `<div class="sobres">${CUANDO.map(([e, cu, m], i) => `<div><button data-s="${i}"><span>${e}</span>Ábrelo cuando ${cu}</button><div class="msj" id="m${i}">${esc(m)}</div></div>`).join('')}</div>`;
+  h.innerHTML = c; $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('modal').scrollTop = 0;
+  $('x').onclick = cerrar;
+  if (r.id === 'rasca') rasca();
+  if (r.id === 'lista') {
+    pintarLista();
+    $('ulLista').onclick = (e) => { const ch = e.target.closest('input'); const q = e.target.closest('.quitar'); if (ch) { const it = Object.assign({}, lista.items[ch.dataset.id], { hecho: ch.checked, t: Date.now() }); lista.items[ch.dataset.id] = it; guardarL(); pintarLista(); } if (q) { lista.items[q.dataset.q] = Object.assign({}, lista.items[q.dataset.q], { borrado: true, t: Date.now() }); guardarL(); pintarLista(); } };
+    $('fLista').onsubmit = (e) => { e.preventDefault(); const t = $('nLista').value.trim(); if (!t) return; lista.items[Date.now().toString(36)] = { txt: t, de: yo, c: Date.now(), t: Date.now() }; $('nLista').value = ''; guardarL(); pintarLista(); };
+  }
+  if (r.id === 'postal') $('bPostal').onclick = guardarPostal;
+  if (r.id === 'cuando') h.querySelectorAll('[data-s]').forEach(b => b.onclick = () => $('m' + b.dataset.s).classList.toggle('on'));
+}
+function cerrar() { $('modal').hidden = true; document.body.style.overflow = ''; }
+$('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') cerrar(); });
+
+/* ===== Rasca y gana ===== */
+function rasca() {
+  const cv = $('raspa'), r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, x = cv.getContext('2d');
+  cv.width = r.width * d; cv.height = r.height * d; x.scale(d, d);
+  const g = x.createLinearGradient(0, 0, r.width, r.height); g.addColorStop(0, '#c9a052'); g.addColorStop(.5, '#f6dc8a'); g.addColorStop(1, '#b88a2a');
+  x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+  x.fillStyle = 'rgba(120,80,20,.5)'; x.font = '900 18px Nunito, sans-serif'; x.textAlign = 'center';
+  for (let yy = 30; yy < r.height; yy += 44) for (let xx = 40; xx < r.width + 40; xx += 110) x.fillText('🎁 RASCA', xx - (yy / 44 % 2) * 40, yy);
+  x.globalCompositeOperation = 'destination-out';
+  let raspando = false;
+  const raspar = (e) => { if (!raspando) return; const b = cv.getBoundingClientRect(); x.beginPath(); x.arc(e.clientX - b.left, e.clientY - b.top, 22, 0, 7); x.fill(); };
+  cv.addEventListener('pointerdown', (e) => { raspando = true; cv.setPointerCapture(e.pointerId); raspar(e); });
+  cv.addEventListener('pointermove', raspar);
+  cv.addEventListener('pointerup', () => { raspando = false;
+    const px = x.getImageData(0, 0, cv.width, cv.height).data; let v = 0; for (let i = 3; i < px.length; i += 64) if (px[i] === 0) v++;
+    if (v / (px.length / 64) > .55) { cv.style.transition = 'opacity .8s'; cv.style.opacity = 0; setTimeout(() => cv.remove(), 800); } });
+}
+
+/* ===== Guardar la postal como imagen ===== */
+async function guardarPostal() {
+  const img = new Image(); img.src = '../wrapped/fotos/nosotros.jpg'; await img.decode().catch(() => { }); await document.fonts.ready;
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 1100; const x = c.getContext('2d');
+  x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 1200, 1100);
+  const k = Math.max(1120 / img.naturalWidth, 820 / img.naturalHeight); x.save(); x.beginPath(); x.rect(40, 40, 1120, 820); x.clip(); x.drawImage(img, 600 - img.naturalWidth * k / 2, 450 - img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k); x.restore();
+  x.fillStyle = '#5a3a40'; x.font = '700 64px Caveat, cursive'; x.fillText('Feliz Navidad, mi Tanny.', 60, 950); x.fillText('De tu Lalito, con todo mi amor', 60, 1030);
+  x.strokeStyle = '#c8202f'; x.lineWidth = 6; x.setLineDash([6, 8]); x.strokeRect(1010, 900, 140, 160); x.setLineDash([]); x.font = '80px serif'; x.textAlign = 'center'; x.fillText('🎄', 1080, 1010);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([blob], 'postal-navidad-tanny.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'postal-navidad-tanny.png'; document.body.appendChild(a); a.click(); a.remove();
+  const v = document.createElement('div'); v.id = 'verImagen'; v.innerHTML = `<img src="${url}" alt="Postal"><p>Mantén presionada la imagen para guardarla 📸</p><button class="boton sec">Cerrar</button>`; v.querySelector('button').onclick = () => v.remove(); document.body.appendChild(v);
+}
+}
+</script>
+</body>
+</html>

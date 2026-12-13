@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestras 6 promesas 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600;700&family=Nunito:wght@600;800;900&family=Lora:ital@0;1&display=swap">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: #fff8ec; font: 600 16px/1.5 'Nunito', system-ui, sans-serif; text-align: center; overflow-x: hidden;
+  background: radial-gradient(circle at 50% 20%, #24563b 0, #133624 50%, #0a1f14 100%); background-attachment: fixed; }
+.volver { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; color: #fff3c4; font: 900 14px 'Nunito', sans-serif; text-decoration: none; background: rgba(0,0,0,.2); border-radius: 999px; padding: 7px 12px; }
+main { max-width: 540px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 58px) 14px 40px; }
+.kicker { font: 900 12px 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #f2c35b; margin: 0; }
+h1 { margin: 2px 0 6px; font: 400 clamp(44px, 12vw, 62px)/1 'Great Vibes', cursive; color: #fff; }
+.intro { margin: 0 auto; max-width: 34ch; font: italic 16px/1.5 'Lora', serif; color: #d8f0e0; }
+.arbol { width: min(94vw, 460px); margin: 10px auto 0; }
+.arbol svg { display: block; width: 100%; height: auto; overflow: visible; }
+.esf { cursor: pointer; }
+.esf .luz { opacity: 0; transition: opacity .8s; }
+.esf.on .luz { opacity: 1; }
+.esf:not(.on) .cuerpo { animation: invita 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center top; }
+@keyframes invita { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+.estrellaA { transition: opacity 1.5s, filter 1.5s; }
+.contador { margin: 6px 0 0; font: 800 14px 'Nunito', sans-serif; color: #d8f0e0; }
+.contador b { color: #f2c35b; }
+#tarjeta { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(5,20,12,.55); backdrop-filter: blur(3px); }
+#tarjeta[hidden] { display: none; }
+.caja { width: min(92vw, 420px); background: #fff8ec; color: #2c2a3a; border-radius: 24px; padding: 26px 22px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.45); border: 3px solid #f2c35b; animation: aparece .5s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes aparece { from { opacity: 0; transform: scale(.85) translateY(20px); } }
+.caja .n { font: 900 12px 'Nunito', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #1f7a45; }
+.caja h2 { margin: 4px 0 10px; font: 400 40px/1 'Great Vibes', cursive; color: #c8202f; }
+.caja p { margin: 0; font: 18px/1.6 'Lora', serif; }
+.caja button { margin-top: 16px; border: 0; border-radius: 999px; padding: 11px 22px; font: 900 15px 'Nunito', sans-serif; background: #c8202f; color: #fff; cursor: pointer; }
+.final { margin: 14px auto 0; max-width: 34ch; font: 700 28px/1.2 'Caveat', cursive; color: #fff3c4; opacity: 0; transition: opacity 2s; }
+.final.ve { opacity: 1; }
+</style>
+</head>
+<body>
+<a class="volver" href="../">← Volver</a>
+<main>
+  <p class="kicker">Para el siguiente medio año</p>
+  <h1>Nuestras 6 promesas</h1>
+  <p class="intro">Una esfera por cada mes que viene, hasta nuestro primer aniversario. Tócalas para encenderlas.</p>
+  <div class="arbol"><svg id="arbol" viewBox="0 0 460 560"></svg></div>
+  <p class="contador" id="contador"></p>
+  <p class="final" id="final"></p>
+</main>
+<div id="tarjeta" hidden><div class="caja"><div class="n" id="tN"></div><h2>Te prometo…</h2><p id="tP"></p><button id="tOk">Encender la esfera ✨</button></div></div>
+<script>
+'use strict';
+{
+const $ = (id) => document.getElementById(id);
+const PROMESAS = [
+  { mes: 'Enero', c: '#d7263d', p: 'Darte los buenos días y las buenas noches siempre, aunque esté cansado o tenga un día difícil. Que nunca te falte un «te amo, Muchi» para empezar y terminar tu día.' },
+  { mes: 'Febrero', c: '#f2c35b', p: 'Escucharte de verdad, en tus días bonitos y en los no tan bonitos. Sin juzgarte, sin prisa, con todo el cariño del mundo.' },
+  { mes: 'Marzo', c: '#7fb2ec', p: 'Seguir sorprendiéndote cada mes, como el primero, para que nunca dejes de sentirte la niña más especial del mundo.' },
+  { mes: 'Abril', c: '#c98bff', p: 'Que cuando no estemos de acuerdo lo vamos a hablar con cariño, y nunca nos vamos a dormir enojados. Primero tú y yo, siempre.' },
+  { mes: 'Mayo', c: '#ff8fb8', p: 'Trabajar cada día para acortar la distancia que nos separa, hasta el día en que por fin pueda abrazarte y no soltarte.' },
+  { mes: 'Junio', c: '#2fbf71', p: 'Elegirte todos los días: hoy, el 14 de junio cuando cumplamos nuestro primer año juntos, y todos los días de mi vida.' },
+];
+const FINAL = 'Seis esferas, seis promesas y un solo corazón que te las cumple. Feliz medio año, Tanny 🎄💞';
+let on = new Set(JSON.parse(localStorage.getItem('n6-promesas') || '[]'));
+// árbol
+const POS = [[170, 175], [285, 220], [150, 300], [300, 330], [185, 420], [330, 440]];
+const capas = [[230, 60, 120, 170], [230, 130, 160, 260], [230, 210, 200, 360], [230, 300, 240, 470]];
+let s = `<defs><radialGradient id="brillo"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ramas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa86a"/><stop offset="1" stop-color="#1f6b42"/></linearGradient></defs>
+  <ellipse cx="230" cy="530" rx="170" ry="16" fill="#000" opacity=".25"/>
+  <rect x="210" y="470" width="40" height="56" rx="4" fill="#6e4426"/>`;
+for (const [cx, top, w, bot] of capas) s += `<path d="M${cx} ${top} Q${cx + w * .35} ${(top + bot) / 2} ${cx + w} ${bot} Q${cx} ${bot + 24} ${cx - w} ${bot} Q${cx - w * .35} ${(top + bot) / 2} ${cx} ${top}Z" fill="url(#ramas)" stroke="#164f30" stroke-width="3"/>`;
+// guirnalda de luces
+const luces = []; for (let i = 0; i < 4; i++) { const y0 = 150 + i * 92; for (let k = 0; k < 7; k++) { const t = k / 6, xx = 230 - (70 + i * 45) + t * (140 + i * 90), yy = y0 + Math.sin(t * Math.PI) * 26 + t * 18; luces.push([xx, yy]); } }
+s += luces.map(([lx, ly], k) => `<circle class="foco" cx="${lx}" cy="${ly}" r="4.5" fill="${['#ffd34d', '#ff8fb8', '#7fd3ff', '#fff'][k % 4]}" style="animation:titila 1.6s ${(k % 5) * .3}s infinite"/>`).join('');
+s += PROMESAS.map((p, i) => { const [ex, ey] = POS[i]; return `<g class="esf${on.has(i) ? ' on' : ''}" data-i="${i}" transform="translate(${ex} ${ey})">
+  <circle class="luz" r="46" fill="url(#brillo)"/>
+  <g class="cuerpo"><path d="M0 -36 V-26" stroke="#c9a53a" stroke-width="2"/><rect x="-7" y="-30" width="14" height="8" rx="2" fill="#e0b84a"/>
+  <circle cy="0" r="26" fill="${p.c}" stroke="#2c2a3a" stroke-width="2.5"/><path d="M-14 -12 Q-8 -20 2 -20" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>
+  <text y="6" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#fff">${i + 1}</text></g></g>`; }).join('');
+s += `<g class="estrellaA" id="estrella" transform="translate(230 52)"><circle r="60" fill="url(#brillo)" opacity="0" id="halo"/><path d="M0 -34 l10 22 l24 2 l-18 16 l6 24 l-22 -12 l-22 12 l6 -24 l-18 -16 l24 -2z" fill="#8a7a4a" stroke="#5a4a20" stroke-width="2.5" id="pico"/></g>`;
+$('arbol').innerHTML = `<style>@keyframes titila{50%{opacity:.35}}</style>` + s;
+function estado() {
+  $('contador').innerHTML = `Esferas encendidas: <b>${on.size}</b> de 6`;
+  const todo = on.size >= 6;
+  $('pico').setAttribute('fill', todo ? '#ffd34d' : '#8a7a4a'); $('halo').setAttribute('opacity', todo ? 1 : 0);
+  if (todo) { $('final').textContent = FINAL; $('final').classList.add('ve'); }
+}
+let actual = null;
+$('arbol').addEventListener('click', (e) => {
+  const g = e.target.closest('.esf'); if (!g) return; actual = +g.dataset.i;
+  $('tN').textContent = `Promesa ${actual + 1} · ${PROMESAS[actual].mes}`; $('tP').textContent = PROMESAS[actual].p;
+  $('tOk').textContent = on.has(actual) ? 'Cerrar 💞' : 'Encender la esfera ✨'; $('tarjeta').hidden = false;
+});
+$('tOk').onclick = () => {
+  $('tarjeta').hidden = true; if (actual === null) return;
+  on.add(actual); try { localStorage.setItem('n6-promesas', JSON.stringify([...on])); } catch (e) { }
+  document.querySelector(`.esf[data-i="${actual}"]`).classList.add('on'); estado();
+};
+$('tarjeta').addEventListener('click', (e) => { if (e.target.id === 'tarjeta') $('tOk').click(); });
+estado();
+}
+</script>
+</body>
+</html>
