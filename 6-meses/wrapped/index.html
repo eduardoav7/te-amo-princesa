@@ -157,21 +157,27 @@ function ir(n) {
   clip.pause();
   if (S[i].audio) { musica.pause(); clip.src = S[i].audio; clip.currentTime = 0; if (sonido) clip.play().catch(() => { }); }
   else if (S[i].quizas) musica.pause();
-  else if (i > 0 && sonido && musica.paused) musica.play().catch(() => { });
+  else if (sonido && musica.paused) musica.play().catch(() => { });
 }
 const clip = new Audio(); clip.volume = .9;
 function tick(t) {
-  if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && i > 0) ir(i + 1); }
+  if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && (i > 0 || arranco)) ir(i + 1); }
   requestAnimationFrame(tick);
 }
 $('historia').addEventListener('pointerdown', () => { pausa = true; pausaT = performance.now(); });
 $('historia').addEventListener('pointerup', (e) => {
   const larga = performance.now() - pausaT > 350; pausa = false; t0 += performance.now() - pausaT;
   if (larga || e.target.closest('button, a')) return;
+  if (!tocado) { tocado = true; arranco = true; if (sonido && musica.paused) musica.play().catch(() => { }); if (i === 0) { t0 = performance.now(); return; } }   // el primer toque prende la música sin saltar la portada
   const x = e.clientX / innerWidth; ir(x < .3 ? i - 1 : i + 1);
 });
 $('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
+// La música empieza en cuanto se abre (si el navegador lo permite); si no, con el primer toque
+let arranco = false, tocado = false;
 ir(0); requestAnimationFrame(tick);
+musica.play().then(() => { arranco = true; t0 = performance.now(); }).catch(() => { });
+const prender = () => { if (sonido && musica.paused && !S[i].audio && !S[i].quizas) musica.play().then(() => { arranco = true; }).catch(() => { }); };
+for (const ev of ['pointerdown', 'touchstart', 'keydown']) document.addEventListener(ev, prender, { once: true, capture: true });
 // Guardar la tarjeta final como imagen (en el celular se abre para compartir o guardar en la galería)
 const fotoN = new Image(); fotoN.src = 'fotos/nosotros.jpg';
 async function hacerImagen() {
