@@ -20,6 +20,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 80px 28px 70px; opacity: 0; pointer-events: none; transition: opacity .4s; overflow: hidden; }
 .slide.on { opacity: 1; }
 .slide.on .boton { pointer-events: auto; }
+.empezar { align-self: flex-start; background: rgba(255,255,255,.22); border-radius: 999px; padding: 8px 16px; animation: late 1.6s ease-in-out infinite !important; }
 .slide > * { position: relative; z-index: 2; }
 .slide .kicker { font: 900 15px var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin: 0 0 10px; }
 .slide h2 { margin: 0; font: 900 clamp(34px, 9.5vw, 50px)/1.02 var(--font); letter-spacing: -.02em; }
@@ -132,7 +133,7 @@ const dias = Math.max(0, Math.round((hoy - DATOS.novios) / 864e5)), desde = Math
 const fmt = (n) => Number(n).toLocaleString('es-MX');
 const fondo = (a, b, c) => `background: linear-gradient(160deg, ${a}, ${b});` + (c ? '' : '');
 const formas = (c1, c2) => `<span class="forma" style="width:260px;height:260px;background:${c1};opacity:.55;top:-60px;right:-80px"></span><span class="forma" style="width:200px;height:200px;background:${c2};opacity:.5;bottom:-50px;left:-60px;animation-delay:-4s"></span>`;
-S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<img class="foto entra" src="fotos/nosotros.jpg" alt="Brittybee y Lalito"><p class="kicker entra d1">Brittybee 🐝 y Lalito 🧢</p><h2 class="entra d1">Nuestro<br>Wrapped</h2><p class="mano entra d2">Medio año juntos, en resumen ✨</p><p class="entra d3">Toca para empezar</p>` });
+S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<img class="foto entra" src="fotos/nosotros.jpg" alt="Brittybee y Lalito"><p class="kicker entra d1">Brittybee 🐝 y Lalito 🧢</p><h2 class="entra d1">Nuestro<br>Wrapped</h2><p class="mano entra d2">Medio año juntos, en resumen ✨</p><p class="entra d3 empezar">👆 Toca para empezar</p>` });
 S.push({ bg: fondo('#1b2050', '#3b2a6b'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Todo empezó…</p><h2 class="entra d1">El 20 de abril,<br>a las 10:48 pm</h2><p class="entra d2">en ${DATOS.juego}. Un «hola» que me cambió la vida 🎮💞</p><p class="mano entra d3">Desde ese día: ${fmt(desde)} días</p>` });
 S.push({ bg: fondo('#d7263d', '#ff8fab'), f: formas('#ffd24a', '#ffffff'), h: `<p class="kicker entra">El 14 de junio nuestros corazones se eligieron para siempre</p><h2 class="entra d1">Llevamos</h2><div class="grande entra d2" id="cuentaDias">${dias}</div><h2 class="entra d2">días juntos</h2><p class="entra d3">Son ${fmt(dias * 24)} horas y ${fmt(dias * 1440)} minutos amándote 🥹</p>` });
 if (DATOS.mensajes) S.push({ bg: fondo('#1f7a45', '#14462c'), f: formas('#9be0c4', '#ffd24a'), h: `<p class="kicker entra">Nos mandamos</p><div class="grande entra d1">${fmt(DATOS.mensajes)}</div><h2 class="entra d2">mensajes 💬</h2>${DATOS.quienEscribe ? `<p class="entra d3">Brittybee escribió el ${DATOS.quienEscribe.brittani}% y Lalito el ${DATOS.quienEscribe.lalito}% 😄</p>` : ''}${DATOS.hora ? `<p class="entra d4">Nuestra hora favorita para hablar: <b>${DATOS.hora}</b> 🌙</p>` : ''}` });
@@ -170,6 +171,7 @@ function ir(n) {
 }
 const clip = PADRE ? PADRE.clip : new Audio(); clip.volume = .9;
 function tick(t) {
+  if (i === 0 && !tocado) { t0 = t; barras[0].style.width = '0'; requestAnimationFrame(tick); return; }   // la portada espera a que toque «Toca para empezar»
   if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && (i > 0 || arranco)) ir(i + 1); }
   requestAnimationFrame(tick);
 }
@@ -182,7 +184,7 @@ $('historia').addEventListener('pointerup', (e) => {
 });
 $('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
 // La música empieza en cuanto se abre (si el navegador lo permite); si no, con el primer toque
-let arranco = !!PADRE, tocado = !!PADRE;
+let arranco = !!PADRE, tocado = false;
 if (PADRE) document.querySelector('.cerrar').addEventListener('click', (e) => { e.preventDefault(); window.parent.cerrarWrapped(); });
 ir(0); requestAnimationFrame(tick);
 musica.play().then(() => { arranco = true; t0 = performance.now(); }).catch(() => { });
