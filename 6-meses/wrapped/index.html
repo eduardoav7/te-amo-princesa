@@ -70,7 +70,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; } .eq i:nth-child(4) { animation-delay: -.15s; } .eq i:nth-child(5) { animation-delay: -.45s; }
 @keyframes eq { 50% { height: 100%; } }
 .quizas { display: grid; gap: 12px; margin-top: 18px; }
-.quizas .q { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px; }
+.quizas .q { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: #fff; font: inherit; border: 2px solid transparent; background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px; cursor: pointer; transition: transform .2s, opacity .3s, background .3s; }
+.slide.on .quizas .q { pointer-events: auto; }
+.quizas .q.bien { background: #2fbf71 !important; border-color: #fff; transform: scale(1.06) !important; animation: none !important; }
+.quizas .q.mal { background: #e0566f !important; border-color: #fff; animation: tiembla .5s !important; }
+.quizas .q.tenue { opacity: .45; animation: none !important; }
+.quizas .q:disabled { cursor: default; }
+@keyframes tiembla { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.salta { animation: entra .6s cubic-bezier(.2, .9, .3, 1.3) both !important; }
+.confeti { position: absolute; z-index: 4; top: -30px; font-size: 26px; animation: cae 2.6s ease-in forwards; pointer-events: none; }
+@keyframes cae { to { transform: translateY(110vh) rotate(540deg); } }
 .quizas img { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; }
 .quizas b { display: block; font: 900 19px/1.2 var(--font); } .quizas small { font: 700 14px var(--font); opacity: .8; }
 .on .quizas .q { animation: duda 3s ease-in-out infinite; } .on .quizas .q:nth-child(2) { animation-delay: 1s; } .on .quizas .q:nth-child(3) { animation-delay: 2s; }
@@ -143,7 +152,7 @@ S.push({ bg: fondo('#22264a', '#8a2be2'), f: formas('#ff8fab', '#ffd24a'), h: `<
 const COLORES = [['#3a2a10', '#0d0d12'], ['#ff5f87', '#2b1a4a'], ['#0a4fd6', '#0b1a4a'], ['#7a5a3c', '#1d2a3a'], ['#d9b800', '#2a2a12']];
 const cancion = (k) => { const c = DATOS.canciones[k]; return { bg: fondo(...COLORES[k]), f: formas('rgba(255,255,255,.25)', 'rgba(255,255,255,.15)'), audio: c.audio, h: `<p class="kicker entra">${k === 0 ? 'Y nuestra canción número 1 es…' : 'Número ' + (k + 1)}</p><div class="portada entra d1${k === 0 ? ' uno' : ''}"><div class="vinilo"></div><img src="${c.img}" alt=""><span class="pos">#${k + 1}</span></div><h2 class="entra d2">${c.n}</h2><p class="entra d2">${c.a}</p><div class="eq entra d3"><i></i><i></i><i></i><i></i><i></i></div>${k === 0 ? '<p class="mano entra d4">La que siempre va a ser nuestra 💞</p>' : ''}` }; };
 for (let k = 4; k >= 1; k--) S.push(cancion(k));
-S.push({ bg: fondo('#1b2050', '#000'), f: formas('#c9a8ff', '#ff8fab'), quizas: true, h: `<p class="kicker entra">Antes de la número 1…</p><h2 class="entra d1">¿Quizás…?</h2><div class="quizas entra d2">${DATOS.quizas.map(q => `<div class="q"><img src="${q.img}" alt=""><span><b>${q.n}</b><small>${q.a}</small></span></div>`).join('')}</div><p class="mano entra d3">Mmm… ¿cuál será? 🤔</p>` });
+S.push({ bg: fondo('#1b2050', '#000'), f: formas('#c9a8ff', '#ff8fab'), quizas: true, h: `<p class="kicker entra">Antes de la número 1…</p><h2 class="entra d1">¿Quizás…?</h2><p class="entra d1" style="margin-top:6px">Adivina cuál es nuestra canción número 1 👇</p><div class="quizas entra d2">${DATOS.quizas.map(q => `<button class="q" data-n="${q.n}"><img src="${q.img}" alt=""><span><b>${q.n}</b><small>${q.a}</small></span></button>`).join('')}</div><p class="mano entra d3" id="veredicto">Mmm… ¿cuál será? 🤔</p>` });
 S.push(cancion(0));
 S.push({ bg: fondo('#f2c35b', '#ff6fa6'), f: formas('#fff', '#d7263d'), h: `<p class="kicker entra" style="color:#22264a">Nuestros momentos</p><h2 class="entra d1" style="color:#22264a">Mes a mes</h2><div class="entra d2 meses" style="color:#22264a;margin-top:8px">${DATOS.meses.map(([m, t]) => `<div class="mes"><b>${m}</b><span>${t}</span></div>`).join('')}</div>` });
 S.push({ bg: fondo('#8e1f2c', '#d7263d'), f: formas('#ffd24a', '#ff8fab'), h: `<p class="kicker entra">En estos 6 meses aprendí</p><h2 class="entra d1">que mi lugar favorito eres tú 🏡</h2><p class="entra d2">Tus risas, nuestras pláticas, nuestros juegos, cada «te amo» y hasta los días difíciles: todo es más bonito contigo.</p><p class="mano entra d3">Y lo mejor todavía está por venir ✨</p>` });
@@ -172,17 +181,33 @@ function ir(n) {
 const clip = PADRE ? PADRE.clip : new Audio(); clip.volume = .9;
 function tick(t) {
   if (i === 0 && !tocado) { t0 = t; barras[0].style.width = '0'; requestAnimationFrame(tick); return; }   // la portada espera a que toque «Toca para empezar»
-  if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && (i > 0 || arranco)) ir(i + 1); }
+  if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && (i > 0 || arranco) && !(S[i].quizas && !adivino)) ir(i + 1); }
+  if (S[i].quizas && !adivino) { barras[i].style.width = '0'; t0 = t; }   // espera a que adivine
   requestAnimationFrame(tick);
 }
 $('historia').addEventListener('pointerdown', () => { pausa = true; pausaT = performance.now(); });
 $('historia').addEventListener('pointerup', (e) => {
   const larga = performance.now() - pausaT > 350; pausa = false; t0 += performance.now() - pausaT;
   if (larga || e.target.closest('button, a')) return;
+  if (S[i].quizas && !adivino && e.clientX / innerWidth >= .3) return;   // primero tiene que adivinar
   if (!tocado) { tocado = true; arranco = true; if (sonido && musica.paused) musica.play().catch(() => { }); if (i === 0) { t0 = performance.now(); return; } }   // el primer toque prende la música sin saltar la portada
   const x = e.clientX / innerWidth; ir(x < .3 ? i - 1 : i + 1);
 });
 $('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
+// Adivinar la canción número 1
+let adivino = false;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.quizas .q'); if (!b || adivino) return;
+  e.stopPropagation(); adivino = true;
+  const bien = b.dataset.n === DATOS.canciones[0].n, v = $('veredicto');
+  b.classList.add(bien ? 'bien' : 'mal');
+  document.querySelectorAll('.quizas .q').forEach(q => { q.disabled = true; if (q !== b && !bien) q.classList.add('tenue'); });
+  v.textContent = bien ? '¡Estuviste en lo correcto, mi amor! 🎉💞' : '¡Uy, estuviste cerca! 🙈 Ahora sí, aquí va…';
+  v.classList.add('salta');
+  const sec = document.querySelector('.slide.on');
+  for (let k = 0; k < (bien ? 26 : 10); k++) { const c = document.createElement('span'); c.className = 'confeti'; c.textContent = bien ? ['🎉', '💞', '⭐', '✨'][k % 4] : ['💭', '🙈'][k % 2]; c.style.left = Math.random() * 100 + '%'; c.style.animationDelay = Math.random() * .6 + 's'; sec.appendChild(c); }
+  setTimeout(() => ir(i + 1), bien ? 3200 : 2800);
+}, true);
 // La música empieza en cuanto se abre (si el navegador lo permite); si no, con el primer toque
 let arranco = !!PADRE, tocado = false;
 if (PADRE) document.querySelector('.cerrar').addEventListener('click', (e) => { e.preventDefault(); window.parent.cerrarWrapped(); });
