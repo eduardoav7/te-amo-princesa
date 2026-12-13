@@ -42,9 +42,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 @keyframes gira { to { transform: rotate(360deg); } }
 .tarjetaFinal { background: #fff; color: #22264a; border-radius: 22px; padding: 20px 18px; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
 .tarjetaFinal h3 { margin: 0; font: 700 44px/1 var(--hand); color: #d7263d; }
-.tarjetaFinal .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 12px; }
-.tarjetaFinal .datos div { font: 900 13px/1.25 var(--font); color: #5d6186; text-transform: uppercase; letter-spacing: .04em; }
-.tarjetaFinal .datos b { display: block; font-size: 22px; color: #22264a; text-transform: none; letter-spacing: -.01em; }
+.tarjetaFinal .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
+.tarjetaFinal .datos div { font: 900 11px/1.25 var(--font); color: #5d6186; text-transform: uppercase; letter-spacing: .04em; }
+.tarjetaFinal { position: relative; padding-top: 70px !important; margin-top: 50px; }
+.tarjetaFinal .mini { position: absolute; top: -48px; left: 50%; width: 150px; aspect-ratio: 4 / 3; object-fit: cover; border: 4px solid #fff; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.3); transform: translateX(-50%) rotate(-4deg); }
+.tarjetaFinal h3 { font-size: 40px !important; }
+.top5 { margin-top: 12px; padding-top: 10px; border-top: 2px dashed #f2d3e2; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.top5 span { width: 100%; font: 900 12px var(--font); color: #5d6186; text-transform: uppercase; letter-spacing: .06em; }
+.top5 em { font: 800 13px var(--font); font-style: normal; color: #22264a; }
+.meta { margin: 12px 0 0 !important; font: 700 26px/1.1 var(--hand) !important; color: #d7263d; text-align: center; opacity: 1 !important; }
+.tarjetaFinal .datos b { display: block; font-size: 17px; color: #22264a; text-transform: none; letter-spacing: -.01em; }
 .boton { display: inline-flex; align-self: flex-start; margin-top: 18px; font: 900 16px var(--font); background: #fff; color: #22264a; border: 0; border-radius: 999px; padding: 12px 20px; cursor: pointer; position: relative; z-index: 7; }
 .toca { position: absolute; z-index: 3; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); left: 0; right: 0; text-align: center; font: 800 13px var(--font); opacity: .7; animation: late 1.6s ease-in-out infinite; }
 @keyframes late { 50% { opacity: .3; } }
@@ -139,8 +146,8 @@ S.push({ bg: fondo('#1b2050', '#000'), f: formas('#c9a8ff', '#ff8fab'), quizas: 
 S.push(cancion(0));
 S.push({ bg: fondo('#f2c35b', '#ff6fa6'), f: formas('#fff', '#d7263d'), h: `<p class="kicker entra" style="color:#22264a">Nuestros momentos</p><h2 class="entra d1" style="color:#22264a">Mes a mes</h2><div class="entra d2 meses" style="color:#22264a;margin-top:8px">${DATOS.meses.map(([m, t]) => `<div class="mes"><b>${m}</b><span>${t}</span></div>`).join('')}</div>` });
 S.push({ bg: fondo('#8e1f2c', '#d7263d'), f: formas('#ffd24a', '#ff8fab'), h: `<p class="kicker entra">En estos 6 meses aprendí</p><h2 class="entra d1">que mi lugar favorito eres tú 🏡</h2><p class="entra d2">Tus risas, nuestras pláticas, nuestros juegos, cada «te amo» y hasta los días difíciles: todo es más bonito contigo.</p><p class="mano entra d3">Y lo mejor todavía está por venir ✨</p>` });
-S.push({ bg: fondo('#1b2050', '#d7263d'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Lo que sigue</p><h2 class="entra d1">Algún día nos casaremos 💍</h2><p class="entra d2">Todavía no sé en qué año será, pero sí sé con quién: contigo. Y ya estoy contando cada día a tu lado.</p><p class="mano entra d3">Gracias por este medio año, mi princesa. Te amo 💞</p>` });
-S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<div class="tarjetaFinal entra" id="tarjeta"><p style="margin:0;font:900 12px var(--font);letter-spacing:.12em;text-transform:uppercase;color:#8a2be2">Nuestro Wrapped 2026</p><h3>Brittani y Eduardo</h3><div class="datos"><div>Juntos<b>${dias} días</b></div><div>Canción #1<b>${DATOS.canciones[0].n}</b></div>${DATOS.mensajes ? `<div>Mensajes<b>${fmt(DATOS.mensajes)}</b></div>` : `<div>Desde que nos conocimos<b>${fmt(desde)} días</b></div>`}<div>Próxima meta<b>Casarnos algún día 💍</b></div></div></div><button class="boton entra d2" id="guardar">📸 Guardar imagen</button>`, fin: true });
+S.push({ bg: fondo('#1b2050', '#d7263d'), f: formas('#ff8fab', '#7fb2ec'), h: `<p class="kicker entra">Lo que sigue</p><h2 class="entra d1">Quiero casarme contigo 💍</h2><p class="entra d2">Quiero que seas mi esposa, formar nuestro hogar y despertar a tu lado todos los días de mi vida.</p><p class="mano entra d3">Gracias por este medio año, mi princesa. Te amo 💞</p>` });
+S.push({ bg: fondo('#ff5f87', '#8a2be2'), f: formas('#ffd24a', '#4dd2ff'), h: `<div class="tarjetaFinal entra" id="tarjeta"><img class="mini" src="fotos/nosotros.jpg" alt=""><p style="margin:0;font:900 12px var(--font);letter-spacing:.12em;text-transform:uppercase;color:#8a2be2">Nuestro Wrapped 2026</p><h3>Brittani y Eduardo</h3><div class="datos"><div>Juntos<b>${dias} días 💞</b></div><div>Nos conocemos hace<b>${fmt(desde)} días</b></div><div>Canción #1<b>${DATOS.canciones[0].n} ⭐</b></div><div>Momento favorito<b>Cada «te amo»</b></div><div>Mi lugar favorito<b>Tus brazos 🫂</b></div><div>Primera Navidad<b>Juntos 🎄</b></div></div><div class="top5"><span>Nuestro top 5</span>${DATOS.canciones.map((c, k) => `<em>${k + 1}. ${c.n}</em>`).join('')}</div><p class="meta">Próxima meta: casarme contigo 💍</p></div><button class="boton entra d2" id="guardar">📸 Guardar imagen</button>`, fin: true });
 
 const $ = (id) => document.getElementById(id);
 $('slides').innerHTML = S.map((s, i) => `<section class="slide" style="${s.bg}">${s.f}${s.h}</section>`).join('') ;
@@ -190,12 +197,17 @@ async function hacerImagen() {
   const caja = (X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
   // foto de los dos
   if (fotoN.complete && fotoN.naturalWidth) { x.save(); x.translate(540, 330); x.rotate(-.05); x.fillStyle = '#fff'; caja(-330, -250, 660, 500, 30); x.fill(); caja(-310, -230, 620, 460, 20); x.clip(); const k = Math.max(620 / fotoN.naturalWidth, 460 / fotoN.naturalHeight); x.drawImage(fotoN, -fotoN.naturalWidth * k / 2, -fotoN.naturalHeight * k / 2, fotoN.naturalWidth * k, fotoN.naturalHeight * k); x.restore(); }
-  x.fillStyle = '#fff'; caja(90, 640, 900, 900, 60); x.fill();
-  x.textAlign = 'center'; x.fillStyle = '#8a2be2'; x.font = '900 40px Nunito, sans-serif'; x.fillText('NUESTRO WRAPPED 2026', 540, 740);
-  x.fillStyle = '#d7263d'; x.font = '700 110px Caveat, cursive'; x.fillText('Brittani y Eduardo', 540, 860);
-  const filas = [['JUNTOS', dias + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], [DATOS.mensajes ? 'MENSAJES' : 'DESDE QUE NOS CONOCIMOS', DATOS.mensajes ? fmt(DATOS.mensajes) : fmt(desde) + ' días'], ['PRÓXIMA META', 'Casarnos algún día']];
-  filas.forEach(([a, b], k) => { x.fillStyle = '#5d6186'; x.font = '900 34px Nunito, sans-serif'; x.fillText(a, 540, 990 + k * 130); x.fillStyle = '#22264a'; x.font = '900 54px Nunito, sans-serif'; x.fillText(b, 540, 1052 + k * 130); });
-  x.fillStyle = '#fff'; x.font = '700 88px Caveat, cursive'; x.fillText('Te amo, mi princesa', 540, 1700);
+  x.fillStyle = '#fff'; caja(70, 620, 940, 1130, 60); x.fill();
+  x.textAlign = 'center'; x.fillStyle = '#8a2be2'; x.font = '900 36px Nunito, sans-serif'; x.fillText('NUESTRO WRAPPED 2026', 540, 710);
+  x.fillStyle = '#d7263d'; x.font = '700 104px Caveat, cursive'; x.fillText('Brittani y Eduardo', 540, 820);
+  const filas = [['JUNTOS', dias + ' días'], ['NOS CONOCEMOS HACE', fmt(desde) + ' días'], ['CANCIÓN #1', DATOS.canciones[0].n], ['MOMENTO FAVORITO', 'Cada «te amo»'], ['MI LUGAR FAVORITO', 'Tus brazos'], ['PRIMERA NAVIDAD', 'Juntos']];
+  filas.forEach(([a, b], k) => { const cx = k % 2 ? 770 : 310, cy = 920 + Math.floor(k / 2) * 135; x.fillStyle = '#5d6186'; x.font = '900 28px Nunito, sans-serif'; x.fillText(a, cx, cy); x.fillStyle = '#22264a'; x.font = '900 44px Nunito, sans-serif'; x.fillText(b, cx, cy + 54); });
+  x.strokeStyle = '#f2d3e2'; x.lineWidth = 4; x.setLineDash([14, 12]); x.beginPath(); x.moveTo(130, 1330); x.lineTo(950, 1330); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#5d6186'; x.font = '900 28px Nunito, sans-serif'; x.fillText('NUESTRO TOP 5', 540, 1390);
+  x.fillStyle = '#22264a'; x.font = '800 34px Nunito, sans-serif';
+  DATOS.canciones.forEach((cn, k) => x.fillText(`${k + 1}. ${cn.n}`, 540, 1445 + k * 46));
+  x.fillStyle = '#d7263d'; x.font = '700 64px Caveat, cursive'; x.fillText('Próxima meta: casarme contigo', 540, 1712);
+  x.fillStyle = '#fff'; x.font = '700 80px Caveat, cursive'; x.fillText('Te amo, mi princesa', 540, 1860);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 function mostrarImagen(url) {
