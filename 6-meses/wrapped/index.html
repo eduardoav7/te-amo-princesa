@@ -147,7 +147,9 @@ $('slides').innerHTML = S.map((s, i) => `<section class="slide" style="${s.bg}">
 $('barras').innerHTML = S.map(() => '<span><i></i></span>').join('');
 const slides = [...document.querySelectorAll('.slide')], barras = [...document.querySelectorAll('.barras i')];
 const DUR = 10000; /* cada diapositiva dura 10 segundos */ let i = 0, t0 = 0, pausa = false, pausaT = 0;
-const musica = new Audio('canciones/cinderella.mp3'); musica.loop = true; musica.volume = .6;   // coro de Cinderella en las diapositivas sin canción
+// Si se abrió desde la página de los 6 meses, la música ya viene sonando desde ahí
+const PADRE = (() => { try { return window.parent !== window && window.parent.__wrapped; } catch (e) { return null; } })();
+const musica = PADRE ? PADRE.musica : new Audio('canciones/cinderella.mp3'); musica.loop = true; musica.volume = .6;   // coro de Cinderella en las diapositivas sin canción
  let sonido = true;
 function ir(n) {
   i = Math.max(0, Math.min(S.length - 1, n)); t0 = performance.now();
@@ -155,11 +157,11 @@ function ir(n) {
   barras.forEach((b, k) => b.style.width = k < i ? '100%' : '0');
   // las canciones del top suenan su coro; en las demás, música de fondo
   clip.pause();
-  if (S[i].audio) { musica.pause(); clip.src = S[i].audio; clip.currentTime = 0; if (sonido) clip.play().catch(() => { }); }
+  if (S[i].audio) { musica.pause(); clip.src = new URL(S[i].audio, location.href).href; clip.currentTime = 0; if (sonido) clip.play().catch(() => { }); }
   else if (S[i].quizas) musica.pause();
   else if (sonido && musica.paused) musica.play().catch(() => { });
 }
-const clip = new Audio(); clip.volume = .9;
+const clip = PADRE ? PADRE.clip : new Audio(); clip.volume = .9;
 function tick(t) {
   if (!pausa) { const f = Math.min(1, (t - t0) / DUR); barras[i].style.width = f * 100 + '%'; if (f >= 1 && i < S.length - 1 && (i > 0 || arranco)) ir(i + 1); }
   requestAnimationFrame(tick);
@@ -173,7 +175,8 @@ $('historia').addEventListener('pointerup', (e) => {
 });
 $('sonido').onclick = (e) => { e.stopPropagation(); sonido = !sonido; $('sonido').textContent = sonido ? '🔊' : '🔇'; if (sonido) { (S[i].audio ? clip : (S[i].quizas ? null : musica))?.play().catch(() => { }); } else { musica.pause(); clip.pause(); } };
 // La música empieza en cuanto se abre (si el navegador lo permite); si no, con el primer toque
-let arranco = false, tocado = false;
+let arranco = !!PADRE, tocado = !!PADRE;
+if (PADRE) document.querySelector('.cerrar').addEventListener('click', (e) => { e.preventDefault(); window.parent.cerrarWrapped(); });
 ir(0); requestAnimationFrame(tick);
 musica.play().then(() => { arranco = true; t0 = performance.now(); }).catch(() => { });
 const prender = () => { if (sonido && musica.paused && !S[i].audio && !S[i].quizas) musica.play().then(() => { arranco = true; }).catch(() => { }); };
