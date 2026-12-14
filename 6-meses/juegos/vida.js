@@ -1982,19 +1982,56 @@ const VIDA = (() => {
       const cu = look.cu || {}; salidaAuto = ultimoAuto && Math.hypot(AUTOS[ultimoAuto].x - RX, AUTOS[ultimoAuto].z - RZ) < 50 ? ultimoAuto : null;
       datos.poner('_look_' + cual, Object.assign({ id: look.id }, cu)); datos.poner('_nombres', Object.assign({}, st()._nombres || {}, { [cual]: cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi') }));
       const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
-      ocupado = 'refugio'; foco = [RX + 4, 1.4, RZ + 1]; M.cam.yaw = 0; M.cam.dist = 9; M.cam.pitch = .4;
+      ocupado = 'refugio'; if (corriendo) ponerCorrer(false); parar(yo);
+      const nom = cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi');
+      // Punto de encuentro frente al mostrador; el animalito sale de su corral (o brinca de su torre) y corre hacia ti
+      const MX = RX - .5, MZ = RZ - 1.2, YX = MX + 1.5, YZ = MZ + .2;
+      foco = [MX + .9, 1.2, MZ]; M.cam.yaw = -1.05; M.cam.dist = 6; M.cam.pitch = .28;   // de frente para ver el abrazo
+      const an = crearMascota(cual, look.id, cu), w = new THREE.Group(); w.add(an); S.add(w);
+      const p0 = ref ? ref.w.position.clone() : V3(MX, 0, RZ - 3);
       if (ref) ref.w.visible = false;
-      const an = crearMascota(cual, look.id, cu), w = new THREE.Group(); w.add(an); w.position.set(RX + 4, 0, RZ + 1.4); w.rotation.y = -Math.PI / 2 + .45; S.add(w);
-      irA(yo, RX + 5.4, RZ + 2.4, () => { yo.raiz.rotation.y = -Math.PI / 2; M.accion(yo, 'abraza', 3); });
-      const cartel = $('cine'); cartel.hidden = false; cartel.innerHTML = `<b>${cual === 'perro' ? '🐶' : '🐱'} ¡Adoptaron a ${cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi')}!</b><span>${look.n}, ${look.d} · Ya es parte de la familia 💞</span>`;
-      M.sonar('listo'); let n = 0; const iv = setInterval(() => { M.particulas(n % 2 ? '💞' : '🐾', V3(RX + 4, 1.5, RZ + 1.4), 6, .45); w.position.y = Math.abs(Math.sin(n)) * .4; w.rotation.y += .6; if (++n > 10) clearInterval(iv); }, 500);
+      const ruta = [[p0.x, p0.y, p0.z, 0], [p0.x, 0, RZ - 3.4, .9], [MX, 0, MZ, 2.9]];   // [x, y, z, segundo]
+      w.position.copy(p0);
+      irA(yo, YX, YZ, () => { yo.raiz.rotation.y = -Math.PI / 2; M.accion(yo, 'recoge', 1.2); });
+      const cartel = $('cine');
+      const t0 = performance.now(); let fase = 0, enBrazos = false;
+      const mira = (dx, dz) => Math.atan2(-dz, dx);
+      const anima = () => {
+        const u = (performance.now() - t0) / 1000; if (!w.parent) return;
+        const patas = an.userData.patas || [], cola = an.userData.cola, cab = an.userData.cabeza;
+        if (cola) cola.rotation.x = Math.sin(u * 16) * .6;
+        if (u < 2.9) {   // sale y corre trotando
+          const k = u < .9 ? 0 : 1, [x0, y0, z0, s0] = ruta[k], [x1, y1, z1, s1] = ruta[k + 1], f = (u - s0) / (s1 - s0);
+          const x = x0 + (x1 - x0) * f, z = z0 + (z1 - z0) * f, salto = k === 0 ? Math.sin(f * Math.PI) * .5 : Math.abs(Math.sin(u * 9)) * .08;
+          w.position.set(x, y0 + (y1 - y0) * f + salto, z); w.rotation.y = mira(x1 - x0, z1 - z0);
+          patas.forEach((pg, i) => { pg.rotation.z = Math.sin(u * 14 + (i === 0 || i === 3 ? 0 : Math.PI)) * .55; });
+          if (cab) cab.rotation.z = Math.sin(u * 14) * .06;
+        } else if (u < 3.6) {   // se para, te mira y brinca a tus brazos
+          if (!fase) { fase = 1; M.burbuja(yo.raiz, cual === 'perro' ? '¡Ven, ' + nom + '! 💞' : '¡Ven, ' + nom + '! 💞', 1500, 2.4); }
+          patas.forEach(pg => pg.rotation.z = 0);
+          yo.p.g.updateMatrixWorld(true); const dest = yo.p.g.localToWorld(V3(0, .95, .5)), f = Math.min(1, (u - 3.1) / .5);
+          if (u < 3.1) w.rotation.y = mira(yo.raiz.position.x - MX, yo.raiz.position.z - MZ);
+          else { w.position.set(MX + (dest.x - MX) * f, dest.y * f + Math.sin(f * Math.PI) * .9, MZ + (dest.z - MZ) * f); patas.forEach(pg => pg.rotation.z = -.6 * Math.sin(f * Math.PI)); }
+        } else {   // abrazo: lo cargas, se acurruca y te da besitos
+          if (!enBrazos) { enBrazos = true; M.sonar('listo'); M.accion(yo, 'abraza', 4.2);
+            cartel.hidden = false; cartel.style.top = '64%'; cartel.innerHTML = `<b style="font-size:26px">📜 Certificado de adopción ${cual === 'perro' ? '🐶' : '🐱'}</b><span><b style="display:inline;font:800 15px var(--font);color:#e0263d">${nom}</b> · ${look.n}, ${look.d}<br>Adoptado por Lalito y Brittybee el ${DIAS[(reloj().dia + 2) % 7]} · ¡Ya es parte de la familia! 💞🐾</span>`; }
+          yo.p.g.updateMatrixWorld(true); w.position.copy(yo.p.g.localToWorld(V3(0, .95, .5))); w.rotation.y = yo.raiz.rotation.y - Math.PI / 2 + Math.PI;
+          yo.p.brazoI.rotation.set(-1.15, 0, .55); yo.p.brazoD.rotation.set(-1.15, 0, -.55); yo.p.cuerpo.rotation.z = Math.sin(u * 3) * .07;
+          patas.forEach(pg => pg.rotation.z = -.5);
+          if (cab) { cab.rotation.z = .25 + Math.sin(u * 5) * .1; cab.rotation.y = Math.sin(u * 2) * .3; }
+          if (Math.floor(u * 2.5) !== Math.floor((u - .02) * 2.5)) M.particulas(Math.random() < .5 ? '💞' : (cual === 'perro' ? '🐾' : '😽'), w.position.clone().setY(w.position.y + .6), 2, .35);
+        }
+        if (u < 7.8) requestAnimationFrame(anima);
+      };
+      requestAnimationFrame(anima);
+      M.sonar('pop');
       setTimeout(() => {
-        cartel.hidden = true; S.remove(w); ocupado = null; foco = null;
+        cartel.hidden = true; cartel.style.top = ''; S.remove(w); ocupado = null; foco = null; yo.p.cuerpo.rotation.z = 0;
         datos.poner('_historia', { e: e + 1, tj: ahoraJ() });
         datos.poner(cual, { v: Object.fromEntries(NEC[cual].map(([k]) => [k, 95])), tv: ahoraJ(), lugar: salidaAuto ? 'carro:' + salidaAuto : 'casa' });
         if (salidaAuto) setTimeout(() => { const a = fam[cual]; if (a) { a.enViaje = true; a.raiz.visible = false; } }, 50);
         M.aviso(`${cual === 'perro' ? '🐶' : '🐱'} ${cu.nombre || ''} ${salidaAuto ? 'ya te espera en el carro. ¡Llévalo a casa!' : 'ya te espera en la casa 🏠'}`, 3500);
-      }, 5500);
+      }, 8000);
       M.presencia({ vida: { acc: 'adoptar', q: cual } });
     }
 
@@ -3103,7 +3140,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
