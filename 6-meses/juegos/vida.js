@@ -1290,6 +1290,8 @@ const VIDA = (() => {
       return g;
     }
     const tirados = () => Object.entries(st()).filter(([k, v]) => k.startsWith('_tiradero_') && !v.borrado && !v.limpio);
+    // Lo que el otro ya está limpiando (no se ofrece dos veces)
+    const tomadoPorOtro = (v) => !!(v && v.tomado && v.tomado !== M.PERFIL && Date.now() - (v.tomadoT || 0) < 30000);
     function pintarTiradero() {
       tiradero.clear();
       for (const [id, v] of tirados()) { const o = modeloTiradero(v.tipo, v.r || 0); o.position.set(v.x, 0, v.z); o.userData.tiradero = id; tiradero.add(o); }
@@ -1402,25 +1404,28 @@ const VIDA = (() => {
     });
     /* ---------- Lavar la ropa: la lavadora gira y la ropa sale al tendedero ---------- */
     let lavando = false;
-    function lavarRopa() {
-      if (lavando) { M.aviso('🧺 La lavadora ya está trabajando'); return; }
-      manosLibres(); ocupado = 'lavar'; lavando = true; tendedero.userData.prendas.clear();
-      setTimeout(() => { if (ocupado === 'lavar') ocupado = null; }, 15000);   // por si algo se atora, nunca te quedas congelado
-      irA(yo, LAVA[0], -6.9, () => {
-        yo.raiz.rotation.y = Math.PI; herramienta(yo, { i: 'canasta' }, 2.2); M.accion(yo, 'recoge', 2.2);
+    function lavarRopa(remoto) {
+      if (lavando) { if (!remoto) M.aviso('🧺 La lavadora ya está trabajando'); return; }
+      if (!remoto && tomadoPorOtro(st()._lava)) { M.aviso(`🧺 ${M.NOMBRES[otroPerfil()]} ya está lavando la ropa 💞`); return; }
+      lavando = true; tendedero.userData.prendas.clear();
+      if (!remoto) { manosLibres(); ocupado = 'lavar'; datos.poner('_lava', { tomado: M.PERFIL, tomadoT: Date.now() }); setTimeout(() => { if (ocupado === 'lavar') ocupado = null; }, 15000); }   // por si algo se atora, nunca te quedas congelado
+      const llegar = (fin) => remoto ? fin() : irA(yo, LAVA[0], -6.9, fin);
+      llegar(() => {
+        if (!remoto) { yo.raiz.rotation.y = Math.PI; herramienta(yo, { i: 'canasta' }, 2.2); M.accion(yo, 'recoge', 2.2); M.presencia({ vida: { acc: 'lavarV' } }); }
+        else herramienta(el, { i: 'canasta' }, 2.2);
         const t0 = performance.now();
         const giro = () => { const u = (performance.now() - t0) / 1000;
           puertaL.rotation.y = u < 1 ? -Math.min(1, u * 2) * 1.6 : u < 2.2 ? -1.6 : u < 2.8 ? -1.6 * (1 - (u - 2.2) / .6) : 0;
           if (u > 2.8 && u < 9) { tamborL.rotation.z += .35; if (Math.random() < .25) M.particulas('🫧', V3(LAVA[0] + (Math.random() - .5) * .6, 1.1, -7.6), 1, .2); }
           if (u < 9.2) requestAnimationFrame(giro); else terminar(); };
         giro();
-        setTimeout(() => { if (ocupado === 'lavar') ocupado = null; M.aviso('🫧 La lavadora está lavando… en un ratito la tiendes', 3000); }, 2900);
+        if (!remoto) setTimeout(() => { if (ocupado === 'lavar') ocupado = null; M.aviso('🫧 La lavadora está lavando… en un ratito la tiendes', 3000); }, 2900);
       });
       const terminar = () => {
         M.sonar('listo'); M.particulas('✨', V3(LAVA[0], 1.6, -7.6), 8, .3);
         const pr = tendedero.userData.prendas, cols = ['#ff8fb8', '#7fb2ec', '#ffd34d', '#ffffff', '#2fbf71', '#e0263d'];
         cols.forEach((c, i) => setTimeout(() => { const m = malla(geo('caja', .26, .4, .03), c, -.75 + i * .3, 1.33, 0, pr); m.scale.y = .1; const t0 = performance.now(); const f = () => { const u = Math.min(1, (performance.now() - t0) / 300); m.scale.y = .1 + .9 * u; if (u < 1) requestAnimationFrame(f); }; f(); }, 200 + i * 180));
-        M.aviso('👕 ¡Ropa limpia! Ya quedó tendida', 2600); lavando = false;
+        if (!remoto) { M.aviso('👕 ¡Ropa limpia! Ya quedó tendida', 2600); datos.poner('_lava', { tomado: null }); } lavando = false;
       };
     }
     // Bañarse: en la tina (baño de las niñas o el de la recámara) o en la regadera
@@ -1933,7 +1938,7 @@ const VIDA = (() => {
         } else { if (!remoto) M.presencia({ vida: { acc: 'pescaF', f: 'falla' } }); M.sonar('error'); fase = 'fin'; panel.innerHTML = '😅 ¡Se escapó! Inténtalo otra vez'; corcho.visible = false; terminar(1600); }
       };
       const picar = () => { if (fase !== 'espera') return false; fase = 'pica'; return true; };
-      if (remoto) { pescaOtro = { pica: () => picar(), resultado }; return; }
+      if (remoto) { pescaOtro = { pica: () => picar(), resultado, fin: () => { if (vivo) terminar(0); } }; return; }
       const tPica = 3400 + Math.random() * 4000;
       setTimeout(() => {
         if (!picar()) return; M.sonar('campana'); M.presencia({ vida: { acc: 'pescaF', f: 'pica' } });
@@ -2846,9 +2851,9 @@ const VIDA = (() => {
       if (pedidos().some(([, v]) => ahoraJ() >= v.llega) && Math.hypot(p.x - PORCHE[0], p.z - PORCHE[1]) < 3.4) op.push(['📦', 'Recoger paquetes', recogerPaquetes]);
       if (Math.hypot(p.x - J0.x, p.z - J0.z) < 2.6) op.push(['🍪', st()._jengibre && !st()._jengibre.borrado ? 'Seguir la casa de jengibre' : 'Hacer casa de jengibre', modoJengibre]);
       const tr = (st()._trastes || {}).n || 0;
-      if (tr && Math.hypot(p.x - frente(FREGADERO)[0], p.z - FREGADERO[1]) < 2) op.push(['🧽', `Lavar trastes (${tr})`, () => quehacer('trastes')]);
-      const are = (st()._arenero || {}).n || 0; if (are && fam.gato && Math.hypot(p.x - ARENERO[0], p.z - ARENERO[1]) < 2.2) op.push(['🧹', `Limpiar el arenero (${are})`, () => { ocupado = 'q'; M.accion(yo, 'recoge', 1.8); setTimeout(() => { datos.poner('_arenero', { n: 0 }); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Arenero limpio!'); }, 1600); }]);
-      for (const [id, v] of tirados()) if (Math.hypot(p.x - v.x, p.z - v.z) < 2.2) { const T = TIPOS.find(x => x[0] === v.tipo) || ['pipi', '🧽', 'Limpiar el pipí']; op.push([T[1], T[2], () => quehacer(id)]); break; }
+      if (tr && !tomadoPorOtro(st()._trastes) && Math.hypot(p.x - frente(FREGADERO)[0], p.z - FREGADERO[1]) < 2) op.push(['🧽', `Lavar trastes (${tr})`, () => quehacer('trastes')]);
+      const are = (st()._arenero || {}).n || 0; if (are && fam.gato && !tomadoPorOtro(st()._arenero) && Math.hypot(p.x - ARENERO[0], p.z - ARENERO[1]) < 2.2) op.push(['🧹', `Limpiar el arenero (${are})`, () => { ocupado = 'q'; datos.poner('_arenero', Object.assign({}, st()._arenero, { tomado: M.PERFIL, tomadoT: Date.now() })); M.presencia({ vida: { acc: 'herr', h: { i: 'recogedor' }, seg: 1.8, pose: 'recoge' } }); herramienta(yo, { i: 'recogedor' }, 1.8); M.accion(yo, 'recoge', 1.8); setTimeout(() => { datos.poner('_arenero', { n: 0 }); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Arenero limpio!'); }, 1600); }]);
+      for (const [id, v] of tirados()) if (!tomadoPorOtro(v) && Math.hypot(p.x - v.x, p.z - v.z) < 2.2) { const T = TIPOS.find(x => x[0] === v.tipo) || ['pipi', '🧽', 'Limpiar el pipí']; op.push([T[1], T[2], () => quehacer(id)]); break; }
       // Dentro de la casa (planta baja) siempre se puede ir a la cochera; en la cochera, volver a la casa
       const enCasaYo = p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2, enCochera = p.x > COCH.x1 && p.x < COCH.x2 && p.z > COCH.z1 && p.z < COCH.z2;
       if (enCasaYo) op.push(['🚗', 'Ir a la cochera', () => irA(yo, 14.8, -4.4, () => { yo.raiz.rotation.y = 0; M.aviso('🚗 Ya estás en la cochera. Acércate a un carro para subirte', 2600); })]);
@@ -2909,8 +2914,10 @@ const VIDA = (() => {
     }
     function quehacer(id) {
       manosLibres();
-      if (id === 'trastes') { ocupado = 'q'; irA(yo, ...frente(FREGADERO), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 2.5); herramienta(yo, { d: 'esponja', i: 'plato' }, 2.5); M.presencia({ vida: { acc: 'herr', h: { d: 'esponja', i: 'plato' }, seg: 2.5, pose: 'cocina' } }); M.particulas('🫧', encima(FREGADERO, 2), 8, .35); setTimeout(() => { datos.poner('_trastes', { n: 0 }); progreso('trastes'); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Trastes limpios!'); }, 2500); }); return; }
-      const v = st()[id]; if (!v) return;
+      if (id === 'trastes') { if (tomadoPorOtro(st()._trastes)) { M.aviso(`🧽 ${M.NOMBRES[otroPerfil()]} ya está lavando los trastes 💞`); return; } datos.poner('_trastes', Object.assign({}, st()._trastes || {}, { tomado: M.PERFIL, tomadoT: Date.now() })); ocupado = 'q'; irA(yo, ...frente(FREGADERO), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 2.5); herramienta(yo, { d: 'esponja', i: 'plato' }, 2.5); M.presencia({ vida: { acc: 'herr', h: { d: 'esponja', i: 'plato' }, seg: 2.5, pose: 'cocina' } }); M.particulas('🫧', encima(FREGADERO, 2), 8, .35); setTimeout(() => { datos.poner('_trastes', { n: 0, tomado: null }); progreso('trastes'); ocupado = null; M.sonar('listo'); M.aviso('✨ ¡Trastes limpios!'); }, 2500); }); return; }
+      const v = st()[id]; if (!v || v.limpio) return;
+      if (tomadoPorOtro(v)) { M.aviso(`💞 ${M.NOMBRES[otroPerfil()]} ya lo está limpiando`); return; }
+      datos.poner(id, Object.assign({}, v, { tomado: M.PERFIL, tomadoT: Date.now() }));
       const h = HERR_TIRADERO[v.tipo] || {}, seg = h.mueve ? 2.6 : 1.8;
       ocupado = 'q'; irA(yo, v.x + .7, v.z + .4, () => { yo.raiz.rotation.y = Math.atan2(v.x - yo.raiz.position.x, v.z - yo.raiz.position.z); M.accion(yo, h.mueve ? 'cocina' : 'recoge', seg); herramienta(yo, h, seg); if (h.cubeta) cubetaEn(v.x + 1.1, v.z - .3, seg + .3); M.presencia({ vida: { acc: 'herr', h, seg, pose: h.mueve ? 'cocina' : 'recoge' } }); setTimeout(() => { datos.poner(id, Object.assign({}, v, { limpio: true })); progreso('limpio'); ocupado = null; M.sonar('listo'); M.particulas('✨', V3(v.x, 1, v.z), 8, .35); M.presencia({ vida: { acc: 'limpio' } }); }, seg * 1000); });
     }
@@ -2936,6 +2943,7 @@ const VIDA = (() => {
     const verOtro = () => { const aqui = M.enLinea() && M.otro.escena === 'vida'; if (aqui && !el.raiz.parent) S.add(el.raiz); if (!aqui && el.raiz.parent) S.remove(el.raiz); };
     M.animar(verOtro);
     function aplicarPose(av, pz, x, z, r) {
+      if (pz.f && !pescaOtro) pescar(av); else if (!pz.f && pescaOtro && pescaOtro.fin) { const p = pescaOtro; setTimeout(() => { if (pescaOtro === p) { p.fin(); pescaOtro = null; } }, 2500); }
       const anda = pz.b === 'camina' || pz.b === 'corre', quieto = !anda && (pz.y || pz.rx || pz.rz || pz.b);
       if (quieto && !pescaOtro) { av.raiz.position.set(x, pz.y || 0, z); av.destino = null; av.raiz.rotation.y = r; }
       else if (!pescaOtro) av.raiz.position.y = pz.y || 0;
@@ -2969,7 +2977,8 @@ const VIDA = (() => {
       else if (acc === 'parto') nacimiento(q, false);
       else if (acc === 'bajar') for (const id of q || []) { const a = fam[id]; if (a && a.tipo !== 'bebe') { a.enViaje = false; a.raiz.visible = true; a.raiz.position.set(AUTOS[auto].x - 2.4, 0, AUTOS[auto].z); irA(a, a.m.casa[0], a.m.casa[1]); } }
       else if (acc === 'banoV') { const reg = m.vida.d === 'regadera', iv = setInterval(() => M.particulas(reg ? '💧' : '🫧', el.raiz.position.clone().setY(reg ? 2.4 : 1.2).add(V3((Math.random() - .5) * .6, 0, (Math.random() - .5) * .6)), reg ? 2 : 2, .3), 280); setTimeout(() => clearInterval(iv), reg ? 6000 : 5500); }
-      else if (acc === 'pesca') pescar(el);
+      else if (acc === 'lavarV') lavarRopa(true);
+      else if (acc === 'pesca') { if (!pescaOtro) pescar(el); }
       else if (acc === 'pescaF' && pescaOtro) { if (m.vida.f === 'pica') pescaOtro.pica(); else pescaOtro.resultado(m.vida.f === 'ok'); }
       else if (acc === 'bebeLugar') recibirLugar(q, m.vida.b);
       else if (acc === 'bebeAcc' && fam[q]) visualBebe(fam[q], m.vida.k, el);
@@ -2986,7 +2995,7 @@ const VIDA = (() => {
       else if (manejando) { const a = manejando; msg = [0, 0, 0, [idDe(a), +a.x.toFixed(2), +a.z.toFixed(2), +a.ang.toFixed(3)]]; k = msg[3].join(','); }
       else { const p = yo.raiz.position, r = yo.raiz.rotation, R = (v) => +(+v || 0).toFixed(2), bb = bebeCargada(yo);
         // La postura completa (sentado, acostado, bañándose, comiendo, cargando a la bebé…) para que el otro la vea igual
-        const pz = { b: yo.base || 0, e: M.reloj < yo.hasta && yo.hasta - M.reloj < 60 ? yo.estado : 0, gy: R(yo.p.g.position.y), y: R(p.y), rx: R(r.x), rz: R(r.z), o: r.order === 'YXZ' ? 1 : 0, c: bb ? bb.m.id : 0 };
+        const pz = { f: ocupado === 'pesca' ? 1 : 0, b: yo.base || 0, e: M.reloj < yo.hasta && yo.hasta - M.reloj < 60 ? yo.estado : 0, gy: R(yo.p.g.position.y), y: R(p.y), rx: R(r.x), rz: R(r.z), o: r.order === 'YXZ' ? 1 : 0, c: bb ? bb.m.id : 0 };
         msg = [+p.x.toFixed(2), +p.z.toFixed(2), +r.y.toFixed(2), 0, yo.raiz.visible ? 1 : 0, pz]; k = JSON.stringify(msg); }
       if (k !== ultPos || t - tLat > 2) { ultPos = k; tLat = t; M.presencia({ pos: msg }); }
     });
