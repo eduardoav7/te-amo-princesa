@@ -148,6 +148,7 @@ const M = (() => {
       p.gorro = gorroNavidad(p.cabeza, .92);
     } else {
       p = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' });
+      const c0 = new THREE.Color(PELO_ELLA).getHexString(); p.g.traverse(m => { if (m.isMesh && m.material && m.material.color && !m.material.map && m.material.color.getHexString() === c0) m.material = mat('#141418'); });   // pelo negro
     }
     const raiz = new THREE.Group(); raiz.add(p.g);
     const lab = etiqueta(NOMBRES[perfil], perfil !== 'lalito'); lab.position.y = 2.75; raiz.add(lab);

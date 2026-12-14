@@ -278,6 +278,29 @@ const MN = (() => {
       case 'ensalada': { const t = grupo(g); malla(geo('esf', .36, 18, 12, 0, TAU, Math.PI / 2, Math.PI / 2), mat('#ffffff', { brillo: 60, doble: true }), 0, .36, 0, t); montoncito(g, '#fbe8f0', .3, .1, .3); salpicar(g, ['#e05a3a', '#f4d35e', '#8a5a3c', '#3b2a40'], 18, .24, .36, .03); break; }
       case 'galletas': { g.add(plato('#e8f4ff')); for (let i = 0; i < 5; i++) { const s = galletaEstrella(); s.rotation.x = -Math.PI / 2; s.position.set(Math.cos(i * 1.3) * .2, .1 + i * .02, Math.sin(i * 1.3) * .2); g.add(s); } const h = hombreJengibre(.45); h.position.set(0, .12, 0); h.rotation.x = -1.2; g.add(h); break; }
       case 'chocolate': { for (let i = 0; i < 2; i++) { const t = grupo(g, (i - .5) * .42, 0, 0); malla(geo('cil', .14, .11, .26, 16), '#e0263d', 0, .13, 0, t); malla(geo('cil', .125, .125, .01, 16), '#5a3322', 0, .25, 0, t); salpicar(t, ['#ffffff', '#ffd1e6'], 4, .07, .27, .03, 'caja'); malla(geo('toro', .06, .018, 6, 12), '#e0263d', .15, .14, 0, t); } break; }
+      case 'enchiladas': {   // enchiladas suizas: tres tortillas enrolladas con salsa verde, crema y queso gratinado
+        g.add(plato()); for (let i = 0; i < 3; i++) { const e = malla(geo('cil', .075, .075, .5, 14), '#f1d9a0', 0, .12, (i - 1) * .15, g); e.rotation.z = Math.PI / 2; }
+        const sal = malla(geo('esf', 1, 18, 10, 0, TAU, 0, Math.PI / 2), '#6fa83c', 0, .1, 0, g); sal.scale.set(.3, .1, .26);
+        const crema = malla(geo('esf', 1, 18, 10, 0, TAU, 0, Math.PI / 2), '#fbf6ea', 0, .16, 0, g); crema.scale.set(.24, .06, .2);
+        salpicar(g, ['#f6d04d', '#f2c13a'], 18, .2, .21, .025); salpicar(g, ['#ffffff'], 6, .22, .22, .03, 'caja'); salpicar(g, ['#e0263d'], 3, .18, .23, .03); break; }
+      case 'espagueti': {   // espagueti en salsa verde con milanesa
+        g.add(plato()); const sp = grupo(g, -.1, .1, 0);
+        for (let i = 0; i < 7; i++) { const t = malla(geo('toro', .07 + i * .022, .016, 5, 20), '#8fbf4f', 0, i * .006, 0, sp); t.rotation.x = Math.PI / 2; t.rotation.y = i * .4; }
+        salpicar(sp, ['#5d8f2c'], 8, .16, .06, .02); salpicar(sp, ['#ffffff'], 6, .14, .08, .02, 'caja');
+        const mil = malla(geo('cil', .16, .16, .04, 14), '#c48a3a', .17, .1, .03, g); mil.scale.set(1, 1, .8); mil.rotation.z = .08; salpicar(mil, ['#a46b28', '#d9a456'], 14, .13, .025, .018);
+        malla(geo('caja', .1, .015, .04), '#f6e66b', .2, .13, -.1, g).rotation.y = .4; break; }
+      case 'quesadillas': {   // quesadillas doraditas con queso que se sale
+        g.add(plato()); for (let i = 0; i < 3; i++) { const q = grupo(g, Math.cos(i * 2.1) * .13, .08, Math.sin(i * 2.1) * .13); q.rotation.y = i * 2.1 + .6;
+          const m = malla(geo('cil', .17, .17, .04, 18, 1, false, 0, Math.PI), '#e9c77a', 0, 0, 0, q); malla(geo('caja', .3, .02, .03), '#fff1a8', 0, .01, .01, q); salpicar(q, ['#c9963f'], 5, .12, .025, .02); }
+        malla(geo('cil', .07, .06, .05, 12), '#2f7d3a', .22, .1, .2, g); malla(geo('cil', .07, .06, .05, 12), '#c0392b', -.22, .1, .2, g); break; }
+      case 'taquitos': {   // taquitos dorados con crema, lechuga y queso
+        g.add(plato()); for (let i = 0; i < 4; i++) { const t = malla(geo('cil', .045, .045, .46, 12), '#d9a24a', 0, .1, (i - 1.5) * .1, g); t.rotation.z = Math.PI / 2; t.rotation.y = (i - 1.5) * .06; }
+        salpicar(g, ['#7fbf4a', '#9bd164'], 20, .22, .15, .02, 'caja'); for (let i = 0; i < 4; i++) { const c = malla(geo('caja', .4, .015, .03), '#fbf6ea', 0, .16, (i - 1.5) * .1, g); c.rotation.y = .05 * i; }
+        salpicar(g, ['#ffffff'], 10, .2, .18, .018, 'caja'); salpicar(g, ['#e0263d'], 3, .18, .18, .03); break; }
+      case 'chilaquiles': {   // chilaquiles verdes con pollo, crema y cebolla
+        g.add(plato()); for (let i = 0; i < 22; i++) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * .24; const tri = malla(geo('cil', .07, .07, .015, 3), i % 3 ? '#e6b85a' : '#d6a347', Math.cos(a) * d, .09 + Math.random() * .06, Math.sin(a) * d, g); tri.rotation.set(Math.random() * .8, Math.random() * 3, Math.random() * .8); }
+        const sal = malla(geo('esf', 1, 16, 8, 0, TAU, 0, Math.PI / 2), mat('#6fa83c', { op: .8 }), 0, .08, 0, g); sal.scale.set(.27, .08, .27);
+        salpicar(g, ['#fbf6ea'], 8, .18, .17, .035); salpicar(g, ['#f3e7ff'], 6, .18, .18, .02, 'caja'); salpicar(g, ['#f6efe0'], 6, .16, .17, .03); break; }
       case 'pozole': { g.add(olla('#c0392b')); malla(geo('cil', .3, .3, .02, 20), '#c0392b', 0, .5, 0, g); salpicar(g, ['#fff4d6'], 16, .25, .52, .035); salpicar(g, ['#6fbf4a', '#e05a7a'], 8, .2, .53, .03, 'caja'); break; }
     }
     return g;
