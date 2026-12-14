@@ -198,12 +198,50 @@ const VIDA = (() => {
   function crearChicaN(o) { const p = crearChica(o); const c0 = new THREE.Color(PELO_ELLA).getHexString(); p.g.traverse(m => { if (m.isMesh && m.material && m.material.color && !m.material.map && m.material.color.getHexString() === c0) m.material = mat(PELO_NEGRO, m.material.shininess ? { brillo: m.material.shininess } : {}); }); return p; }
   function iniciar() {
     M.limpiar();
+    const FOTOS_N = [];   // las fotos de las niñas (aparecen cuando nacen)
+    // Fotos de la familia: la de los dos (ambos con pelo negro) y una por cada niña, que cambia según su edad
+    function dibujarRetrato(x, tipo, nom) {
+      const g = x.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, tipo === 'pareja' ? '#ffe3ef' : '#e3f0ff'); g.addColorStop(1, '#fff7d6'); x.fillStyle = g; x.fillRect(0, 0, 256, 200);
+      const ojos = (cx, cy, r, dormida) => { x.strokeStyle = x.fillStyle = '#2b1f33'; x.lineWidth = 3; if (dormida) { x.beginPath(); x.arc(cx - r * .33, cy, r * .12, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(cx + r * .33, cy, r * .12, 0, Math.PI); x.stroke(); } else { x.beginPath(); x.arc(cx - r * .33, cy, r * .11, 0, 7); x.arc(cx + r * .33, cy, r * .11, 0, 7); x.fill(); } };
+      const mejillas = (cx, cy, r) => { x.fillStyle = 'rgba(255,140,170,.6)'; x.beginPath(); x.ellipse(cx - r * .58, cy + r * .3, r * .17, r * .1, 0, 0, 7); x.ellipse(cx + r * .58, cy + r * .3, r * .17, r * .1, 0, 0, 7); x.fill(); };
+      const sonrisa = (cx, cy, r) => { x.strokeStyle = '#c4505f'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy + r * .3, r * .2, .2, Math.PI - .2); x.stroke(); };
+      const cara = (cx, cy, r) => { x.fillStyle = '#f6c9a8'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+      if (tipo === 'pareja') {
+        const cabeza = (cx, larga) => { if (larga) { x.fillStyle = '#141418'; x.fillRect(cx - 42, 92, 84, 70); } cara(cx, 100, 40); x.fillStyle = '#141418'; x.beginPath(); x.arc(cx, 92, 42, Math.PI, 0); x.fill(); ojos(cx, 104, 40); mejillas(cx, 104, 40); sonrisa(cx, 100, 40); };
+        cabeza(82, false); cabeza(174, true); x.font = '34px "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.fillText('💞', 128, 70); return;
+      }
+      const cx = 128;
+      if (tipo === 'recien') {   // envuelta en su cobijita, dormidita, sin pelo
+        x.fillStyle = '#ffc6dc'; x.beginPath(); x.ellipse(cx, 112, 62, 58, 0, 0, 7); x.fill(); x.fillStyle = '#ffb0cd'; x.beginPath(); x.ellipse(cx, 140, 56, 30, 0, 0, 7); x.fill();
+        cara(cx, 92, 30); ojos(cx, 92, 30, true); mejillas(cx, 90, 30);
+        x.fillStyle = '#ff8fb8'; x.beginPath(); x.ellipse(cx, 108, 10, 7, 0, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, 108, 4, 0, 7); x.fill();
+        x.font = '22px "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.fillText('🍼', 210, 60); x.fillText('⭐', 46, 60);
+      } else if (tipo === 'bebe') {   // bebé sentadita: un mechoncito y su moñito
+        x.fillStyle = '#ff9fc4'; x.beginPath(); x.ellipse(cx, 160, 46, 34, 0, 0, 7); x.fill();
+        cara(cx, 104, 38); x.fillStyle = '#141418'; x.beginPath(); x.ellipse(cx + 4, 68, 12, 6, -.4, 0, 7); x.fill();
+        x.fillStyle = '#ff6fa6'; x.beginPath(); x.moveTo(cx - 22, 70); x.lineTo(cx - 40, 60); x.lineTo(cx - 40, 80); x.fill(); x.beginPath(); x.moveTo(cx - 22, 70); x.lineTo(cx - 4, 60); x.lineTo(cx - 4, 80); x.fill();
+        ojos(cx, 106, 38); mejillas(cx, 106, 38); sonrisa(cx, 104, 38);
+        x.font = '22px "Noto Color Emoji", sans-serif'; x.textAlign = 'center'; x.fillText('🧸', 206, 150);
+      } else {   // niña: pelo negro con coletas
+        x.fillStyle = '#141418'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(cx + s * 52, 110, 16, 28, s * .3, 0, 7); x.fill(); }
+        x.fillStyle = '#ff6fa6'; for (const s of [-1, 1]) { x.beginPath(); x.arc(cx + s * 44, 86, 8, 0, 7); x.fill(); }
+        cara(cx, 104, 40); x.fillStyle = '#141418'; x.beginPath(); x.arc(cx, 96, 42, Math.PI, 0); x.fill();
+        ojos(cx, 108, 40); mejillas(cx, 108, 40); sonrisa(cx, 104, 40);
+        x.fillStyle = '#ffd34d'; x.beginPath(); x.ellipse(cx, 172, 44, 26, 0, Math.PI, 0); x.fill();
+      }
+      x.font = 'bold 20px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#6b3d5a'; x.fillText(nom, cx, 194);
+    }
+    function ponerRetrato(g, tipo, nom) {
+      const k = tipo + nom; if (g.userData.retrato === k) return; g.userData.retrato = k;
+      const t = texCanvas(256, 200, (x) => dibujarRetrato(x, tipo, nom || ''));
+      g.traverse(o => { if (o.isMesh && o.material && o.material.map && o.geometry.type === 'PlaneGeometry') { o.material = new THREE.MeshLambertMaterial({ map: t }); } });
+    }
     // Cuadro colgado en la pared (sin caballete), con su centro a la altura yc
     function cuadroPared(x, yc, z, ry, sc = 1) {
       const g = crearObjeto('cuadro');
       for (const c of [...g.children]) if (c.isMesh && c.geometry.type === 'CylinderGeometry') g.remove(c);
       const marco = g.children.find(c => c.isGroup); if (marco) { marco.rotation.x = 0; marco.position.set(0, 0, -.06); }
-      g.position.set(x, yc, z); g.rotation.y = ry; g.scale.setScalar(sc); S.add(g); return g;
+      g.position.set(x, yc, z); g.rotation.y = ry; g.scale.setScalar(sc); S.add(g); ponerRetrato(g, 'pareja', ''); return g;
     }
  M.entrarEscena('vida'); M.ESCENA = null;
     const S = M.scene;
@@ -607,7 +645,8 @@ const VIDA = (() => {
       bloquear(hx1, hz1, hx2, hz2, .15); }
     // Pasillo: tapete, plantas y fotos
     { const tp = new THREE.Mesh(geo('plano', 14, 1.4), mat('#c0263d')); tp.rotation.x = -Math.PI / 2; tp.position.set(W(1), .04, Zu(1.5)); S.add(tp);
-      for (const [x, z, r] of [[1, 2.82, Math.PI], [8, 2.82, Math.PI], [-8.5, .18, 0], [9, .18, 0]]) cuadroPared(W(x), 2.0, Zu(z), r, .8);
+      cuadroPared(W(1), 2.0, Zu(2.7), Math.PI, .8);
+      for (const [id, x, z, r] of [['n1', 7.5, 2.7, Math.PI], ['n2', -8.5, .3, 0], ['n3', 8, .3, 0]]) { const g = cuadroPared(W(x), 2.0, Zu(z), r, .8); g.visible = false; FOTOS_N.push([id, g]); }
       const ar = MN.arbolito ? MN.arbolito() : null; if (ar) { ar.position.set(W(-9.6), 0, Zu(4.4)); ar.scale.setScalar(.8); S.add(ar); }
       poner(crearObjeto('lampara'), W(10.3), Zu(1.5), 0, .9, [.7, .7]); }
     // Cuarto de las niñas: 3 camitas (dos camas y una cuna)
@@ -1121,6 +1160,7 @@ const VIDA = (() => {
       if (mov) a.raiz.rotation.y = Math.atan2(x1 - x0, z1 - z0);
       return mov;
     }
+    let tFotos = -9; M.animar((t) => { if (t - tFotos < 1.5) return; tFotos = t; for (const [id, g] of FOTOS_N) { const a = fam[id]; g.visible = !!a; if (a) ponerRetrato(g, a.tipo === 'bebe' ? (reciente(a) ? 'recien' : 'bebe') : 'nina', nombre(id)); } });
     const tmpV = new THREE.Vector3();
     function ponerEnBrazos(a, t) {
       const q = a.bb.quien; q.raiz.updateMatrixWorld(true); q.p.g.localToWorld(tmpV.set(LARGO_B / 2 - .05, .86, .42));
@@ -3030,7 +3070,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
