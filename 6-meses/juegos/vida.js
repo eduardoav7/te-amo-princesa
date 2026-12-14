@@ -2864,7 +2864,7 @@ const VIDA = (() => {
       manosLibres(); parar(yo); if (corriendo) ponerCorrer(false); ocupado = 'escena';
       escena = { tipo, t0: M.reloj, L, B, k, elVis: el.raiz.visible, elPadre: el.raiz.parent, remoto: !!remoto, hecho: {} }; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
       if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); escena.caja.rotation.set(Math.PI, 0, 0); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
-      if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, Math.PI); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
+      if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, 0); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
       if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
         if (tipo === 'baile') { ropaBoda = true; vestidoBoda = true; vestir('brittani'); vestir('lalito'); reflector.intensity = 7; conoLuz.visible = true; } }
       if (tipo === 'vuelo') { escena.dest = k; escena.dep = k === 'tokio' ? avionCasa : avionTk; escena.arr = k === 'tokio' ? avionTk : avionCasa; escena.verAero = k === 'tokio'; escena.verTk = k !== 'tokio'; escena.fase = 'sube';
@@ -2910,7 +2910,7 @@ const VIDA = (() => {
       } else if (e.tipo === 'boda') {
         const z1 = IZ - IGL.d / 2, zf = z1 + 4.6, zi = z1 + IGL.d - 3, aplauso = (t < 9 || t > 22) ? Math.abs(Math.sin(t * 9)) : 0;
         for (const r of FAM) { const p = r.userData.p; p.brazoI.rotation.set(-1.4 - aplauso * .3, 0, .6 * aplauso); p.brazoD.rotation.set(-1.4 - aplauso * .3, 0, -.6 * aplauso); }
-        if (t < 9) { const u = Math.min(1, t / 8.5); pone(B, IGL.x + .2 * (1 - u) + .65 * u, zi + (zf - zi) * u, Math.PI); B.base = u < 1 ? 'camina' : null; L.base = null; if (u >= 1) una(e, 'll', () => M.sonar('campana')); if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas('🌸', B.raiz.position.clone().setY(1.2), 2, .6); }
+        if (t < 9) { const u = Math.min(1, t / 8.5); pone(B, IGL.x + .2 * (1 - u) + .65 * u, zi + (zf - zi) * u, Math.PI); B.base = u < 1 ? 'camina' : null; L.base = null; pone(L, IGL.x - .65, zf, u < .97 ? Math.atan2(B.raiz.position.x - L.raiz.position.x, B.raiz.position.z - L.raiz.position.z) : Math.PI); if (u >= 1) una(e, 'll', () => M.sonar('campana')); if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas('🌸', B.raiz.position.clone().setY(1.2), 2, .6); }
         else if (t < 21) { B.base = null; una(e, 'a', () => subtitulo('Padre', 'Queridos hermanos, estamos aquí reunidos… 💒', 2600)); if (t > 11.5) una(e, 'b', () => subtitulo('Padre', '¿Lalito, aceptas a Brittybee como esposa? 💍', 2400)); if (t > 14) una(e, 'c', () => subtitulo(M.NOMBRES.lalito, 'Sí, acepto 💍', 2000));
           if (t > 15.5) una(e, 'd', () => subtitulo('Padre', '¿Brittybee, aceptas a Lalito como esposo? 💍', 2400)); if (t > 18) una(e, 'e', () => { subtitulo(M.NOMBRES.brittani, '¡Sí, acepto! 💍', 2000); M.particulas('💍', V3(IGL.x, 1.6, zf), 6, .4); }); if (t > 19.5) una(e, 'f', () => subtitulo('Padre', 'Los declaro marido y mujer. Puede besar a la novia 💋', 2600)); }
         else if (t < 27) { beso(L, B, Math.min(1, (t - 21) / 1)); una(e, 'g', () => { M.sonar('listo'); setTimeout(() => M.sonar('campana'), 700); }); if (Math.floor(t * 4) !== Math.floor((t - .02) * 4)) M.particulas(['🎉', '🌸', '💕', '✨'][Math.floor(t * 4) % 4], V3(IGL.x + (Math.random() - .5) * 6, 3, zf + Math.random() * 4), 3, .7); }
@@ -2928,7 +2928,7 @@ const VIDA = (() => {
         const esc = (av, A, u, baja) => { const p = A.position, k = baja ? 1 - u : u; av.raiz.visible = true; pone(av, p.x + 3.6, p.z + 4.6 - 3 * k, baja ? 0 : Math.PI); av.raiz.position.y = 1.9 * k; av.base = 'camina'; };
         if (!e.dep.userData.p0) e.dep.userData.p0 = e.dep.position.clone(); if (!e.arr.userData.p0) e.arr.userData.p0 = e.arr.position.clone();
         if (e.fase === 'sube') {
-          esc(L, e.dep, Math.min(1, t / 2.6), false); esc(B, e.dep, Math.min(1, Math.max(0, (t - .6) / 2.6)), false);
+          esc(B, e.dep, Math.min(1, t / 2.6), false); esc(L, e.dep, Math.min(1, Math.max(0, (t - .6) / 2.6)), false);   // primero la dama
           if (t > 3.4) { L.raiz.visible = B.raiz.visible = false; e.dep.userData.escalera.visible = false; e.fase = 'vuela'; e.t1 = t; M.sonar('listo'); }
         } else if (e.fase === 'vuela') {
           L.raiz.visible = B.raiz.visible = false; const u = t - e.t1, d = 1.6 * u * u, A = e.dep, p0 = A.userData.p0; A.position.set(p0.x + d, Math.max(0, (d - 20) * .32), p0.z); A.rotation.z = Math.min(.22, Math.max(0, (d - 20) * .02));
@@ -3561,7 +3561,12 @@ const VIDA = (() => {
           for (const sp of spotsSuper.filter(sp => p.x > sp.x1 - .5 && p.x < sp.x2 + .5 && Math.abs(p.z - sp.z) < 1.6).sort((x, y) => Math.abs(p.z - x.z) - Math.abs(p.z - y.z)).slice(0, 2)) op.push(['🛍️', `Ver ${SECC[sp.sec].n}`, () => verSeccion(sp.sec)]);
           if (carrito.length && CAJAS.some(([x, z]) => Math.abs(p.x - x + 1.3) < 1.4 && Math.abs(p.z - z) < 2.2)) op.push(['💳', `Pagar $${totalCarrito()}`, pagar]);
         }
-        if (adentro === 'iglesia' && bodaHoy()) op.unshift(['💒', '¡Que empiece la boda!', () => iniciarEscena('boda')]);
+        if (adentro === 'iglesia' && bodaHoy() && !escena) {
+          const ellaAqui = M.PERFIL === 'brittani' || (M.enLinea() && M.otro && M.otro.escena === 'vida');
+          if (M.PERFIL === 'lalito') { const z1 = IZ - IGL.d / 2, enAltar = Math.hypot(p.x - (IGL.x - .65), p.z - (z1 + 4.6)) < .8;
+            if (!enAltar) op.unshift(['🤵', 'Esperarla en el altar', () => { parar(yo); irA(yo, IGL.x - .65, z1 + 4.6, () => { yo.raiz.rotation.y = 0; yo.mirar = 0; M.aviso(ellaAqui ? '🤵 Esperando a Brittybee en el altar… 💞' : '🤵 Esperándola en el altar 💞', 3000); }); }]);
+            else op.unshift(ellaAqui ? ['⏳', 'Esperando a que entre Brittybee', () => M.aviso('👰 Cuando ella toque "Caminar al altar" empieza la boda 💒', 3000)] : ['💒', '¡Que empiece la boda!', () => iniciarEscena('boda')]); }
+          else op.unshift(['👰', 'Caminar al altar', () => iniciarEscena('boda')]); }
         return op;
       }
       if (!reparto && Math.hypot(p.x - TIENDA.oficina.x, p.z - FRENTE_Z + 1) < 5) op.push(['📦', 'Trabajo de repartidor (+$160)', iniciarReparto]);
