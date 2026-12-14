@@ -191,6 +191,7 @@ html += `<li><a class="mes brilla carta5" href="5-meses/">
   <div><h2>Felices ${n} meses</h2><p class="fecha">${prox.getDate()} de ${MESN[prox.getMonth()]} de ${prox.getFullYear()}</p></div></a></li>`;
 // 6 meses: bloqueado hasta el 14 de diciembre de 2026 y se abre solito ese día
 { const dia6 = new Date(2026, 11, 14), falta6 = Math.ceil((dia6 - hoy) / 864e5);
+  if (dia6 - Date.now() > 0 && dia6 - Date.now() < 2 * 864e5) setTimeout(() => location.reload(), dia6 - Date.now() + 800);   // si la página está abierta a las 12, se abre sola
 html += falta6 > 0
   ? `<li><div class="mes brilla bloqueado" aria-label="Felices 6 meses, bloqueado hasta el 14 de diciembre">
   <span class="foto"><span class="numero" role="img" aria-label="Felices 6 meses">6<small>meses</small></span><span class="cerrado" aria-hidden="true">🔒</span></span>
