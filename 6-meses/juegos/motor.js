@@ -137,9 +137,16 @@ const M = (() => {
     const g = grupo(padre, 0, y, -.05); g.rotation.x = -.2;
     const borde = malla(geo('toro', .5, .1, 10, 28), '#ffffff', 0, 0, 0, g); borde.rotation.x = Math.PI / 2;
     const base = malla(geo('cil', .46, .5, .2, 24), '#d7263d', 0, .12, 0, g);
-    const c = malla(geo('cono', .46, .62, 24), '#d7263d', 0, .52, -.04, g); c.rotation.x = -.25;
-    const p2 = malla(geo('cono', .2, .42, 16), '#c51f35', 0, .8, -.3, g); p2.rotation.x = -1.25;
-    malla(geo('esf', .12, 12, 10), '#ffffff', 0, .66, -.62, g);
+    // Cuerpo del gorro: sube y se dobla hacia un lado (segmentos que se van adelgazando), con su borla colgando
+    const P0 = new THREE.Vector3(0, .18, 0), P1 = new THREE.Vector3(0, 1.0, -.05), P2 = new THREE.Vector3(.46, .7, -.22), N = 10, Y = new THREE.Vector3(0, 1, 0);
+    const pt = (u) => new THREE.Vector3().addScaledVector(P0, (1 - u) * (1 - u)).addScaledVector(P1, 2 * u * (1 - u)).addScaledVector(P2, u * u), rad = (u) => .47 * (1 - u) + .05 * u;
+    for (let k = 0; k < N; k++) {
+      const a = pt(k / N), b = pt((k + 1) / N), d = b.clone().sub(a), L = d.length();
+      const sg = malla(geo('cil', rad((k + 1) / N), rad(k / N), L * 1.04, 22), '#d7263d', (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, g);
+      sg.quaternion.setFromUnitVectors(Y, d.normalize());
+      if (k) malla(geo('esf', rad(k / N), 18, 12), '#d7263d', a.x, a.y, a.z, g);
+    }
+    malla(geo('esf', .13, 14, 12), '#ffffff', P2.x + .02, P2.y - .1, P2.z, g);
     return g;
   }
   // Acomoda el gorrito de Brittybee (el de su ropa) a la misma altura
