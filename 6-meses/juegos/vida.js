@@ -478,34 +478,41 @@ const VIDA = (() => {
     const corona = MN.corona(); corona.position.set(-4.9, 3.35, CASA.z2 + .45); corona.scale.setScalar(.55); S.add(corona);
     // Muebles
     const poner = (o, x, z, ry = 0, esc = 1, caja) => { o.position.set(x, o.position.y || 0, z); o.rotation.y = ry; o.scale.multiplyScalar(esc); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); S.add(o); if (caja) bloquear(x - caja[0] / 2, z - caja[1] / 2, x + caja[0] / 2, z + caja[1] / 2, .2); return o; };
-    poner(crearObjeto('alfombra'), -6.6, 4.4, 0, 1.4);
-    poner(crearObjeto('sofa'), -8.2, 7.7, Math.PI, 1.1, [3, 1.2]); poner(crearObjeto('sofa'), -9.9, 4.2, Math.PI / 2, 1, [1.2, 2.8]);
+    /* ---------- LA SALA: una sola, con la chimenea y la tele arriba de ella ---------- */
+    { const al = crearObjeto('alfombra'); al.traverse(o => { if (o.isMesh) o.material = mat('#ece6dc'); }); poner(al, -8.6, 4, 0, 1.7); }
+    poner(crearObjeto('sofa'), -8.6, 7.7, Math.PI, 1.1, [3, 1.2]); poner(crearObjeto('sofa'), -10.2, 4.4, Math.PI / 2, 1, [1.2, 2.8]);
     const ch = poner(MN.chimenea(), -8.6, -1.5, 0, 1.15, [2.8, .9]); M.animar(ch.userData.anim);
-    { // Mueble de la tele: panel de madera, credenza con cajones, luz cálida y plantitas
-      const mw = new THREE.Group(), madera = new THREE.MeshLambertMaterial({ map: tMadera('#8a5a32', '#7e5130', [1, 2]) });
-      malla(geo('caja', 3.8, 2.7, .12), '#5e3a1e', 0, 1.35, -.42, mw);
-      for (let i = 0; i < 17; i++) malla(geo('caja', .1, 2.6, .04), i % 2 ? '#9a6a3c' : '#8a5a32', -1.8 + i * .225, 1.35, -.34, mw);
-      malla(geo('caja', 3.1, .5, .55), madera, 0, .37, 0, mw); malla(geo('caja', 3.2, .06, .6), '#a8703c', 0, .64, 0, mw);
-      for (const x of [-1.03, 0, 1.03]) { malla(geo('caja', .96, .38, .02), '#9a6a3c', x, .37, .28, mw); malla(geo('caja', .3, .04, .04), '#d9b98a', x, .45, .3, mw); }
-      for (const x of [-1.45, 1.45]) for (const z of [-.2, .2]) malla(geo('cil', .03, .03, .12, 6), '#2b2b33', x, .06, z, mw);
-      malla(geo('caja', 3, .03, .03), new THREE.MeshBasicMaterial({ color: 0xffc98a }), 0, .12, .28, mw);
-      const tv = crearObjeto('tele'); tv.scale.setScalar(1.05); tv.position.set(0, .67, -.05); mw.add(tv);
-      for (const [x, c, h] of [[-1.25, '#ffffff', .32], [-1.05, '#c98d3a', .22], [1.2, '#7fb2ec', .28]]) malla(geo('cil', .07, .09, h, 12), c, x, .67 + h / 2, .05, mw);
-      for (let i = 0; i < 3; i++) malla(geo('caja', .1, .26, .2), ['#c0263d', '#3f6fd8', '#2fbf71'][i], .72 + i * .12, .8, 0, mw);
-      const planta = (x) => { const pl = grupo(mw, x, 0, .05); malla(geo('cil', .26, .2, .5, 12), '#f4efe6', 0, .25, 0, pl); for (let k = 0; k < 7; k++) { const h = malla(geo('esf', .22, 8, 6), k % 2 ? '#2f8a55' : '#3fa86a', Math.cos(k) * .14, .65 + (k % 3) * .2, Math.sin(k * 1.7) * .14, pl); h.scale.set(.8, 1.3, .8); } };
-      poner(mw, .5, 7.55, -Math.PI / 2, .78, [.9, 3]);
+    { // Tele colgada en la pared, arriba de la chimenea
+      const tv = new THREE.Group(); malla(geo('caja', 2.5, 1.42, .08), '#16161c', 0, 0, 0, tv);
+      const pTV = document.createElement('canvas'); pTV.width = 256; pTV.height = 144; const xt = pTV.getContext('2d'); const gT = xt.createLinearGradient(0, 0, 256, 144); gT.addColorStop(0, '#1b1530'); gT.addColorStop(.5, '#3a2140'); gT.addColorStop(1, '#14223a'); xt.fillStyle = gT; xt.fillRect(0, 0, 256, 144);
+      for (let i = 0; i < 40; i++) { xt.fillStyle = `rgba(255,${180 + (i * 7) % 60},${120 + (i * 13) % 100},${.15 + (i % 5) * .08})`; xt.fillRect((i * 37) % 256, 60 + Math.sin(i) * 12, 18 + (i % 4) * 10, 2); }
+      malla(geo('plano', 2.4, 1.32), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pTV) }), 0, 0, .045, tv, false);
+      tv.position.set(-8.6, 2.95, -.93); S.add(tv);
     }
-    poner(crearObjeto('sofa'), -3.05, 7.4, Math.PI / 2, 1, [1.2, 2.8]);
-    { const mt = new THREE.Group(); malla(geo('caja', .9, .08, 1.5), '#8a5a32', 0, .45, 0, mt); for (const x of [-.38, .38]) for (const z of [-.65, .65]) malla(geo('caja', .07, .45, .07), '#5e3a1e', x, .22, z, mt); malla(geo('cil', .15, .1, .12, 12), '#ffffff', 0, .55, -.3, mt); for (let i = 0; i < 6; i++) malla(geo('esf', .05, 6, 4), '#fff8dc', Math.cos(i) * .07, .62, -.3 + Math.sin(i) * .07, mt); poner(mt, -1.35, 7.4, 0, 1, [.9, 1.5]); }
-    { // Mesa de centro de madera con libros y una vela
-      const mc = new THREE.Group(); malla(geo('caja', 1.8, .1, 1), '#8a5a32', 0, .5, 0, mc); malla(geo('caja', 1.6, .05, .85), '#6e4426', 0, .16, 0, mc);
-      for (const x of [-.8, .8]) for (const z of [-.42, .42]) malla(geo('caja', .08, .5, .08), '#5e3a1e', x, .25, z, mc);
-      for (let i = 0; i < 3; i++) malla(geo('caja', .45, .06, .32), ['#c0263d', '#f4efe6', '#3f6fd8'][i], -.45, .58 + i * .06, 0, mc);
-      malla(geo('cil', .08, .08, .18, 12), '#fff4c9', .45, .64, .1, mc); malla(geo('esf', .04, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffb84d }), .45, .76, .1, mc, false);
-      poner(mc, -6.6, 4.4, 0, 1, [1.8, 1]);
+    { // Dos sillones individuales a los lados de la chimenea (como en la foto)
+      const sillon = () => { const g = new THREE.Group(), tela = mat('#f1e7d6'), mad = mat('#b48a5a');
+        malla(geo('caja', 1, .22, .95), tela, 0, .55, 0, g); malla(geo('caja', 1.08, .1, 1), mad, 0, .42, 0, g);
+        const r = malla(geo('caja', .98, .95, .16), tela, 0, 1.08, -.42, g); r.rotation.x = -.12; malla(geo('caja', 1.06, .08, .2), mad, 0, 1.58, -.48, g);
+        for (const x of [-.5, .5]) { malla(geo('caja', .12, .32, .85), tela, x, .78, .02, g); malla(geo('caja', .14, .06, .88), mad, x, .96, .02, g); }
+        for (const x of [-.45, .45]) for (const z of [-.4, .4]) malla(geo('cil', .04, .03, .42, 6), mad, x, .21, z, g);
+        const coj = malla(geo('esf', .28, 10, 8), '#8f8a96', 0, .86, -.22, g); coj.scale.set(1.2, .8, .5);
+        return g; };
+      poner(sillon(), -10.05, 1.35, .45, 1, [1, 1]); poner(sillon(), -7.15, 1.35, -.45, 1, [1, 1]);
     }
-    for (const [x, z, s2] of [[-10.55, -1.25, .9], [-.4, .6, .85], [-.45, 5.75, .8]]) { const pl = new THREE.Group(); malla(geo('cil', .3, .24, .55, 12), '#c98d3a', 0, .27, 0, pl); for (let k = 0; k < 8; k++) { const h = malla(geo('esf', .25, 8, 6), k % 2 ? '#2f8a55' : '#3fa86a', Math.cos(k) * .17, .75 + (k % 3) * .22, Math.sin(k * 1.7) * .17, pl); h.scale.set(.8, 1.4, .8); } poner(pl, x, z, 0, s2, [.6, .6]); }
-    for (const [x, sc] of [[-9.3, .75], [-7.1, .75]]) { const c2 = crearObjeto('cuadro'); c2.position.set(x, 2.5, 8.75); c2.rotation.y = Math.PI; c2.scale.setScalar(sc); S.add(c2); }
+    { // Mesa de centro redonda de mármol
+      const mm = new THREE.Group(), tM = texCanvas(128, 128, (x) => { x.fillStyle = '#f2f2f0'; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(150,150,160,.45)'; x.lineWidth = 1.2; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(0, i * 16); x.bezierCurveTo(40, i * 16 + 20, 80, i * 16 - 18, 128, i * 16 + 8); x.stroke(); } });
+      malla(geo('cil', .85, .85, .09, 32), new THREE.MeshLambertMaterial({ map: tM }), 0, .48, 0, mm); malla(geo('cil', .12, .3, .44, 16), '#c9ced8', 0, .22, 0, mm); malla(geo('cil', .4, .45, .04, 20), '#c9ced8', 0, .02, 0, mm);
+      malla(geo('cil', .12, .09, .14, 12), '#ffffff', .25, .6, .1, mm); for (let i = 0; i < 5; i++) malla(geo('esf', .05, 6, 4), '#e0263d', .25 + Math.cos(i * 1.3) * .06, .7, .1 + Math.sin(i * 1.3) * .06, mm);
+      for (let i = 0; i < 2; i++) malla(geo('caja', .4, .05, .3), ['#22264a', '#c9a86a'][i], -.25, .55 + i * .05, -.1, mm);
+      poner(mm, -8.6, 3.6, 0, 1, [1.7, 1.7]);
+    }
+    { // Candil de cristales arriba de la mesa
+      const cd = grupo(S, -8.6, ALTO - .25, 3.6); malla(geo('cil', .015, .015, .5, 4), '#c9ced8', 0, -.1, 0, cd); malla(geo('toro', .45, .03, 6, 24), '#e8e8ee', 0, -.38, 0, cd).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; malla(geo('esf', .06, 6, 4), new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 160, emissive: 0x332a10 }), Math.cos(a) * .45, -.5 - (i % 3) * .06, Math.sin(a) * .45, cd, false); }
+      malla(geo('esf', .16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }), 0, -.45, 0, cd, false);
+    }
+    for (const [x, z, s2] of [[-.6, 8.4, .95], [-.4, .6, .85], [-6.3, 8.4, .8]]) { const pl = new THREE.Group(); malla(geo('cil', .3, .24, .55, 12), '#c98d3a', 0, .27, 0, pl); for (let k = 0; k < 8; k++) { const h = malla(geo('esf', .25, 8, 6), k % 2 ? '#2f8a55' : '#3fa86a', Math.cos(k) * .17, .75 + (k % 3) * .22, Math.sin(k * 1.7) * .17, pl); h.scale.set(.8, 1.4, .8); } poner(pl, x, z, 0, s2, [.6, .6]); }
+    for (const [x, sc] of [[-9.6, .7], [-7.6, .7]]) { const c2 = crearObjeto('cuadro'); c2.position.set(x, 2.6, 8.75); c2.rotation.y = Math.PI; c2.scale.setScalar(sc); S.add(c2); }
     for (const [x, z, c] of [[-10.35, 7.7, '#e0263d'], [-10.25, 8.55, '#3f6fd8'], [-6.2, -1.45, '#ffd34d']]) poner(MN.regalo(c, mat('#ffffff'), .55), x, z, x);
     poner(crearObjeto('lampara'), -10.3, 6.5, 0, 1, [.8, .8]);
     const calcetines = [];
