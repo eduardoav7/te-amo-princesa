@@ -2722,7 +2722,8 @@ const VIDA = (() => {
       const pi = malla(geo('cono', 3.1, 3.4, 4), '#8a2d2d', 0, 8.9, 0, torre); pi.rotation.y = Math.PI / 4;
       malla(geo('caja', .18, 1.6, .18), '#ffd34d', 0, 11.3, 0, torre); malla(geo('caja', .9, .18, .18), '#ffd34d', 0, 11.6, 0, torre);
       torre.position.set(IGL.x, 7, z2 - 2.2); S.add(torre);
-      for (const sx of [-1, 1]) { const t = malla(geo('caja', IGL.d + .6, .3, IGL.w / 2 + 1.4), '#8a2d2d', IGL.x + sx * (IGL.w / 4 + .25), 8.2, IZ, S); t.rotation.y = Math.PI / 2; t.rotation.x = 0; t.rotation.z = 0; t.rotation.order = 'YXZ'; t.rotation.x = sx * -.42; }
+      { const alto = 3, larg = Math.hypot(IGL.w / 2 + .6, alto), ang = Math.atan2(alto, IGL.w / 2 + .6); for (const sx of [-1, 1]) { const t = malla(geo('caja', larg, .3, IGL.d + .6), '#8a2d2d', IGL.x + sx * (IGL.w / 4 + .3), 7 + alto / 2, IZ, S); t.rotation.z = -sx * ang; }
+        const fr = new THREE.Shape(); fr.moveTo(-IGL.w / 2, 0); fr.lineTo(IGL.w / 2, 0); fr.lineTo(0, alto); fr.lineTo(-IGL.w / 2, 0); for (const sz of [-1, 1]) { const fa = new THREE.Mesh(new THREE.ShapeGeometry(fr), mat('#f4ede0', { doble: true })); fa.position.set(IGL.x, 7, IZ + sz * (IGL.d / 2 - .02)); S.add(fa); } }
       // rosetón de colores sobre la puerta
       const tR = texCanvas(256, 256, (c) => { const C = ['#e0263d', '#3f6fd8', '#ffd34d', '#2fbf71', '#c98bff']; for (let i = 0; i < 12; i++) { c.fillStyle = C[i % 5]; c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 120, i / 12 * 6.283, (i + 1) / 12 * 6.283); c.fill(); } c.fillStyle = '#ffffff'; c.beginPath(); c.arc(128, 128, 30, 0, 7); c.fill(); });
       const ros = new THREE.Mesh(geo('circ', 1.3, 32), new THREE.MeshBasicMaterial({ map: tR })); ros.position.set(IGL.x, 5.4, z2 + .22); S.add(ros);
