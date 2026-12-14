@@ -1382,7 +1382,7 @@ const VIDA = (() => {
     const idDe = (a) => Object.keys(AUTOS).find(k => AUTOS[k] === a);
 
     /* ================= ACCIONES ================= */
-    function soltar(a) { for (const t of a.timers || []) { clearTimeout(t); clearInterval(t); } a.timers = []; a.raiz.rotation.set(0, 0, 0); a.raiz.position.y = 0; a.base = null; }
+    function soltar(a) { for (const t of a.timers || []) { clearTimeout(t); clearInterval(t); } a.timers = []; a.raiz.rotation.set(0, 0, 0); a.raiz.position.y = 0; a.base = null; if (a.p) a.p.g.position.y = 0; }
     function hacer(quien, acc, actor) {
       const a = fam[quien]; if (!a) return; const m = a.m; soltar(a);
       const T = (f, ms) => { const id = setTimeout(f, ms); a.timers.push(id); return id; };
@@ -1390,7 +1390,7 @@ const VIDA = (() => {
       const aCasa = () => { a.raiz.rotation.set(0, 0, 0); a.raiz.position.y = 0; a.base = null; irA(a, m.casa[0], m.casa[1]); };
       const acompanar = (x, z, anim) => { if (actor === yo) irA(yo, x, z, () => M.accion(yo, anim || 'recoge', 2.4)); };
       if (acc === 'comer') {
-        if (a.p) { const [x, z, r] = m.silla; irA(a, x, z, () => { a.raiz.rotation.y = r; if (a.tipo === 'bebe') a.raiz.position.set(6, .95, 5.8); platoMesa.visible = true; a.base = 'come'; T(() => { platoMesa.visible = false; aCasa(); }, 4500); }); acompanar(6, 2.6, 'cocina'); }
+        if (a.p) { const [x, z, r] = m.silla; irA(a, x, z, () => { a.raiz.rotation.y = r; if (a.tipo === 'bebe') { a.raiz.position.set(6, .95, 5.8); a.base = 'come'; } else { const sx = x < 6 ? 4.3 : 7.7; sentarAComer(a, sx, z, r, SENT_NINA[m.id] || .3); } platoMesa.visible = !platilloMesa; T(() => { platoMesa.visible = false; a.p.g.position.y = 0; aCasa(); }, 7000); }); acompanar(6, 2.6, 'cocina'); }
         else { const x = a.tipo === 'gato' ? 9.2 : 10.2, z = 7.5; irA(a, x, z, () => { a.raiz.rotation.y = 0; M.particulas(a.tipo === 'gato' ? '🐟' : '🦴', V3(x, .8, z + .6), 4, .4); T(aCasa, 4000); }); acompanar(x - 1.4, z - 1.4); }
       } else if (acc === 'banar') {
         const [tx, tz] = TINA;
@@ -2203,9 +2203,9 @@ const VIDA = (() => {
       $('pista').innerHTML = `<b>${r.e} ${r.n}</b> · ${c.paso < r.ing.length ? `Ingrediente ${c.paso + 1} de ${r.ing.length}` : 'Ya casi…'} (los dos pueden ayudar)`;
       b.innerHTML = `<button class="pieza" data-x="salir"><span class="e">↩️</span><span class="n">Salir</span></button><button class="pieza" data-x="vista">${vistaBtn()}</button><button class="pieza grande" data-x="paso"><span class="e">${e}</span><span class="n">${n}</span></button>`;
     }
-    let platilloMesa = null;
+    let platilloMesa = null; const SENT_NINA = { n1: .56, n2: .6 };
     // Platos servidos en la mesa: uno para ti, otro para ella si está jugando, y uno por cada niña que esté en casa
-    const LUGAR_MESA = { lalito: [5.2, 3.65], brittani: [6.8, 3.65], n1: [4.75, 4.2], n2: [7.25, 4.2], n3: [6, 4.8] };
+    const LUGAR_MESA = { lalito: [5.2, 3.5], brittani: [6.8, 3.5], n1: [4.75, 4.2], n2: [7.25, 4.2], n3: [6, 4.8] };
     let firmaMesa = '';
     function quienesMesa() { const q = [M.PERFIL]; if (M.enLinea() && M.otro && M.otro.escena === 'vida') q.push(M.PERFIL === 'lalito' ? 'brittani' : 'lalito'); for (const id of ['n1', 'n2', 'n3']) if (fam[id] && (!(st()[id] || {}).lugar || (st()[id] || {}).lugar === 'casa')) q.push(id); return q; }
     function pintarMesa() {
@@ -2216,14 +2216,37 @@ const VIDA = (() => {
     }
     M.animar((t) => { if (platilloMesa && Math.floor(t * 2) % 4 === 0 && quienesMesa().join(',') !== firmaMesa) pintarMesa(); });
     pintarMesa();
+    // Tenedor con un bocado en la mano derecha (para comer sentados a la mesa)
+    function tenedorEn(av) {
+      if (!av.p || !av.p.brazoD) return null; if (av.p.tenedor) return av.p.tenedor;
+      const g = new THREE.Group(), metal = new THREE.MeshPhongMaterial({ color: '#d9dde4', shininess: 90 });
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .3, 6), metal)); g.children[0].position.y = .1;
+      for (const x of [-.03, 0, .03]) { const d = new THREE.Mesh(new THREE.BoxGeometry(.012, .09, .012), metal); d.position.set(x, .29, 0); g.add(d); }
+      const bocado = new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 8), new THREE.MeshLambertMaterial({ color: '#c8743a' })); bocado.position.set(0, .3, .02); g.add(bocado); g.userData.bocado = bocado;
+      g.position.set(0, -.5, .06); g.visible = false; av.p.brazoD.add(g); av.p.tenedor = g; return g;
+    }
+    // Comer sentado: el brazo baja al plato, toma un bocado, lo lleva a la boca y mastica
+    const suave = (x) => x * x * (3 - 2 * x);
+    M.animar(() => { for (const av of [yo, ...Object.values(fam), el]) { const p = av.p, tn = p && p.tenedor; if (!tn) continue; const comiendo = av.base === 'comeSentada' && !av.destino; tn.visible = comiendo; if (!comiendo) continue;
+      const c = (av.t * .075) % 1;   // un ciclo ≈ 2.2 s
+      const f = c < .25 ? suave(c / .25) : c < .5 ? 1 : c < .72 ? 1 - suave((c - .5) / .22) : 0;
+      p.piernaI.rotation.set(-1.45, 0, 0); p.piernaD.rotation.set(-1.45, 0, 0); p.cuerpo.position.y = 0; p.cuerpo.rotation.set(.06, 0, 0);
+      p.brazoD.rotation.set(-1.2 - f * 1.45, 0, -.35 - f * .5);
+      p.brazoI.rotation.set(-1.05, 0, .12);
+      tn.rotation.set(-.75 - f * .3, 0, -f * .5);
+      if (p.cabeza) p.cabeza.rotation.set(c >= .25 && c < .5 ? .02 + Math.abs(Math.sin(c * 75)) * .07 : .2 - f * .18, 0, 0);
+      tn.userData.bocado.visible = c >= .72 || c < .27; } });
+    let finCena = null;
+    function sentarAComer(av, x, z, ry, alto) { av.raiz.position.set(x, 0, z); av.raiz.rotation.y = ry; av.mirar = ry; av.base = 'comeSentada'; av.hasta = 0; av.p.g.position.y = alto; tenedorEn(av); }
     function cenarFamilia() {
+      if (ocupado === 'comer') return;
       const ninas = Object.values(fam).filter(a => a.p && (!(st()[a.m.id] || {}).lugar || (st()[a.m.id] || {}).lugar === 'casa'));
       for (const a of ninas) { cambiar(a.m.id, { hambre: 100, feliz: 30 }); hacer(a.m.id, 'comer', null); }
-      const [mx] = LUGAR_MESA[M.PERFIL] || [6]; ocupado = 'comer';
-      irA(yo, mx, 1.6, () => { yo.raiz.position.set(mx, 0, 2.62); yo.raiz.rotation.y = 0; yo.base = 'sentada'; yo.p.g.position.y = .2; M.accion(yo, 'come', 4.2);
-        setTimeout(() => { yo.base = null; yo.p.g.position.y = 0; yo.raiz.position.set(mx, 0, 1.6); if (ocupado === 'comer') ocupado = null; }, 4500); });
-      setTimeout(() => { if (ocupado === 'comer') { ocupado = null; yo.base = null; yo.p.g.position.y = 0; } }, 12000);
-      datos.poner('_mesa', { borrado: true }); M.sonar('campana'); M.aviso('🍽️ ¡Provecho, familia! 💞', 3000); M.particulas('💞', V3(6, 2.4, 4.2), 12, .5);
+      const [mx] = LUGAR_MESA[M.PERFIL] || [6]; ocupado = 'comer'; parar(yo); if (corriendo) ponerCorrer(false);
+      M.sonar('campana'); M.aviso('🍽️ ¡Provecho, familia! 💞', 3000);
+      const terminar = () => { clearTimeout(finCena); finCena = null; if (yo.base === 'comeSentada') { yo.base = null; yo.p.g.position.y = 0; yo.raiz.position.set(mx, 0, 1.6); } if (ocupado === 'comer') ocupado = null; datos.poner('_mesa', { borrado: true }); M.particulas('💞', V3(6, 2.4, 4.2), 12, .5); M.aviso('😋 ¡Qué rico estuvo!', 2200); };
+      irA(yo, mx, 1.6, () => { if (ocupado !== 'comer') return; sentarAComer(yo, mx, 2.8, 0, .3); M.sonar('pop'); finCena = setTimeout(terminar, 7000); });
+      finCena = setTimeout(terminar, 16000);
       M.presencia({ vida: { acc: 'cena' } });
     }
 
@@ -2529,7 +2552,7 @@ const VIDA = (() => {
           for (const a of Object.values(AUTOS)) if (a.conductor === M.otro.perfil) a.conductor = null;
           if (m.pos[4] === 0) { el.raiz.visible = false; el.enViaje = true; }
           else { if (el.enViaje) { el.raiz.position.set(x, 0, z); } el.enViaje = false; el.raiz.visible = true; const d = Math.hypot(x - el.raiz.position.x, z - el.raiz.position.z); if (d > 8) { el.raiz.position.set(x, 0, z); el.destino = null; } else if (d > .05) M.caminar(el, x, z, null, r); else el.raiz.rotation.y = r;
-            if (m.pos[5]) { el.base = 'sentada'; el.p.g.position.y = -.1; } else if (el.base === 'sentada') { el.base = null; el.p.g.position.y = 0; } }
+            if (m.pos[5] === 2) { if (el.base !== 'comeSentada') sentarAComer(el, x, z, r, .3); } else if (m.pos[5]) { el.base = 'sentada'; el.p.g.position.y = -.1; } else if (el.base === 'sentada' || el.base === 'comeSentada') { el.base = null; el.p.g.position.y = 0; } }
         }
       }
       if (!m.vida) return; const { q, acc, auto } = m.vida;
@@ -2548,7 +2571,7 @@ const VIDA = (() => {
       if (t - tPos < .2) return; tPos = t;
       let msg, k;
       if (manejando) { const a = manejando; msg = [0, 0, 0, [idDe(a), +a.x.toFixed(2), +a.z.toFixed(2), +a.ang.toFixed(3)]]; k = msg[3].join(','); }
-      else { const p = yo.raiz.position; msg = [+p.x.toFixed(2), +p.z.toFixed(2), +yo.raiz.rotation.y.toFixed(2), 0, yo.raiz.visible ? 1 : 0, yo.base === 'sentada' ? 1 : 0]; k = msg.join(','); }
+      else { const p = yo.raiz.position; msg = [+p.x.toFixed(2), +p.z.toFixed(2), +yo.raiz.rotation.y.toFixed(2), 0, yo.raiz.visible ? 1 : 0, yo.base === 'sentada' ? 1 : yo.base === 'comeSentada' ? 2 : 0]; k = msg.join(','); }
       if (k !== ultPos || t - tLat > 2) { ultPos = k; tLat = t; M.presencia({ pos: msg }); }
     });
 
@@ -2638,7 +2661,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
