@@ -27,9 +27,9 @@ const VIDA = (() => {
     { meta: '🐶 Vayan al refugio del pueblo a adoptar a su perrito', fam: [] },
     { meta: '🐱 Ahora adopten a su gatito en el refugio', fam: ['perro'] },
     { meta: '🤰 ¡A Brittybee le duele la panza! Llévenla al hospital en el carro', fam: ['perro', 'gato'], parto: 'n1' },
-    { meta: '👶 Cuiden a Annelise. En 3 días del juego va a crecer…', fam: ['perro', 'gato', 'n1'], crece: true },
+    { meta: '👶 Cuiden a Annelise. Cuando cumpla 10 días del juego va a caminar…', fam: ['perro', 'gato', 'n1'], crece: true },
     { meta: '🤰 ¡Otra vez le duele la panza a Brittybee! Al hospital', fam: ['perro', 'gato', 'n1'], parto: 'n2' },
-    { meta: '👶 Cuiden a Angeline. En 3 días del juego va a crecer…', fam: ['perro', 'gato', 'n1', 'n2'], crece: true },
+    { meta: '👶 Cuiden a Angeline. Cuando cumpla 10 días del juego va a caminar…', fam: ['perro', 'gato', 'n1', 'n2'], crece: true },
     { meta: '🤰 ¡Ya viene la tercera! Lleven a Brittybee al hospital', fam: ['perro', 'gato', 'n1', 'n2'], parto: 'n3' },
     { meta: '💞 La familia está completa. ¡A vivir la vida!', fam: ['perro', 'gato', 'n1', 'n2', 'n3'] },
   ];
@@ -3048,7 +3048,7 @@ const VIDA = (() => {
     M.animar(() => {
       const e = etapa(), h = HISTORIA[e]; if (!h || !h.crece) return;
       const t0 = (st()._historia || {}).t || Date.now();
-      if (Date.now() - t0 > CICLO * 3) { datos.poner('_historia', { e: e + 1, t: Date.now() }); M.aviso(e + 1 === 4 ? '🤰 ¡Brittybee va a tener otra bebé!' : '🤰 ¡Ya viene la tercera!', 4500); M.sonar('campana'); }
+      if (Date.now() - t0 > CICLO * 10) { datos.poner('_historia', { e: e + 1, t: Date.now() }); M.aviso(e + 1 === 4 ? '🤰 ¡Brittybee va a tener otra bebé!' : '🤰 ¡Ya viene la tercera!', 4500); M.sonar('campana'); }
     });
     // Para pruebas y para no esperar: tocar la meta 5 veces seguidas avanza la historia (secreto de Lalito)
     let toquesMeta = 0, tMeta = 0;
