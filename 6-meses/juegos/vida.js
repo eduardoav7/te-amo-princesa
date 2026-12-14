@@ -395,7 +395,31 @@ const VIDA = (() => {
       const est = new THREE.Mesh(geo('plano', 10, 3), mat('#7d8292')); est.rotation.x = -Math.PI / 2; est.position.set(t.x, .02, CALLE_Z + 4.6 + 1.5); S.add(est); pisos.push(est);
     }
     // Patio del kínder
-    { const k = TIENDA.kinder; const res = new THREE.Group(); malla(geo('caja', .8, 2.2, .8), '#ff8fb8', 0, 1.1, 0, res); const r = malla(geo('caja', .9, .1, 3.4), '#ffd34d', 0, 1.2, 1.6, res); r.rotation.x = -.6; res.position.set(k.x + 9, 0, FRENTE_Z - 1); S.add(res); bloquear(k.x + 8.4, FRENTE_Z - 1.6, k.x + 9.6, FRENTE_Z + 1.6, .2); }
+    const columpios = [];
+    {
+      const k = TIENDA.kinder, px = k.x + 11.5, pz = FRENTE_Z + 1.5, g = new THREE.Group(); g.position.set(px, 0, pz); S.add(g);
+      // Piso de hule para que no se lastimen
+      const hule = new THREE.Mesh(geo('plano', 7.5, 6), mat('#8fd3a8')); hule.rotation.x = -Math.PI / 2; hule.position.set(.6, .035, -1); g.add(hule);
+      // Resbaladilla: torre con techito, barandales, escalera atrás y la rampa hacia el frente
+      const T = grupo(g, -1.2, 0, 0), ALTO_P = 1.5;
+      for (const x of [-.6, .6]) for (const z of [-.6, .6]) malla(geo('cil', .07, .07, 2.6, 10), '#3f6fd8', x, 1.3, z, T);
+      malla(geo('caja', 1.35, .12, 1.35), '#ffd34d', 0, ALTO_P, 0, T);
+      const techo = malla(geo('cono', 1.15, .7, 4), '#ff6fa6', 0, 2.95, 0, T); techo.rotation.y = Math.PI / 4;
+      for (const x of [-.6, .6]) { malla(geo('caja', .06, .06, 1.2), '#ff8fb8', x, ALTO_P + .55, 0, T); malla(geo('caja', .06, .5, .06), '#ff8fb8', x, ALTO_P + .3, 0, T); }
+      const esc = grupo(T, 0, 0, .65); for (const x of [-.32, .32]) { const r = malla(geo('caja', .07, 1.9, .07), '#ff8fb8', x, .85, .35, esc); r.rotation.x = .3; }
+      for (let i = 0; i < 5; i++) malla(geo('cil', .035, .035, .64, 8), '#ffffff', 0, .25 + i * .3, .55 - i * .09, esc).rotation.z = Math.PI / 2;
+      const ram = grupo(T, 0, ALTO_P, -.68), largo = 2.9, ang = Math.atan2(ALTO_P - .25, 2.4); ram.rotation.x = -ang;
+      malla(geo('caja', .72, .06, largo), '#ffd34d', 0, 0, -largo / 2, ram); for (const x of [-.38, .38]) malla(geo('caja', .06, .2, largo), '#ff9d2e', x, .1, -largo / 2, ram);
+      const fin = malla(geo('caja', .72, .06, .5), '#ffd34d', 0, .25, -3.1, T); fin.position.y = .25;
+      // Columpios
+      const C = grupo(g, 2.6, 0, -.6);
+      for (const x of [-1.5, 1.5]) for (const z of [-.6, .6]) { const p = malla(geo('cil', .07, .07, 2.8, 8), '#ff6fa6', x, 1.3, z * .55, C); p.rotation.x = -z * .45; }
+      malla(geo('cil', .08, .08, 3.2, 10), '#3f6fd8', 0, 2.6, 0, C).rotation.z = Math.PI / 2;
+      for (const x of [-.7, .7]) { const sw = grupo(C, x, 2.6, 0); for (const z of [-.22, .22]) malla(geo('cil', .015, .015, 1.9, 4), '#9aa0ad', 0, -.95, z, sw); malla(geo('caja', .32, .05, .55), x < 0 ? '#ffd34d' : '#7fd6a8', 0, -1.9, 0, sw); columpios.push(sw); }
+      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      bloquear(px - 2.1, pz - 3.9, px - .3, pz + 1.5, .2); bloquear(px + .9, pz - 1.3, px + 4.4, pz + .1, .1);
+    }
+    M.animar((t) => { columpios.forEach((sw, i) => { sw.rotation.x = Math.sin(t * 1.6 + i * 1.7) * .35; }); });
     const copos = M.nieve(700, 80, 20, V3(0, 0, 0));
     M.animar(() => { const t = M.cam.target; copos.position.set(t.x, 0, t.z); });
 
@@ -1739,6 +1763,88 @@ const VIDA = (() => {
       else { Object.assign(M.cam, { min: 3, max: 22, dist: copi ? 14 : 9, pmin: .12, pmax: 1.25 }); M.cam.pitch = copi ? .33 : .42; M.camera.fov = FOV0; }
       M.camera.updateProjectionMatrix(); $('mVista').textContent = vistaDentro ? '🎥' : '🧑‍✈️';
     }
+    /* ---------- La radio del carro: villancicos (de dominio público, tocados aquí mismo) y el audio de sus videos ---------- */
+    // Cada canción: [nombre, tempo, notas [nota, tiempos], bajos por compás [nota, tiempos del compás]]
+    const N = (s) => s.trim().split(/\s+/).map(x => { const [n, d] = x.split(':'); return [n, +d]; });
+    const VILLANCICOS = [
+      ['Jingle Bells 🔔', 160, N(`E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2
+        E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4`), 4, N('C3 C3 C3 C3 F3 C3 G2 G2 C3 C3 C3 C3 F3 C3 G2 C3')],
+      ['Noche de paz ⭐', 96, N(`G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+        A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1.5 G4:.5 E4:1 G4:1.5 F4:.5 D4:1 C4:6`), 3, N('C3 C3 C3 C3 G2 G2 C3 C3 F3 F3 C3 C3 F3 F3 C3 C3 G2 G2 C3 C3 C3 G2 C3 C3')],
+      ['Les deseamos feliz Navidad 🎁', 168, N(`G4:1 C5:1 C5:.5 D5:.5 C5:.5 B4:.5 A4:1 A4:1 A4:1 D5:1 D5:.5 E5:.5 D5:.5 C5:.5 B4:1 G4:1 G4:1 E5:1 E5:.5 F5:.5 E5:.5 D5:.5 C5:1 A4:1 G4:.5 G4:.5 A4:1 D5:1 B4:1 C5:3`), 3, N('C3 C3 F3 D3 G2 E3 A2 F2 G2 C3')],
+      ['Adornen los pasillos 🎀', 138, N(`G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2
+        G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2
+        D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2
+        G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2`), 4, N('C3 C3 G2 C3 C3 C3 G2 C3 G2 C3 G2 G2 C3 C3 F2 C3')],
+    ];
+    const hz = (n) => { if (n === 'R') return 0; const m = /^([A-G])(#?)(\d)$/.exec(n); const st = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0) + (+m[3] + 1) * 12; return 440 * Math.pow(2, (st - 69) / 12); };
+    let acR = null;
+    const audioCtx = () => { if (!acR) acR = new (window.AudioContext || window.webkitAudioContext)(); if (acR.state === 'suspended') acR.resume(); return acR; };
+    // Toca una canción desde 'desde' segundos; regresa una función para callarla
+    function tocarVillancico(c, desde, alTerminar) {
+      const ac = audioCtx(), [, bpm, notas, compas, bajos] = c, b = 60 / bpm, t0 = ac.currentTime + .05 - desde, out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination);
+      const fuentes = [];
+      const nota = (f, ini, dur, tipo, vol, decae) => {
+        if (!f || ini + dur < ac.currentTime) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.value = f;
+        const s = Math.max(ini, ac.currentTime); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + .02);
+        g.gain.exponentialRampToValueAtTime(.001, s + (decae ? Math.min(dur, decae) : dur * .95)); o.connect(g); g.connect(out); o.start(s); o.stop(s + dur + .05); fuentes.push(o);
+      };
+      let t = 0;
+      for (const [n, d] of notas) { const f = hz(n), ini = t0 + t * b; nota(f, ini, d * b, 'triangle', .5); nota(f * 2, ini, d * b, 'sine', .12, .4); t += d; }   // melodía y un brillito de campana
+      bajos.forEach(([n], i) => { const ini = t0 + i * compas * b; for (let k = 0; k < compas; k++) nota(hz(n) * (k % 2 ? 1.5 : 1), ini + k * b, b * .9, 'sine', k ? .16 : .26); });
+      const fin = t0 + t * b - ac.currentTime;
+      const tm = setTimeout(alTerminar, Math.max(200, fin * 1000 + 600));
+      return () => { clearTimeout(tm); for (const o of fuentes) try { o.stop(); } catch (e) {} out.disconnect(); };
+    }
+    const VIDEOS_RADIO = PELIS.filter(p => p[0] !== 'anim');
+    const ESTACIONES = { villancicos: '🎄 Villancicos', videos: '💞 Nuestros videos' };
+    const radio = { key: '', parar: null };
+    const enQueCarro = () => manejando ? idDe(manejando) : copi ? idDe(copi) : null;
+    function pararRadio() { if (radio.parar) radio.parar(); radio.parar = null; radio.key = ''; }
+    function cancionDe(R) { return R.est === 'villancicos' ? VILLANCICOS[R.pista % VILLANCICOS.length][0] : (VIDEOS_RADIO[R.pista % VIDEOS_RADIO.length] || [])[1]; }
+    function siguientePista(id) { const R = st()['_radio_' + id] || {}; if (R.est) datos.poner('_radio_' + id, { est: R.est, pista: (R.pista || 0) + 1, inicio: Date.now() }); }
+    function sonarRadio(id, R) {
+      pararRadio(); radio.key = id + R.est + R.pista + R.inicio; const desde = Math.max(0, (Date.now() - (R.inicio || Date.now())) / 1000);
+      const yoMando = () => { const a = AUTOS[id]; return manejando === a || (copi === a && !a.conductor); };
+      const acabo = () => { if (radio.key === id + R.est + R.pista + R.inicio && yoMando()) siguientePista(id); };
+      if (R.est === 'villancicos') radio.parar = tocarVillancico(VILLANCICOS[R.pista % VILLANCICOS.length], desde, acabo);
+      else {
+        const v = VIDEOS_RADIO[R.pista % VIDEOS_RADIO.length]; const au = new Audio(V5 + v[0] + '.mp4'); au.volume = .85;
+        au.addEventListener('loadedmetadata', () => { if (desde < au.duration - 1) au.currentTime = desde; }, { once: true });
+        au.onended = acabo; au.play().catch(() => M.aviso('🎵 Toca el botón 🎵 para escuchar la música', 2500));
+        radio.parar = () => { au.pause(); au.src = ''; };
+      }
+      M.aviso(`🎵 ${cancionDe(R)}`, 2200);
+    }
+    // Quien va en el carro escucha la misma estación (se guarda por carro, así los dos oyen lo mismo)
+    let tRad = -9;
+    M.animar((t) => {
+      if (t - tRad < .5) return; tRad = t;
+      const id = enQueCarro(), R = id && st()['_radio_' + id];
+      if (!id || !R || !R.est) { if (radio.parar) pararRadio(); }
+      else if (radio.key !== id + R.est + R.pista + R.inicio) sonarRadio(id, R);
+      // Notitas que salen de los carros con música (las ve todo el mundo)
+      for (const [aid, a] of Object.entries(AUTOS)) { const r = st()['_radio_' + aid]; if (r && r.est && (a.conductor || a.copiloto) && Math.random() < .5) M.particulas(Math.random() < .5 ? '🎵' : '🎶', V3(a.x, 3, a.z), 1, .5); }
+    });
+    // El panel de la radio
+    const radioOps = document.createElement('div'); radioOps.hidden = true;
+    radioOps.style.cssText = 'position:absolute;left:84px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);display:flex;flex-direction:column;gap:6px;z-index:40;padding:8px;border-radius:18px;background:rgba(34,38,74,.4);backdrop-filter:blur(4px)';
+    $('manejo').appendChild(radioOps);
+    function pintarRadio() {
+      const id = enQueCarro(); if (!id) { radioOps.hidden = true; return; } const R = st()['_radio_' + id] || {};
+      const ops = [['villancicos', ESTACIONES.villancicos], ['videos', ESTACIONES.videos], ['sig', '⏭️ Siguiente canción'], ['off', '🔇 Apagar']];
+      radioOps.innerHTML = `<div style="font:800 12px var(--font);color:#fff;text-align:center">${R.est ? '🎵 ' + cancionDe(R) : '📻 Radio apagada'}</div>` + ops.map(([k, n]) => `<button data-k="${k}" class="ctx" style="position:static;min-width:0;font-size:13px;padding:7px 12px${R.est === k ? ';outline:3px solid #ffd34d' : ''}">${n}</button>`).join('');
+    }
+    radioOps.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); audioCtx(); M.sonar('pop');
+      const id = enQueCarro(); if (!id) return; const k = b.dataset.k, R = st()['_radio_' + id] || {};
+      if (k === 'off') datos.poner('_radio_' + id, { est: null });
+      else if (k === 'sig') siguientePista(id);
+      else datos.poner('_radio_' + id, { est: k, pista: R.est === k ? (R.pista || 0) : 0, inicio: Date.now() });
+      radio.key = ''; setTimeout(pintarRadio, 80);
+    };
+    $('mRadio').onclick = (e) => { e.stopPropagation(); audioCtx(); M.sonar('pop'); radioOps.hidden = !radioOps.hidden; if (!radioOps.hidden) pintarRadio(); };
+    M.animar(() => { if (!enQueCarro() && !radioOps.hidden) radioOps.hidden = true; });
 
     /* ================= ACCIONES ================= */
     function soltar(a) { for (const t of a.timers || []) { clearTimeout(t); clearInterval(t); } a.timers = []; a.raiz.rotation.set(0, 0, 0); a.raiz.position.y = 0; a.base = null; if (a.p) a.p.g.position.y = 0; }

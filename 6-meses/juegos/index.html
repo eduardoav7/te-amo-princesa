@@ -137,6 +137,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #14462c; fon
 #mFreno { right: 112px; width: 92px; height: 78px; } #mAcel { right: 22px; width: 72px; height: 124px; }
 .flecha.on, .pedal.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 #mFreno.on { background: linear-gradient(#ff7b7b, #c0263d); } #mAcel.on { background: linear-gradient(#6be89a, #1f8a4c); }
+#mRadio { position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 186px); width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,255,255,.92); box-shadow: 0 3px 0 var(--ink); font-size: 22px; }
 #mVista { position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,255,255,.92); box-shadow: 0 3px 0 var(--ink); font-size: 22px; }
 body.copiloto #mIzq, body.copiloto #mDer, body.copiloto #mFreno, body.copiloto #mAcel { display: none; }
 body.manejando .ctx { bottom: calc(env(safe-area-inset-bottom, 0px) + 160px); } body.manejando .ctx.b { bottom: calc(env(safe-area-inset-bottom, 0px) + 226px); }
@@ -186,7 +187,7 @@ body.vida #abajo { left: 140px; right: 150px; background: rgba(15,20,40,.55); bo
     <div id="manejo" hidden>
       <button id="mIzq" class="flecha" aria-label="Izquierda">◀</button><button id="mDer" class="flecha" aria-label="Derecha">▶</button>
       <button id="mFreno" class="pedal" aria-label="Freno"><i></i><small>FRENO</small></button><button id="mAcel" class="pedal" aria-label="Acelerador"><i></i><small>ACELERAR</small></button>
-      <button id="mVista" aria-label="Cambiar cámara">🎥</button>
+      <button id="mVista" aria-label="Cambiar cámara">🎥</button><button id="mRadio" aria-label="Radio">🎵</button>
     </div>
     <div id="tienda" hidden></div>
   </div>

@@ -166,11 +166,12 @@ const M = (() => {
       if (a.destino) {
         const d = V3(a.destino.x - a.raiz.position.x, 0, a.destino.z - a.raiz.position.z), L = d.length();
         if (L < .08) { a.raiz.position.x = a.destino.x; a.raiz.position.z = a.destino.z; const fin = a.destino.fin; a.destino = null; if (a.destino === null && a.mirar !== undefined) a.raiz.rotation.y = a.mirar; if (fin) fin(); }
-        else { d.normalize(); a.raiz.position.addScaledVector(d, Math.min(L, a.vel * dt)); a.raiz.rotation.y = Math.atan2(d.x, d.z); }
+        else { d.normalize(); a.raiz.position.addScaledVector(d, Math.min(L, a.vel * dt)); let dr = Math.atan2(d.x, d.z) - a.raiz.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.raiz.rotation.y += dr * Math.min(1, dt * 14); }
       }
       if (!a.p) { const h = a.raiz.children[0]; if (h) h.position.y = a.destino ? Math.abs(Math.sin(a.t * 1.4)) * .12 : Math.max(0, Math.sin(a.t * .5)) * .02; continue; }
+      const P = a.p, partes = [P.piernaI, P.piernaD, P.brazoI, P.brazoD, P.cuerpo, P.cabeza].filter(Boolean), antes = partes.map(o => [o.rotation.x, o.rotation.y, o.rotation.z]), yAntes = P.cuerpo.position.y;
       let e = a.destino ? (a.carga ? 'lleva' : 'camina') : (reloj < a.hasta ? a.estado : (a.base || 'quieta'));
-      if (e === 'quieta') { animarPersona(a.p, 'saluda', 0); a.p.brazoD.rotation.set(0, 0, -.14); a.p.cuerpo.position.y = Math.sin(a.t * .3) * .01; }
+      if (e === 'quieta') { animarPersona(a.p, 'saluda', 0); a.p.brazoD.rotation.set(Math.sin(a.t * .21) * .05, 0, -.14); a.p.brazoI.rotation.x = -Math.sin(a.t * .21) * .05; a.p.cuerpo.position.y = Math.sin(a.t * .35) * .018; a.p.cuerpo.rotation.z = Math.sin(a.t * .17) * .025; if (a.p.cabeza) { a.p.cabeza.rotation.y = Math.sin(a.t * .11) * .35 * Math.max(0, Math.sin(a.t * .05)); a.p.cabeza.rotation.x = Math.sin(a.t * .23) * .04; } }
       else if (e === 'corre') {   // correr: pasos más largos, brazos doblados y el cuerpo inclinado
         animarPersona(a.p, 'camina', a.t);
         const p = a.p, sn = Math.sin(a.t);
@@ -179,6 +180,11 @@ const M = (() => {
       }
       else animarPersona(a.p, e, a.t);
       if (e !== 'corre' && a.p.cuerpo.rotation.x) a.p.cuerpo.rotation.x = 0;
+      if (e === 'camina' || e === 'lleva') { P.cuerpo.rotation.z = Math.sin(a.t) * .04; P.cuerpo.position.y += Math.abs(Math.sin(a.t)) * .05; }
+      // Mezcla suave con la postura anterior (ya no cambia de golpe)
+      const k = Math.min(1, dt * (e === 'corre' ? 18 : 13));
+      partes.forEach((o, i) => { const [x, y, z] = antes[i]; o.rotation.set(x + (o.rotation.x - x) * k, y + (o.rotation.y - y) * k, z + (o.rotation.z - z) * k); });
+      P.cuerpo.position.y = yAntes + (P.cuerpo.position.y - yAntes) * Math.min(1, k * 1.3);
     }
   }
   function accion(a, estado, seg = 1.6) { a.estado = estado; a.hasta = reloj + seg; }
