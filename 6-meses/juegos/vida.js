@@ -475,7 +475,7 @@ const VIDA = (() => {
     for (let k = 0; k < 4; k++) { const l = MN.serieLuces(14, 5.4, .35); l.position.set(-8.3 + k * 5.5, A2 + .05, CASA.z2 + .35); S.add(l); M.animar(l.userData.anim); }
     const corona = MN.corona(); corona.position.set(-4.9, 3.35, CASA.z2 + .45); corona.scale.setScalar(.55); S.add(corona);
     // Muebles
-    const poner = (o, x, z, ry = 0, esc = 1, caja) => { o.position.set(x, o.position.y || 0, z); o.rotation.y = ry; o.scale.multiplyScalar(esc); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); S.add(o); if (caja) bloquear(x - caja[0] / 2, z - caja[1] / 2, x + caja[0] / 2, z + caja[1] / 2, .35); return o; };
+    const poner = (o, x, z, ry = 0, esc = 1, caja) => { o.position.set(x, o.position.y || 0, z); o.rotation.y = ry; o.scale.multiplyScalar(esc); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); S.add(o); if (caja) bloquear(x - caja[0] / 2, z - caja[1] / 2, x + caja[0] / 2, z + caja[1] / 2, .2); return o; };
     poner(crearObjeto('alfombra'), -6.6, 4.4, 0, 1.4);
     poner(crearObjeto('sofa'), -8.2, 7.7, Math.PI, 1.1, [3, 1.2]); poner(crearObjeto('sofa'), -9.9, 4.2, Math.PI / 2, 1, [1.2, 2.8]);
     const ch = poner(MN.chimenea(), -8.6, -1.5, 0, 1.15, [2.8, .9]); M.animar(ch.userData.anim);
@@ -591,12 +591,12 @@ const VIDA = (() => {
     const tCine = texCanvas(512, 256, () => { }); const cvC = tCine.image;
     { const mar = malla(geo('caja', 6.4, 3.4, .12), '#111116', W(7), 2.15, Zu(-8.78), S); const pant = new THREE.Mesh(geo('plano', 6, 3), new THREE.MeshBasicMaterial({ map: tCine })); pant.position.set(W(7), 2.15, Zu(-8.7)); S.add(pant);
       for (const x of [3.6, 10.4]) { const b = malla(geo('caja', .6, 1.6, .5), '#1b1b22', W(x), .8, Zu(-8.5), S); malla(geo('cil', .18, .18, .04, 16), '#3b3f4d', W(x), 1.1, Zu(-8.24), S).rotation.x = Math.PI / 2; malla(geo('cil', .12, .12, .04, 16), '#3b3f4d', W(x), .55, Zu(-8.24), S).rotation.x = Math.PI / 2; bloquear(W(x) - .3, Zu(-8.75), W(x) + .3, Zu(-8.25), .2); }
-      for (const z of [-4.6, -1.9]) poner(crearObjeto('sofa'), W(7), Zu(z), Math.PI, 1.15, [3.2, 1.1]);
+      for (const z of [-5.2, -2.7]) poner(crearObjeto('sofa'), W(7.7), Zu(z), Math.PI, 1.15, [3.2, 1.1]);
       const palo = new THREE.Group(); malla(geo('caja', .7, 1, .6), '#c0263d', 0, .5, 0, palo); malla(geo('caja', .62, .7, .52), mat('#fff4c9', { op: .55 }), 0, 1.35, 0, palo); malla(geo('caja', .72, .1, .62), '#c0263d', 0, 1.75, 0, palo); for (let i = 0; i < 10; i++) malla(geo('esf', .07, 6, 4), '#fff8dc', (i % 4) * .12 - .18, 1.06 + Math.floor(i / 4) * .1, ((i * 3) % 4) * .1 - .15, palo); poner(palo, W(10.3), Zu(-.9), 0, 1, [.7, .6]);
       for (let i = 0; i < 10; i++) malla(geo('esf', .06, 6, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff8fb8 : 0x7fb2ec }), W(3.3 + i * .82), ALTO - .12, Zu(-.3), S, false);
       const pos = crearObjeto('cuadro'); pos.position.set(W(10.82), 2.1, Zu(-4)); pos.rotation.y = -Math.PI / 2; S.add(pos); }
     // Asientos del cine y la banca de la recámara (para sentarse)
-    for (const z of [-4.6, -1.9]) for (const dx of [-.8, .8]) BANCAS.push({ x: W(7 + dx), z: Zu(z) - .12, ry: Math.PI, y: .08, cine: true });
+    for (const z of [-5.2, -2.7]) for (const dx of [-.8, .8]) BANCAS.push({ x: W(7.7 + dx), z: Zu(z) - .12, ry: Math.PI, y: .08, cine: true });
     // Recámara principal (cama matrimonial) y su baño grande
     const CAMA_P = [W(.15), Zu(6)];
     poner(crearObjeto('cama'), CAMA_P[0], CAMA_P[1], Math.PI / 2, 1.55, [4.3, 3.1]);
@@ -1089,7 +1089,7 @@ const VIDA = (() => {
     // Descansar en la cama matrimonial
     function descansar() {
       parar(yo); ocupado = 'sentado'; sentado = { x: CAMA_P[0] + 1.1, z: CAMA_P[1], ry: Math.PI / 2, cama: true };
-      irA(yo, CAMA_P[0] + 2.6, CAMA_P[1], () => {
+      irA(yo, CAMA_P[0] + 3.1, CAMA_P[1], () => {
         if (!sentado || !sentado.cama) return;
         yo.raiz.rotation.order = 'YXZ'; yo.raiz.rotation.set(-Math.PI / 2, Math.PI / 2, 0); yo.raiz.position.set(CAMA_P[0] + .4, 1.05, CAMA_P[1] - .4);
         const iv = setInterval(() => { if (!sentado || !sentado.cama) { clearInterval(iv); return; } M.particulas('💤', V3(CAMA_P[0] - .6, 2, CAMA_P[1] - .4), 1, .4); }, 900);
@@ -1240,8 +1240,9 @@ const VIDA = (() => {
     function levantarse() {
       const b = sentado; sentado = null; if (ocupado === 'sentado') ocupado = null;
       yo.base = null; yo.p.g.position.y = 0; parar(yo);
-      if (b && b.cama) { yo.raiz.rotation.set(0, Math.PI / 2, 0); yo.raiz.position.set(CAMA_P[0] + 2.6, 0, CAMA_P[1]); return; }
-      if (b) yo.raiz.position.set(b.x + Math.sin(b.ry) * .9, 0, b.z + Math.cos(b.ry) * .9);
+      if (b && b.cama) { yo.raiz.rotation.order = 'XYZ'; yo.raiz.rotation.set(0, Math.PI / 2, 0); yo.raiz.position.set(CAMA_P[0] + 3.1, 0, CAMA_P[1]); }
+      else if (b) yo.raiz.position.set(b.x + Math.sin(b.ry) * .9, 0, b.z + Math.cos(b.ry) * .9);
+      const p = yo.raiz.position; if (!puntoLibre(p.x, p.z)) { const c = cercano(p.x, p.z); if (c) p.set(GX0 + (c[0] + .5) * CEL, 0, GZ0 + (c[1] + .5) * CEL); }
     }
     // Pasajeros (niñas, mascotas o el otro) que van en cada carro
     const pasajeros = (autoId) => Object.values(fam).filter(a => (st()[a.m.id] || {}).lugar === 'carro:' + autoId);
@@ -2296,7 +2297,7 @@ const VIDA = (() => {
       if (Math.hypot(p.x - ESC_ABAJO[0], p.z - ESC_ABAJO[1]) < 2.4) op.push(['⬆️', 'Subir al segundo piso', subirPiso]);
       if (Math.hypot(p.x - ESC_ARRIBA[0], p.z - ESC_ARRIBA[1]) < 2.4) op.push(['⬇️', 'Bajar a la planta baja', bajarPiso]);
       for (const b of BANCAS) if (Math.hypot(p.x - b.x, p.z - b.z) < (b.cine ? 1.4 : 2.1)) { op.push(b.cine ? ['🍿', 'Sentarme a ver la película', () => sentarse(b)] : ['🪑', 'Sentarme en la banca', () => sentarse(b)]); break; }
-      if (Math.hypot(p.x - CAMA_P[0] - 2.2, p.z - CAMA_P[1]) < 2.4) op.push(['😴', 'Descansar en la cama', descansar]);
+      if (Math.hypot(p.x - CAMA_P[0] - 2.6, p.z - CAMA_P[1]) < 2.6) op.push(['😴', 'Descansar en la cama', descansar]);
       if (Math.hypot(p.x - 5.6, p.z + 6.8) < 2.4) op.push(['🧺', 'Lavar la ropa', lavarRopa]);
       const coc = st()._cocina;
       if (coc && !coc.borrado && Math.hypot(p.x - frente(ESTUFA)[0], p.z - ESTUFA[1]) < 3.2) { const r = RECETAS.find(x => x.id === coc.r); op.push(['👩‍🍳', `Cocinar ${r.n.toLowerCase()} juntos`, modoCocina]); }
