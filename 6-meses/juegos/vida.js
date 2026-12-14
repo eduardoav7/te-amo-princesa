@@ -2598,7 +2598,13 @@ const VIDA = (() => {
     npc(GENTE.boutique(), BX + 6, BZ + 3.2, Math.PI, 'Vendedora');
 
     /* ----- La ropa que trae puesta cada quien ----- */
-    const ROPA_EL = { c: [['Sudadera negra', '#2a2a33', 0], ['Sudadera gris', '#8a8f99', 35], ['Sudadera azul marino', '#22305a', 35], ['Suéter rojo navideño', '#c0263d', 45], ['Suéter verde pino', '#1f6b42', 45], ['Sudadera blanca', '#f4f1ea', 35]], gorro: [['Gorro navideño', 'nav', 25], ['Gorra negra', 'gorra', 30], ['Sin gorro', 'nada', 0]] };
+    const ROPA_EL = {
+      c: [['Sudadera negra', '#2a2a33', 0], ['Sudadera gris', '#8a8f99', 35], ['Sudadera azul marino', '#22305a', 35], ['Suéter rojo navideño', '#c0263d', 45], ['Suéter verde pino', '#1f6b42', 45], ['Sudadera blanca', '#f4f1ea', 35], ['Sudadera vino', '#6b1d2b', 35], ['Sudadera beige', '#d8c3a0', 35], ['Hoodie café', '#6e4426', 40], ['Sudadera mostaza', '#d9a32b', 40], ['Sudadera azul cielo', '#7fb2ec', 40], ['Sudadera lila (combina con ella)', '#c3a6f2', 45]],
+      p: [['Jeans azul', '#2f5d95', 0], ['Jeans negro', '#1d1d24', 30], ['Jeans claro', '#7aa3d6', 30], ['Pantalón caqui', '#c2a878', 30], ['Pants gris', '#8a8f99', 25], ['Pantalón café', '#5a3a22', 30]],
+      z: [['Tenis blancos', '#ffffff', 0], ['Tenis negros', '#1b1b22', 35], ['Tenis rojos', '#d7263d', 35], ['Botas cafés', '#6e4426', 40], ['Tenis azules', '#3f6fd8', 35]],
+      acc: [['Sin bufanda', 'nada', 0], ['Bufanda roja', '#d7263d', 20], ['Bufanda verde', '#2f8a55', 20], ['Bufanda gris', '#8a8f99', 20], ['Bufanda rosa (como la de ella)', '#ff8fb8', 25]],
+      gorro: [['Gorro navideño', 'nav', 25], ['Gorra negra', 'gorra', 30], ['Gorro de lana', 'lana', 25], ['Gorro de reno', 'reno', 35], ['Sin gorro', 'nada', 0]] };
+    const ROPA_EL0 = { c: '#2a2a33', gorro: 'nav', p: '#2f5d95', z: '#ffffff', acc: 'nada' };
     const ROPA_NINAS = [['Rosa', '#ff6f91'], ['Azul', '#7fb2ec'], ['Amarillo', '#ffe08a'], ['Lila', '#c98bff'], ['Rojo navideño', '#d7263d'], ['Verde', '#2fbf71'], ['Blanco', '#ffffff']];
     const ROPA_ELLA0 = { top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' };
     function vestir(perfil) {
@@ -2611,11 +2617,16 @@ const VIDA = (() => {
         nuevo.g.traverse(o => { if (o.isMesh) o.castShadow = true; });
         nuevo.cuerpo.add(panza); if (a === yo && primera) nuevo.g.visible = false;
       } else {
-        const r = Object.assign({ c: '#2a2a33', gorro: 'nav' }, st()._ropa_lalito || {});
-        try { localStorage.setItem('n6-ropa-lalito', JSON.stringify({ c: r.c, gorro: r.gorro })); } catch (e) { }
+        const r = Object.assign(ROPA_EL0, st()._ropa_lalito || {});
+        try { localStorage.setItem('n6-ropa-lalito', JSON.stringify(r)); } catch (e) { }
+        for (const pg of [a.p.piernaI, a.p.piernaD]) pg.traverse(m => { if (!m.isMesh) return; if (m.geometry.type === 'CylinderGeometry') m.material = mat(r.p); else if (m.geometry.type === 'SphereGeometry') m.material = mat(r.z); });
+        if (a.p.bufanda) { a.p.bufanda.parent.remove(a.p.bufanda); a.p.bufanda = null; }
+        if (r.acc && r.acc !== 'nada') { const cb = a.p.cabeza, b = grupo(cb.parent, cb.position.x, cb.position.y - .02, cb.position.z); const an = malla(geo('toro', .3, .09, 10, 22), r.acc, 0, 0, 0, b); an.rotation.x = Math.PI / 2; const ti = malla(geo('caja', .16, .42, .07), r.acc, .14, -.2, .28, b); ti.rotation.z = .15; for (let k = 0; k < 3; k++) malla(geo('caja', .17, .03, .075), '#ffffff', .14 - k * .01, -.05 - k * .12, .28, b); a.p.bufanda = b; }
         a.p.torso.material = mat(r.c); for (const b of [a.p.brazoI, a.p.brazoD]) b.children[0].material = mat(r.c);
         if (a.p.gorro) { a.p.cabeza.remove(a.p.gorro); a.p.gorro = null; }
         if (r.gorro === 'nav') a.p.gorro = M.gorroNavidad(a.p.cabeza);
+        else if (r.gorro === 'lana') { const g = grupo(a.p.cabeza, 0, .74, 0); malla(geo('esf', .56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#8a8f99', 0, 0, 0, g); malla(geo('toro', .52, .07, 8, 24), '#6e737c', 0, .02, 0, g).rotation.x = Math.PI / 2; malla(geo('esf', .14, 10, 8), '#ffffff', 0, .56, 0, g); a.p.gorro = g; }
+        else if (r.gorro === 'reno') { const g = grupo(a.p.cabeza, 0, .74, 0); malla(geo('esf', .56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#8a5a32', 0, 0, 0, g); for (const sx of [-1, 1]) { const cu = grupo(g, sx * .3, .42, 0); cu.rotation.z = sx * -.35; malla(geo('cil', .055, .07, .62, 8), '#b07a3e', 0, .3, 0, cu); for (const [y, l] of [[.36, .26], [.52, .2]]) { const r = malla(geo('cil', .04, .05, l, 6), '#b07a3e', sx * l * .4, y, 0, cu); r.rotation.z = sx * -1.0; } malla(geo('esf', .1, 8, 6), '#8a5a32', sx * .2, .05, 0, g).scale.set(.6, 1, .4); } malla(geo('esf', .1, 10, 8), '#e0263d', 0, -.25, .55, g); a.p.gorro = g; }
         else if (r.gorro === 'gorra') { const g = grupo(a.p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); const v = malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g); v.rotation.x = -.1; a.p.gorro = g; }
       }
     }
@@ -2627,8 +2638,8 @@ const VIDA = (() => {
         const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {});
         html = ROPA_CATS.map(([cat, n]) => `<p style="margin:10px 0 4px;font-weight:900">${n}</p><div class="lista">${ROPA[cat].map(it => `<button data-cat="${cat}" data-id="${it.id}" style="${r[cat] === it.id ? 'border-color:var(--rojo);background:#fff0f4' : ''}"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${it.c || '#eee'};border:2px solid var(--ink)"></span><b>${it.n}</b><small>${r[cat] === it.id ? '✓ Puesto' : it.precio ? '$' + it.precio : 'Gratis'}</small></button>`).join('')}</div>`).join('');
       } else if (quien === 'el') {
-        const r = Object.assign({ c: '#2a2a33', gorro: 'nav' }, st()._ropa_lalito || {});
-        html = [['c', '🧥 Sudaderas'], ['gorro', '🧢 Gorros']].map(([cat, n]) => `<p style="margin:10px 0 4px;font-weight:900">${n}</p><div class="lista">${ROPA_EL[cat].map(([nn, v, pr]) => `<button data-cat="${cat}" data-id="${v}" data-p="${pr}" style="${r[cat] === v ? 'border-color:var(--rojo);background:#fff0f4' : ''}"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${cat === 'c' ? v : '#fff'};border:2px solid var(--ink)">${cat === 'gorro' ? (v === 'nav' ? '🎅' : v === 'gorra' ? '🧢' : '✖️') : ''}</span><b>${nn}</b><small>${r[cat] === v ? '✓ Puesto' : pr ? '$' + pr : 'Gratis'}</small></button>`).join('')}</div>`).join('');
+        const r = Object.assign(ROPA_EL0, st()._ropa_lalito || {});
+        html = [['c', '🧥 Sudaderas'], ['p', '👖 Pantalones'], ['z', '👟 Tenis'], ['acc', '🧣 Bufandas'], ['gorro', '🧢 Gorros']].map(([cat, n]) => `<p style="margin:10px 0 4px;font-weight:900">${n}</p><div class="lista">${ROPA_EL[cat].map(([nn, v, pr]) => `<button data-cat="${cat}" data-id="${v}" data-p="${pr}" style="${r[cat] === v ? 'border-color:var(--rojo);background:#fff0f4' : ''}"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${cat !== 'gorro' && v !== 'nada' ? v : '#fff'};border:2px solid var(--ink)">${cat === 'gorro' ? ({ nav: '🎅', gorra: '🧢', lana: '🧶', reno: '🦌' }[v] || '✖️') : v === 'nada' ? '✖️' : ''}</span><b>${nn}</b><small>${r[cat] === v ? '✓ Puesto' : pr ? '$' + pr : 'Gratis'}</small></button>`).join('')}</div>`).join('');
       } else {
         const r = st()._ropaNinas || {}, ninas = Object.values(fam).filter(a => a.p);
         html = ninas.length ? ninas.map(a => `<p style="margin:10px 0 4px;font-weight:900">${nombre(a.m.id)}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${ROPA_NINAS.map(([nn, c]) => `<button data-nina="${a.m.id}" data-id="${c}" title="${nn}" style="width:44px;height:44px;border-radius:50%;background:${c};border:3px solid ${(r[a.m.id] || a.m.o.ropa) === c ? 'var(--ink)' : '#d9dde4'};box-shadow:${(r[a.m.id] || a.m.o.ropa) === c ? '0 0 0 3px var(--oro)' : 'none'}"></button>`).join('')}</div>`).join('') + '<p style="font-size:12px;color:#5d6186">Cada cambio cuesta $30</p>' : '<p>Todavía no tienen niñas 💞</p>';
@@ -2638,7 +2649,7 @@ const VIDA = (() => {
       p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
         const cat = b.dataset.cat, id = b.dataset.id;
         if (quien === 'ella') { const it = ROPA[cat].find(x => x.id === id), r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); if (r[cat] === id) return; if (it.precio && !gastar({ dinero: -it.precio })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_brittani', r); }
-        else { const pr = +b.dataset.p, r = Object.assign({ c: '#2a2a33', gorro: 'nav' }, st()._ropa_lalito || {}); if (r[cat] === id) return; if (pr && !gastar({ dinero: -pr })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_lalito', r); }
+        else { const pr = +b.dataset.p, r = Object.assign(ROPA_EL0, st()._ropa_lalito || {}); if (r[cat] === id) return; if (pr && !gastar({ dinero: -pr })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_lalito', r); }
         progreso('ropa'); M.sonar('listo'); M.particulas('✨', (quien === 'ella' ? brittani : (M.PERFIL === 'lalito' ? yo : el)).raiz.position.clone().setY(2), 10, .4); panelRopa(quien);
       });
       p.querySelectorAll('[data-nina]').forEach(b => b.onclick = () => { if (!gastar({ dinero: -30 })) { M.aviso('No alcanza el dinero 😅'); return; } datos.poner('_ropaNinas', Object.assign({}, st()._ropaNinas || {}, { [b.dataset.nina]: b.dataset.id })); M.sonar('listo'); panelRopa(quien); });
@@ -3228,7 +3239,7 @@ const VIDA = (() => {
       const p = yo.raiz.position;
       if (adentro) {
         const I = INTERIOR[adentro].c;
-        if (adentro === 'ropa') { for (const [id, x, z, n] of PERCHAS) if (Math.hypot(p.x - x, p.z - z) < 2.6) op.push(['👗', n.replace(/^\S+ /, 'Ver ropa '), () => panelRopa(id)]); }
+        if (adentro === 'ropa') { for (const [id, x, z, n] of PERCHAS) if (Math.hypot(p.x - x, p.z - z) < 2.6) op.push([n.split(' ')[0], n.replace(/^\S+ /, 'Ver ropa '), () => panelRopa(id)]); }
         else if (adentro === 'refugio') {
           for (const m of mascotasRef) if (m.w.visible && Math.hypot(p.x - m.x, p.z - m.z) < 1.8) {
             const puede = (m.tipo === 'perro' && e === 0) || (m.tipo === 'gato' && e === 1);
