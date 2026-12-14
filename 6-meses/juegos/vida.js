@@ -62,11 +62,11 @@ const VIDA = (() => {
   const INV_N = { platos: 'platos de comida', ingredientes: 'despensa', leche: 'leche', panales: 'pañales', croquetas: 'croquetas', pescados: 'pescados' };
   /* ---------- Los perritos y gatitos del refugio ---------- */
   const PERROS = [
-    { id: 'cafe', n: 'Cafecito', d: 'grandote, café y muy juguetón', esc: 1, o: { c: '#a8743a', cab: '#a8743a', hocico: '#f4e0c0', orejas: 'perro', oreja: '#6e4426', colaArriba: true } },
-    { id: 'dalmata', n: 'Dálmata', d: 'blanquito con manchitas negras', esc: .95, o: { c: '#ffffff', cab: '#ffffff', hocico: '#ffffff', orejas: 'perro', oreja: '#22264a', manchas: '#22264a', colaArriba: true } },
-    { id: 'negro', n: 'Labrador', d: 'negro, tranquilo y cariñoso', esc: 1, o: { c: '#2b2b33', cab: '#2b2b33', hocico: '#3b3b44', orejas: 'perro', oreja: '#1b1b22', colaArriba: true } },
-    { id: 'dorado', n: 'Golden', d: 'peludito, dorado y muy dulce', esc: 1, o: { c: '#e8b55a', cab: '#e8b55a', hocico: '#f4d9a8', orejas: 'perro', oreja: '#c98d3a', colaArriba: true } },
-    { id: 'chiqui', n: 'Chihuahua', d: 'chiquito pero valiente', esc: .6, o: { c: '#f4e0c0', cab: '#f4e0c0', hocico: '#fff4e2', orejas: 'gato', colaArriba: true } },
+    { id: 'cafe', n: 'Cafecito', d: 'grandote, café y muy juguetón', esc: 1, o: { c: '#b07a3e', cab: '#b07a3e', hocico: '#f7e6cc', orejas: 'perro', oreja: '#7a4a28', colaArriba: true, panuelo: '#e0263d' } },
+    { id: 'dalmata', n: 'Dálmata', d: 'blanquito con manchitas negras', esc: .95, o: { c: '#ffffff', cab: '#ffffff', hocico: '#ffffff', orejas: 'perro', oreja: '#22264a', orejaIn: '#ffd1e6', ceja: '#22264a', manchas: '#22264a', colaArriba: true, panuelo: '#3f6fd8' } },
+    { id: 'negro', n: 'Labrador', d: 'negro, tranquilo y cariñoso', esc: 1, o: { c: '#33323b', cab: '#33323b', hocico: '#4a4954', orejas: 'perro', oreja: '#24232b', orejaIn: '#4a4954', ceja: '#c98d5a', colaArriba: true, panuelo: '#ffd34d' } },
+    { id: 'dorado', n: 'Golden', d: 'peludito, dorado y muy dulce', esc: 1, o: { c: '#eab865', cab: '#eab865', hocico: '#f7dfb4', orejas: 'perro', oreja: '#cf8f3e', colaArriba: true, peludo: true, panuelo: '#2fbf71' } },
+    { id: 'chiqui', n: 'Chihuahua', d: 'chiquito pero valiente', esc: .62, o: { c: '#f1d6ad', cab: '#f1d6ad', hocico: '#fff4e2', orejas: 'gato', colaArriba: true, mechon: false, panuelo: '#ff6fa6' } },
   ];
   const GATOS = [
     { id: 'tuxedo', n: 'Michi tuxedo', d: 'negrito con calcetines blancos', esc: 1, o: { c: '#3b3240', cab: '#3b3240', hocico: '#ffffff', orejas: 'gato', colaLarga: true, colaArriba: true, manchas: '#ffffff', pata: '#ffffff' } },
@@ -2082,6 +2082,7 @@ const VIDA = (() => {
       const o = Object.assign({}, look.o);
       if (cu && cu.c) { o.c = cu.c; if (look.id !== 'siames') { o.cab = cu.c; if (o.pata && look.id !== 'tuxedo') o.pata = cu.c; } }
       if (cu && 'm' in cu) o.manchas = cu.m || undefined;
+      if (cu && cu.col) delete o.panuelo;   // si ya trae su collar, sin pañuelo
       const g = MN.cuadrupedo(Object.assign(o, { tierno: true, perro: tipo === 'perro', esc: (tipo === 'perro' ? .65 * 1.25 : .55 * 1.15) * look.esc }));
       if (cu && cu.col) { const c = malla(geo('toro', .2, .045, 8, 18), mat(cu.col, { brillo: 80 }), .36, .72, 0, g); c.rotation.y = Math.PI / 2; c.rotation.x = .35; malla(geo('esf', .05, 8, 6), mat('#ffd34d', { brillo: 120 }), .5, .58, 0, g); }
       return g;

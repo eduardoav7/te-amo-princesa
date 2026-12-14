@@ -65,17 +65,31 @@ const MN = (() => {
     g.userData.patas = patas;
     const cab = grupo(g, .42, .92, 0);
     const h = malla(geo('esf', 1, 20, 16), o.cab || c, 0, 0, 0, cab); h.scale.set(.3, .28, .31);
-    const hoc = malla(geo('esf', 1, 14, 10), o.hocico || o.cab || c, .21, -.08, 0, cab); hoc.scale.set(gato ? .1 : .14, gato ? .08 : .1, gato ? .13 : .15);
-    malla(geo('esf', gato ? .03 : .045, 10, 8), mat(gato ? '#ff8fb8' : '#2b1f33', { brillo: 120 }), gato ? .3 : .35, gato ? -.04 : -.03, 0, cab);
+    let hoc;
+    if (gato) { hoc = malla(geo('esf', 1, 14, 10), o.hocico || o.cab || c, .21, -.08, 0, cab); hoc.scale.set(.1, .08, .13); }
+    else {
+      h.scale.set(.31, .29, .33);
+      for (const z of [-.065, .065]) { const b = malla(geo('esf', 1, 14, 10), o.hocico || o.cab || c, .24, -.09, z, cab); b.scale.set(.1, .085, .085); }
+      const bar = malla(geo('esf', 1, 12, 8), o.hocico || o.cab || c, .22, -.15, 0, cab); bar.scale.set(.07, .05, .07);
+      const son = malla(geo('toro', .035, .008, 6, 12, Math.PI), '#3b2a2a', .315, -.12, 0, cab, false); son.rotation.y = Math.PI / 2; son.rotation.z = Math.PI;
+      for (const z of [-1, 1]) { const ce = malla(geo('esf', 1, 8, 6), o.ceja || o.hocico || '#f4e0c0', .235, .15, z * .1, cab, false); ce.scale.set(.02, .018, .035); }
+      if (o.mechon !== false) for (let i = 0; i < 3; i++) { const m = malla(geo('esf', .06, 10, 8), o.cab || c, .02 + i * .05, .26 - i * .015, (i - 1) * .05, cab); m.scale.y = .8; }
+      // pecho esponjadito
+      for (let i = 0; i < 4; i++) { const f = malla(geo('esf', .085, 10, 8), o.hocico || c, .3, .58 - i * .06, (i % 2 ? .05 : -.05), g); f.scale.x = .7; }
+      if (o.peludo) for (let i = 0; i < 9; i++) { const f = malla(geo('esf', .11, 10, 8), c, -.3 + (i % 5) * .13, .68 + (i > 4 ? .05 : 0), (i % 2 ? .12 : -.12) * (i > 4 ? .3 : 1), g); f.scale.y = .7; }
+      // pañuelito al cuello
+      if (o.panuelo) { const pa = grupo(g, .3, .7, 0); const t = malla(geo('cono', .16, .2, 3), o.panuelo, .06, -.08, 0, pa); t.rotation.z = Math.PI; t.rotation.y = Math.PI / 2; t.scale.set(1, 1, .35); const b = malla(geo('toro', .17, .03, 6, 16), o.panuelo, 0, 0, 0, pa); b.rotation.y = Math.PI / 2; b.rotation.x = .4; }
+    }
+    const nar = malla(geo('esf', gato ? .03 : .05, 12, 8), mat(gato ? '#ff8fb8' : '#2b1f33', { brillo: 140 }), gato ? .3 : .33, gato ? -.04 : -.045, 0, cab); if (!gato) { nar.scale.set(.8, .75, 1.1); malla(geo('esf', .014, 6, 4), '#ffffff', .365, -.028, .01, cab, false); }
     for (const z of [-.12, .12]) { const e = malla(geo('esf', .068, 14, 10), mat('#1b1622', { brillo: 140 }), .24, .05, z, cab); e.scale.set(.6, 1.12, 1); malla(geo('esf', .024, 8, 6), '#ffffff', .285, .095, z - .018, cab, false); malla(geo('esf', .011, 6, 4), '#ffffff', .29, .02, z + .02, cab, false); }
     for (const z of [-.19, .19]) { const m = malla(geo('esf', .055, 10, 8), mat('#ff9fbf', { op: .7 }), .2, -.07, z, cab, false); m.scale.set(.4, .6, 1); }
-    if (!gato) { const l = malla(geo('esf', 1, 10, 8), '#ff6f91', .3, -.17, .02, cab); l.scale.set(.05, .028, .045); }
+    if (!gato) { const l = malla(geo('esf', 1, 10, 8), '#ff6f91', .29, -.18, .02, cab); l.scale.set(.045, .03, .04); }
     else for (const s2 of [-1, 1]) for (const k of [-1, 1]) { const b = malla(geo('caja', .008, .008, .22), '#ffffff', .29, -.08 + k * .025, s2 * .17, cab, false); b.rotation.x = k * .12; b.rotation.y = s2 * .25; }
     for (const z of [-1, 1]) {
-      if (o.orejas === 'gato') { const e = malla(geo('cono', .1, .2, 4), o.cab || c, -.03, .27, z * .15, cab); e.rotation.x = z * .3; const i = malla(geo('cono', .055, .12, 4), '#ffb3cf', -.005, .25, z * .15, cab, false); i.rotation.x = z * .3; }
-      else { const og = grupo(cab, -.02, .17, z * .26); const e = malla(geo('esf', 1, 12, 10), o.oreja || o.cab || c, 0, -.1, 0, og); e.scale.set(.1, .2, .06); og.rotation.x = z * .3; }
+      if (o.orejas === 'gato') { const e = malla(geo('cono', gato ? .1 : .13, gato ? .2 : .26, 4), o.cab || c, -.03, gato ? .27 : .3, z * (gato ? .15 : .17), cab); e.rotation.x = z * (gato ? .3 : .5); const i = malla(geo('cono', .055, .12, 4), '#ffb3cf', -.005, .25, z * .15, cab, false); i.rotation.x = z * .3; }
+      else { const og = grupo(cab, -.02, .17, z * .27); const e = malla(geo('esf', 1, 14, 10), o.oreja || o.cab || c, 0, -.12, 0, og); e.scale.set(.11, .22, .06); const ei = malla(geo('esf', 1, 10, 8), o.orejaIn || o.hocico || '#f4d9c0', .015, -.13, -z * .02, og, false); ei.scale.set(.07, .16, .03); og.rotation.x = -z * .5; og.rotation.z = -.1; g.userData.orejas = (g.userData.orejas || []).concat(og); }
     }
-    const t = grupo(g, -.4, .6, 0); malla(geo('cil', .035, .05, o.colaLarga ? .5 : .24, 8), o.colaC || c, 0, o.colaLarga ? .25 : .12, 0, t); if (!o.colaLarga) malla(geo('esf', .065, 8, 6), o.colaC || c, 0, .25, 0, t);
+    const t = grupo(g, -.4, .6, 0); malla(geo('cil', .035, .05, o.colaLarga ? .5 : .24, 8), o.colaC || c, 0, o.colaLarga ? .25 : .12, 0, t); if (!o.colaLarga) { const pc = malla(geo('esf', o.peludo ? .11 : .075, 10, 8), o.colaC || c, 0, .26, 0, t); pc.scale.set(.85, 1.25, .85); malla(geo('esf', .04, 8, 6), o.hocico || c, 0, .36, 0, t, false); }
     t.rotation.z = o.colaArriba ? (o.colaLarga ? .35 : .7) : 2.4; g.userData.cola = t;
     g.userData.cabeza = cab; g.userData.tierno = gato ? 'gato' : 'perro';
     g.scale.setScalar(o.esc || 1);
