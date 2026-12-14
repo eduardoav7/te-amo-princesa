@@ -1211,7 +1211,7 @@ const VIDA = (() => {
 
     /* ================= ESTADO COMPARTIDO ================= */
     let sel = null;
-    const datos = M.compartido('vida4', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
+    const datos = M.compartido('vida5', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
     const etapa = () => (st()._historia && st()._historia.e) || 0;
     const inv = () => Object.assign({}, INV0, (st()._inv || {}).v || {});
