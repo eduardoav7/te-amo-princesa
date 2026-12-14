@@ -146,7 +146,7 @@ const M = (() => {
       sg.quaternion.setFromUnitVectors(Y, d.normalize());
       if (k) malla(geo('esf', rad(k / N), 18, 12), '#d7263d', a.x, a.y, a.z, g);
     }
-    malla(geo('esf', .1, 14, 12), '#ffffff', P2.x + .02, P2.y - .07, P2.z, g);
+    { const t = P2.clone().sub(P1).normalize(), bp = P2.clone().addScaledVector(t, .13); bp.y -= .05; malla(geo('esf', .1, 14, 12), '#ffffff', bp.x, bp.y, bp.z, g); }   // la borla cuelga separada de la punta
     return g;
   }
   // Acomoda el gorrito de Brittybee (el de su ropa) a la misma altura
