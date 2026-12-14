@@ -217,7 +217,7 @@ const VIDA = (() => {
     const tNieve = texCanvas(256, 256, (x) => { x.fillStyle = '#f2f6fd'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(200,215,240,.35)' : 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, Math.random() * 3, 0, 7); x.fill(); } }, [40, 30]);
 
     /* ================= EL MUNDO ================= */
-    const suelo = new THREE.Mesh(geo('plano', 340, 170), new THREE.MeshLambertMaterial({ map: tNieve })); suelo.rotation.x = -Math.PI / 2; suelo.position.set(70, -.01, 8); suelo.receiveShadow = true; S.add(suelo); pisos.push(suelo);
+    const suelo = new THREE.Mesh(geo('plano', 340, 170), new THREE.MeshLambertMaterial({ map: tNieve, depthWrite: false })); suelo.renderOrder = -1; suelo.rotation.x = -Math.PI / 2; suelo.position.set(70, -.01, 8); suelo.receiveShadow = true; S.add(suelo); pisos.push(suelo);
     const calle = new THREE.Mesh(geo('plano', 240, 6), mat('#5d6170')); calle.rotation.x = -Math.PI / 2; calle.position.set(105, .015, CALLE_Z); calle.receiveShadow = true; S.add(calle); pisos.push(calle);
     for (let i = 0; i <= 88; i++) malla(geo('caja', 1.6, .02, .18), '#ffffff', -8 + i * 2.6, .03, CALLE_Z, S, false);
     // El camino privado a la casa, entre dos filas de árboles
@@ -361,7 +361,7 @@ const VIDA = (() => {
         let mats = mDentro;
         if (mFuera) { mats = [mDentro, mDentro, mat('#6e4426'), mDentro, mDentro, mDentro]; mats[horiz ? (ext > 0 ? 4 : 5) : (ext > 0 ? 0 : 1)] = typeof mFuera === 'function' ? mFuera(largo, alto) : mFuera; }
         const w = new THREE.Mesh(geo('caja', horiz ? largo : e, alto, horiz ? e : largo), mats); w.position.set(horiz ? x1 + m : x1, y1 + alto / 2, horiz ? z1 : z1 + m); w.castShadow = true; w.receiveShadow = true; S.add(w); muros.push(w);
-        if (y1 === 0) { if (horiz) bloquear(x1 + a, z1, x1 + b, z1); else bloquear(x1, z1 + a, x1, z1 + b); }
+        if (y1 === 0) { if (horiz) bloquear(x1 + a, z1, x1 + b, z1, .3); else bloquear(x1, z1 + a, x1, z1 + b, .3); }
         paredesCasa.push(w);
         if (y1 === 0 && alto > 1) malla(geo('caja', horiz ? largo : e + .06, .22, horiz ? e + .06 : largo), '#5e3a1e', w.position.x, .11, w.position.z, S);
       }
@@ -541,7 +541,7 @@ const VIDA = (() => {
     muro(W(5), Zu(3), W(5), Zu(9), [{ a: .6, b: 2.4, tipo: 'puerta', hoja: -1.2, color: '#ffffff' }], azulado, banoV, 1);
     piso(W(-11), Zu(-9), W(-2), Zu(0), tMadera('#e3c3a0', '#d8b691', [3, 3])); piso(W(-2), Zu(-9), W(3), Zu(0), tAzulejo('#ffffff', '#ddd3c2', [3, 5]));
     piso(W(3), Zu(-9), W(11), Zu(0), tPapel('#5a1f2e', '#4d1a27', [4, 4], 'puntos')); piso(W(-11), Zu(0), W(11), Zu(3), tMadera('#b98557', '#ad7a4e', [6, 1]));
-    piso(W(-11), Zu(3), W(-2), Zu(9), tMadera('#b98557', '#ad7a4e', [3, 2])); piso(W(-2), Zu(3), W(5), Zu(9), tMadera('#c99566', '#bd8a5c', [3, 2])); piso(W(5), Zu(3), W(11), Zu(9), tAzulejo('#eaf4ee', '#cfe2d6', [4, 4]));
+    { const tD = tMadera('#b98557', '#ad7a4e', [3, 2]); piso(W(-11), Zu(3), W(-2), Zu(7.05), tD); piso(W(-11), Zu(7.05), W(-10.6), Zu(8.75), tD); piso(W(-4.6), Zu(7.05), W(-2), Zu(8.75), tD); piso(W(-11), Zu(8.75), W(-2), Zu(9), tD); } piso(W(-2), Zu(3), W(5), Zu(9), tMadera('#c99566', '#bd8a5c', [3, 2])); piso(W(5), Zu(3), W(11), Zu(9), tAzulejo('#eaf4ee', '#cfe2d6', [4, 4]));
     { const t2 = new THREE.Mesh(geo('plano', 22, 18), new THREE.MeshLambertMaterial({ map: tMadera('#d9b98a', '#cfae7e', [4, 3]) })); t2.rotation.x = Math.PI / 2; t2.position.set(UX, ALTO, UZ); S.add(t2);
       const t3 = malla(geo('caja', 23, .4, 19), '#5b3a22', UX, ALTO + .2, UZ, S, false);
       for (const z of [-5, -1.5, 3, 6.5]) malla(geo('caja', 22, .26, .3), '#6e4426', UX, ALTO - .13, Zu(z), S, false); }
@@ -550,9 +550,12 @@ const VIDA = (() => {
     // Bajada de la escalera (con barandal) en el descanso
     const ESC_ARRIBA = [W(-3.8), Zu(7.85)];
     { const hx1 = W(-10.6), hx2 = W(-4.6), hz1 = Zu(7.05), hz2 = Zu(8.75);
-      const tH = texCanvas(256, 64, (x) => { const g = x.createLinearGradient(256, 0, 0, 0); g.addColorStop(0, '#8a5a30'); g.addColorStop(1, '#120a05'); x.fillStyle = g; x.fillRect(0, 0, 256, 64); x.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 12; i++) x.fillRect(256 - i * 21, 0, 3, 64); });
-      const hueco = new THREE.Mesh(geo('plano', hx2 - hx1, hz2 - hz1), new THREE.MeshBasicMaterial({ map: tH })); hueco.rotation.x = -Math.PI / 2; hueco.position.set((hx1 + hx2) / 2, .045, (hz1 + hz2) / 2); S.add(hueco);
-      for (let k = 0; k < 3; k++) malla(geo('caja', .5, .06, hz2 - hz1), '#9a6235', hx2 - .25 - k * .5, .05 - k * .015, (hz1 + hz2) / 2, S, false);
+      // El cubo de la escalera: los escalones bajan de verdad hacia la planta baja
+      const pozo = new THREE.Mesh(geo('caja', hx2 - hx1, ALTO, hz2 - hz1), new THREE.MeshLambertMaterial({ map: tMadera('#cfae7e', '#c4a272', [2, 2]), side: THREE.BackSide })); pozo.position.set((hx1 + hx2) / 2, -ALTO / 2, (hz1 + hz2) / 2); S.add(pozo);
+      const nE = 12, runE = (hx2 - hx1) / nE, mE2 = new THREE.MeshLambertMaterial({ map: tMadera('#a8703c', '#9a6535', [1, 1]) });
+      for (let k = 0; k < nE; k++) { const top = -(k + 1) * ALTO / nE + .02, alto = top + ALTO + .05, x = hx2 - (k + .5) * runE; malla(geo('caja', runE, alto, hz2 - hz1 - .02), mE2, x, top - alto / 2, (hz1 + hz2) / 2, S, false); malla(geo('caja', runE + .03, .05, hz2 - hz1), '#6e4426', x, top, (hz1 + hz2) / 2, S, false); }
+      barra(S, [hx2, .95 - .15, hz2 - .12], [hx1, .95 - ALTO, hz2 - .12], .08, mat('#6e4426'));
+      const luzE = new THREE.PointLight(0xffe2b8, .5, 7, 1.5); luzE.position.set((hx1 + hx2) / 2, -1.5, (hz1 + hz2) / 2); S.add(luzE);
       for (let i = 0; i <= 12; i++) malla(geo('caja', .07, .95, .07), '#5e3a1e', hx1 + i * (hx2 - hx1) / 12, .5, hz1 - .05, S);
       malla(geo('caja', hx2 - hx1 + .1, .1, .12), '#6e4426', (hx1 + hx2) / 2, 1, hz1 - .05, S); malla(geo('caja', .12, 1.05, hz2 - hz1), '#6e4426', hx1 - .05, .52, (hz1 + hz2) / 2, S);
       malla(geo('caja', .14, 1.15, .14), '#5e3a1e', hx2 + .05, .58, hz1 - .05, S);
@@ -2195,7 +2198,11 @@ const VIDA = (() => {
       p.querySelector('.cerrar').onclick = () => { p.hidden = true; };
       p.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const m = MISIONES.find(x => x.id === b.dataset.c), e2 = estMis(); if (e2.cobrado[m.id]) return; e2.cobrado = Object.assign({}, e2.cobrado, { [m.id]: true }); datos.poner('_mis_' + d, { prog: e2.prog, cobrado: e2.cobrado }); gastar({ dinero: m.pago }); M.sonar('listo'); M.particulas('💵', yo.raiz.position.clone().setY(2.4), 10, .5); panelMisiones(); });
     }
-    $('bMisiones').onclick = () => { M.sonar('pop'); panelMisiones(); };
+    $('bMisiones').onclick = () => { menuHud(false); M.sonar('pop'); panelMisiones(); };
+    function menuHud(si) { document.body.classList.toggle('menuHud', si); }
+    $('bMenu').onclick = (e) => { e.stopPropagation(); menuHud(!document.body.classList.contains('menuHud')); M.sonar('pop'); };
+    $('hInv').onclick = (e) => { e.stopPropagation(); $('hInv').classList.toggle('abierto'); M.sonar('pop'); };
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#bMenu,#bFamilia,#bDecorar,#bMisiones')) menuHud(false); if (!e.target.closest || !e.target.closest('#hInv')) $('hInv').classList.remove('abierto'); });
     // Trabajo de repartidor: llevar paquetes por el pueblo (con carro o caminando)
     const DESTINOS = [['la casa azul', 52, CALLE_Z + 6.5], ['la casa rosa', 64, CALLE_Z + 6.5], ['la casa crema', 40, CALLE_Z + 6.5], ['el kínder', TIENDA.kinder.x, FRENTE_Z - 2], ['el hospital', TIENDA.hospital.x, FRENTE_Z - 2], ['el súper', SX, CALLE_Z - 5], ['la juguetería', JX, CALLE_Z - 5], ['la boutique', BX, CALLE_Z - 5], ['el refugio', RX, CALLE_Z - 5], ['la entrada del bosque', CAMINO_X, CALLE_Z - 5.5]];
     let reparto = null;
@@ -2399,8 +2406,8 @@ const VIDA = (() => {
 
     /* ================= LA FAMILIA (panel) ================= */
     let panelAbierto = false;
-    $('bDecorar').onclick = () => { M.sonar('pop'); modoDecorar(); };
-    $('bFamilia').onclick = () => { if (modo) salirModo(); panelAbierto = !panelAbierto; sel = null; $('abajo').hidden = !panelAbierto; M.sonar('pop'); pintarPanel(); };
+    $('bDecorar').onclick = () => { menuHud(false); M.sonar('pop'); modoDecorar(); };
+    $('bFamilia').onclick = () => { menuHud(false); if (modo) salirModo(); panelAbierto = !panelAbierto; sel = null; $('abajo').hidden = !panelAbierto; M.sonar('pop'); pintarPanel(); };
     function pintarPanel() {
       if (!panelAbierto) return;
       const b = $('bandeja');
@@ -2483,7 +2490,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, lavarRopa, descansar, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
