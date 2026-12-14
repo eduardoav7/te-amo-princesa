@@ -11,7 +11,8 @@ const VIDA = (() => {
   const PUERTA = [-4.9, 10.4];
   /* ---------- Reloj del juego (igual para los dos) ----------
      Día 7:00–21:00: 2 min reales por hora · Noche 21:00–7:00: 0.6 min por hora → un día dura 34 min */
-  const DIA_MS = 28 * 60000, NOCHE_MS = 6 * 60000, CICLO = DIA_MS + NOCHE_MS, EPOCA = Date.UTC(2026, 11, 1, 6);
+  const DIA_MS = 5 * 60000, NOCHE_MS = 1 * 60000,   // cada día dura 6 minutos (por sus 6 meses 💞)
+  CICLO = DIA_MS + NOCHE_MS, EPOCA = Date.UTC(2026, 11, 1, 6);
   // El tiempo del juego solo corre mientras alguno de los dos está jugando (ver ahoraJ más abajo)
   let ahoraJ = () => Date.now();
   function reloj(t = ahoraJ()) {
@@ -152,6 +153,8 @@ const VIDA = (() => {
   ];
   const TIENDA = Object.fromEntries(TIENDAS.map(t => [t.id, t]));
   const FRENTE_Z = CALLE_Z + 8.2;                    // donde están las puertas de los edificios
+  const IGL = { x: 214, w: 16, d: 24 }, TK = [-61, 46], PED = [-12.6, -15.8];   // la iglesia del pueblo, Tokio (luna de miel) y la pedida en el lago
+  const SALON = [160, -42];   // el salón de fiestas de la boda (su primer baile)
   const PANDA = [-25, 8];   // claro del bosque donde vive el panda 🐼
   const LAGO = { x: -34, z: -16, rx: 13, rz: 9 }, MUELLE = [-22.5, -14];
 
@@ -235,19 +238,22 @@ const VIDA = (() => {
       x.font = 'bold 20px sans-serif'; x.textAlign = 'center'; x.fillStyle = '#6b3d5a'; x.fillText(nom, cx, 194);
     }
     // Fotos con sus personajes de verdad: se "toman" con la cámara del juego y se cuelgan en el cuadro
-    const fotoCache = {};
+    const fotoCache = {}, fotoRT = {};
     function foto3D(tipo, id) {
       const k = tipo + (id || ''); if (fotoCache[k]) return fotoCache[k];
-      const sc = new THREE.Scene(); sc.background = new THREE.Color(tipo === 'pareja' ? '#ffe3ef' : tipo === 'nina' ? '#fff1c9' : '#e3f0ff');
+      const sc = new THREE.Scene(); sc.background = new THREE.Color({ pareja: '#ffe3ef', nina: '#fff1c9', tk1: '#cfe9ff', tk2: '#ffe8f1', tk3: '#ffd9b8' }[tipo] || '#e3f0ff');
       sc.add(new THREE.HemisphereLight(0xffffff, 0xe6d6ee, 1.05)); const dl = new THREE.DirectionalLight(0xffffff, .55); dl.position.set(2, 4, 5); sc.add(dl);
       const cam = new THREE.PerspectiveCamera(28, 256 / 200, .1, 50);
       const corazon = (x, y, z, s2, c = '#ff6fa6') => { const h = new THREE.Group(); for (const dx of [-.5, .5]) malla(geo('esf', .55, 12, 10), c, dx * .9, .25, 0, h); const t = malla(geo('cono', .95, 1.2, 16), c, 0, -.55, 0, h); t.rotation.z = Math.PI; h.position.set(x, y, z); h.scale.setScalar(s2); sc.add(h); };
-      if (tipo === 'pareja') {
+      if (tipo === 'pareja' || tipo.startsWith('tk')) {
         const a = M.crearAvatar('lalito'), b = M.crearAvatar('brittani');
         for (const [av, x, r] of [[a, -.62, .22], [b, .62, -.22]]) { av.lab.visible = false; av.raiz.position.set(x, 0, 0); av.raiz.rotation.y = r; sc.add(av.raiz); }
         a.p.brazoD.rotation.set(-.3, 0, -1.1); b.p.brazoI.rotation.set(-.3, 0, 1.1);   // abrazaditos
         corazon(0, 3.15, 0, .16); corazon(-.32, 3.35, 0, .09, '#ff8fb8'); corazon(.3, 3.4, 0, .08, '#ff8fb8');
         cam.position.set(0, 2, 6.9); cam.lookAt(0, 1.85, 0);
+        if (tipo === 'tk1') { const t = torii(.75); t.position.set(0, 0, -3); sc.add(t); cam.position.set(0, 2.2, 7.6); cam.lookAt(0, 2, 0); }
+        if (tipo === 'tk2') { for (const [x, z] of [[-2.6, -2], [2.6, -2.2], [0, -4.5]]) { const k = sakura(.9); k.position.set(x, 0, z); sc.add(k); } for (let i = 0; i < 20; i++) malla(geo('esf', .05, 6, 4), '#ffb3cf', (Math.random() - .5) * 5, Math.random() * 3.5, (Math.random() - .5) * 2, sc); cam.position.set(0, 2.2, 7.6); cam.lookAt(0, 2, 0); }
+        if (tipo === 'tk3') { const t = torreTokio(.3); t.position.set(1.6, 0, -6); sc.add(t); const f = new THREE.Group(); malla(geo('cono', 5, 3.6, 20), '#8aa0c0', 0, 1.8, 0, f); malla(geo('cono', 1.6, 1.1, 20), '#ffffff', 0, 3.05, 0, f); f.position.set(-3.5, 0, -9); sc.add(f); cam.position.set(0, 2.4, 7.8); cam.lookAt(0, 2.2, 0); }
       } else {
         const m = MIEMBROS.find(x => x.id === id) || { o: {} }, o = Object.assign({}, m.o || {});
         if (tipo !== 'nina') Object.assign(o, { esc: .5, panal: true, peinado: 'bebe' }); else o.esc = 1;
@@ -270,7 +276,7 @@ const VIDA = (() => {
       }
       const rt = new THREE.WebGLRenderTarget(512, 400); const ant = M.renderer.getRenderTarget();
       M.renderer.setRenderTarget(rt); M.renderer.render(sc, cam); M.renderer.setRenderTarget(ant);
-      fotoCache[k] = rt.texture; return rt.texture;
+      fotoRT[k] = rt; fotoCache[k] = rt.texture; return rt.texture;
     }
     function ponerRetrato(g, tipo, id) {
       const k = tipo + (id || ''); if (g.userData.retrato === k) return; g.userData.retrato = k;
@@ -278,11 +284,12 @@ const VIDA = (() => {
       g.traverse(o => { if (o.isMesh && o.material && o.material.map && o.geometry.type === 'PlaneGeometry') o.material = new THREE.MeshBasicMaterial({ map: t }); });
     }
     // Cuadro colgado en la pared (sin caballete), con su centro a la altura yc
+    const CUADROS = [];
     function cuadroPared(x, yc, z, ry, sc = 1) {
       const g = crearObjeto('cuadro');
       for (const c of [...g.children]) if (c.isMesh && c.geometry.type === 'CylinderGeometry') g.remove(c);
       const marco = g.children.find(c => c.isGroup); if (marco) { marco.rotation.x = 0; marco.position.set(0, 0, -.06); }
-      g.position.set(x, yc, z); g.rotation.y = ry; g.scale.setScalar(sc); S.add(g); ponerRetrato(g, 'pareja', ''); return g;
+      g.position.set(x, yc, z); g.rotation.y = ry; g.scale.setScalar(sc); S.add(g); ponerRetrato(g, 'pareja', ''); CUADROS.push(g); return g;
     }
  M.entrarEscena('vida'); M.ESCENA = null;
     const S = M.scene;
@@ -413,6 +420,10 @@ const VIDA = (() => {
       if (Math.hypot(x - GLORIETA[0], z - GLORIETA[1]) < 12) return false;               // la glorieta
       if (((x - LAGO.x) / (LAGO.rx + 3)) ** 2 + ((z - LAGO.z) / (LAGO.rz + 3)) ** 2 < 1) return false;
       if (x > -25 && x < -10 && z > -21 && z < 2.5) return false;         // el camino al lago y sus bancas
+      if (x > IGL.x - IGL.w / 2 - 4 && x < IGL.x + IGL.w / 2 + 4 && z > CALLE_Z - 34 && z < CALLE_Z) return false;   // la iglesia
+      if (Math.abs(x - TK[0]) < 21 && Math.abs(z - TK[1]) < 21) return false;   // Tokio
+      if (Math.abs(x - SALON[0]) < 16 && Math.abs(z - SALON[1]) < 14) return false;   // el salón de fiestas
+      if (Math.hypot(x - PED[0] - 2, z - PED[1]) < 9) return false;   // la pedida en el lago (que la cámara vea todo)
       if (Math.hypot(x - PANDA[0], z - PANDA[1]) < 6.5 || (x > PANDA[0] && x < -14 && Math.abs(z - PANDA[1]) < 2.2)) return false;   // el claro del panda y su caminito
       if (x > 222) return false;
       if (x > 140 && x < 228 && z < -26) return false;   // refugio, súper y juguetería por dentro
@@ -1401,7 +1412,7 @@ const VIDA = (() => {
 
     /* ================= ESTADO COMPARTIDO ================= */
     let sel = null;
-    const datos = M.compartido('vida5', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
+    const datos = M.compartido('vida6', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
     // Reloj compartido: cada 5 s quien está jugando guarda el tiempo; si nadie juega, no avanza (máximo 15 s de brinco)
     const J_INICIO = EPOCA + 13 * CICLO + DIA_MS / 14;   // empieza el lunes a las 8:00 am
@@ -1448,6 +1459,8 @@ const VIDA = (() => {
       if (id === '_trastes') { pintarTrastes(); return; }
       if (id === '_ropaSucia') { pintarCesto(); return; }
       if (id === '_basura' || id === '_basuraP') { pintarBolsas(); return; }
+      if (id === '_fotosTk') { pintarCuadros(); return; }
+      if (id === '_prologo') { vestidoBoda = null; return; }
       if (id.startsWith('_tiradero')) { pintarTiradero(); return; }
       if (id.startsWith('_deco_')) { dibujarDeco(id, st()[id]); return; }
       if (id.startsWith('_jug_')) { pintarJuguetes(); return; }
@@ -2339,6 +2352,7 @@ const VIDA = (() => {
     function adoptar(cual, look) {
       const e = etapa();
       if ((cual === 'perro' && e !== 0) || (cual === 'gato' && e !== 1)) return;
+      if (pro().p < 4) { M.aviso('💍 Primero vivan su historia: la pedida, la boda y la luna de miel 💞', 3500); return; }
       const cu = look.cu || {}; salidaAuto = ultimoAuto && Math.hypot(AUTOS[ultimoAuto].x - RX, AUTOS[ultimoAuto].z - RZ) < 50 ? ultimoAuto : null;
       datos.poner('_look_' + cual, Object.assign({ id: look.id }, cu)); datos.poner('_nombres', Object.assign({}, st()._nombres || {}, { [cual]: cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi') }));
       const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
@@ -2612,12 +2626,12 @@ const VIDA = (() => {
       if (perfil === 'brittani') {
         const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); delete r.t; delete r.por;
         try { localStorage.setItem('n6-ropa-brittani', JSON.stringify(r)); } catch (e) { }
-        const nuevo = crearChicaN(r); const viejo = a.p;
+        const boda = bodaHoy(), nuevo = crearChicaN(boda ? { top: 'vestidoNovia', abajo: 'jeans', zapatos: 'cristal', acc: 'diadema', peinado: 'chongo' } : r); if (boda) velo(nuevo); const viejo = a.p;
         a.raiz.remove(viejo.g); a.raiz.add(nuevo.g); a.p = nuevo;
         nuevo.g.traverse(o => { if (o.isMesh) o.castShadow = true; });
         nuevo.cuerpo.add(panza); if (a === yo && primera) nuevo.g.visible = false;
       } else {
-        const r = Object.assign(ROPA_EL0, st()._ropa_lalito || {});
+        const r = Object.assign({}, ROPA_EL0, st()._ropa_lalito || {});
         try { localStorage.setItem('n6-ropa-lalito', JSON.stringify(r)); } catch (e) { }
         for (const pg of [a.p.piernaI, a.p.piernaD]) pg.traverse(m => { if (!m.isMesh) return; if (m.geometry.type === 'CylinderGeometry') m.material = mat(r.p); else if (m.geometry.type === 'SphereGeometry') m.material = mat(r.z); });
         if (a.p.bufanda) { a.p.bufanda.parent.remove(a.p.bufanda); a.p.bufanda = null; }
@@ -2627,7 +2641,8 @@ const VIDA = (() => {
         if (r.gorro === 'nav') a.p.gorro = M.gorroNavidad(a.p.cabeza);
         else if (r.gorro === 'lana') { const g = grupo(a.p.cabeza, 0, .74, 0); malla(geo('esf', .56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#8a8f99', 0, 0, 0, g); malla(geo('toro', .52, .07, 8, 24), '#6e737c', 0, .02, 0, g).rotation.x = Math.PI / 2; malla(geo('esf', .14, 10, 8), '#ffffff', 0, .56, 0, g); a.p.gorro = g; }
         else if (r.gorro === 'reno') { const g = grupo(a.p.cabeza, 0, .74, 0); malla(geo('esf', .56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#8a5a32', 0, 0, 0, g); for (const sx of [-1, 1]) { const cu = grupo(g, sx * .3, .42, 0); cu.rotation.z = sx * -.35; malla(geo('cil', .055, .07, .62, 8), '#b07a3e', 0, .3, 0, cu); for (const [y, l] of [[.36, .26], [.52, .2]]) { const r = malla(geo('cil', .04, .05, l, 6), '#b07a3e', sx * l * .4, y, 0, cu); r.rotation.z = sx * -1.0; } malla(geo('esf', .1, 8, 6), '#8a5a32', sx * .2, .05, 0, g).scale.set(.6, 1, .4); } malla(geo('esf', .1, 10, 8), '#e0263d', 0, -.25, .55, g); a.p.gorro = g; }
-        else if (r.gorro === 'gorra') { const g = grupo(a.p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); const v = malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g); v.rotation.x = -.1; a.p.gorro = g; }
+        else if (r.gorro === 'gorra' && !bodaHoy()) { const g = grupo(a.p.cabeza, 0, .78, 0); malla(geo('esf', .54, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#1b1b22', 0, 0, 0, g); const v = malla(geo('cil', .4, .4, .05, 20, false, 0, Math.PI), '#1b1b22', 0, 0, .3, g); v.rotation.x = -.1; a.p.gorro = g; }
+        if (bodaHoy()) trajeNovio(a);   // el día de la boda va de traje
       }
     }
     vestir('brittani'); vestir('lalito');
@@ -2638,7 +2653,7 @@ const VIDA = (() => {
         const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {});
         html = ROPA_CATS.map(([cat, n]) => `<p style="margin:10px 0 4px;font-weight:900">${n}</p><div class="lista">${ROPA[cat].map(it => `<button data-cat="${cat}" data-id="${it.id}" style="${r[cat] === it.id ? 'border-color:var(--rojo);background:#fff0f4' : ''}"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${it.c || '#eee'};border:2px solid var(--ink)"></span><b>${it.n}</b><small>${r[cat] === it.id ? '✓ Puesto' : it.precio ? '$' + it.precio : 'Gratis'}</small></button>`).join('')}</div>`).join('');
       } else if (quien === 'el') {
-        const r = Object.assign(ROPA_EL0, st()._ropa_lalito || {});
+        const r = Object.assign({}, ROPA_EL0, st()._ropa_lalito || {});
         html = [['c', '🧥 Sudaderas'], ['p', '👖 Pantalones'], ['z', '👟 Tenis'], ['acc', '🧣 Bufandas'], ['gorro', '🧢 Gorros']].map(([cat, n]) => `<p style="margin:10px 0 4px;font-weight:900">${n}</p><div class="lista">${ROPA_EL[cat].map(([nn, v, pr]) => `<button data-cat="${cat}" data-id="${v}" data-p="${pr}" style="${r[cat] === v ? 'border-color:var(--rojo);background:#fff0f4' : ''}"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${cat !== 'gorro' && v !== 'nada' ? v : '#fff'};border:2px solid var(--ink)">${cat === 'gorro' ? ({ nav: '🎅', gorra: '🧢', lana: '🧶', reno: '🦌' }[v] || '✖️') : v === 'nada' ? '✖️' : ''}</span><b>${nn}</b><small>${r[cat] === v ? '✓ Puesto' : pr ? '$' + pr : 'Gratis'}</small></button>`).join('')}</div>`).join('');
       } else {
         const r = st()._ropaNinas || {}, ninas = Object.values(fam).filter(a => a.p);
@@ -2649,14 +2664,245 @@ const VIDA = (() => {
       p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
         const cat = b.dataset.cat, id = b.dataset.id;
         if (quien === 'ella') { const it = ROPA[cat].find(x => x.id === id), r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); if (r[cat] === id) return; if (it.precio && !gastar({ dinero: -it.precio })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_brittani', r); }
-        else { const pr = +b.dataset.p, r = Object.assign(ROPA_EL0, st()._ropa_lalito || {}); if (r[cat] === id) return; if (pr && !gastar({ dinero: -pr })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_lalito', r); }
+        else { const pr = +b.dataset.p, r = Object.assign({}, ROPA_EL0, st()._ropa_lalito || {}); if (r[cat] === id) return; if (pr && !gastar({ dinero: -pr })) { M.aviso('No alcanza el dinero 😅'); M.sonar('error'); return; } r[cat] = id; delete r.t; delete r.por; datos.poner('_ropa_lalito', r); }
         progreso('ropa'); M.sonar('listo'); M.particulas('✨', (quien === 'ella' ? brittani : (M.PERFIL === 'lalito' ? yo : el)).raiz.position.clone().setY(2), 10, .4); panelRopa(quien);
       });
       p.querySelectorAll('[data-nina]').forEach(b => b.onclick = () => { if (!gastar({ dinero: -30 })) { M.aviso('No alcanza el dinero 😅'); return; } datos.poner('_ropaNinas', Object.assign({}, st()._ropaNinas || {}, { [b.dataset.nina]: b.dataset.id })); M.sonar('listo'); panelRopa(quien); });
     }
 
+    /* =================== NUESTRA HISTORIA: pedida, boda, luna de miel en Tokio y regreso =================== */
+    // _prologo.p: 0 pedida en el lago · 1 boda · 2 luna de miel (fotos en Tokio) · 3 regreso a casa · 4 ya viven su vida
+    function pro() { return Object.assign({ p: 0, d: -1 }, st()._prologo || {}); }
+    function proListo() { return pro().p === 0 || reloj().dia > pro().d; }   // cada paso es al día siguiente del anterior
+    function pasoPro(p) { datos.poner('_prologo', { p, d: reloj().dia }); }
+    var ropaBoda = false;   // en su primer baile siguen vestidos de novios
+    function bodaHoy() { return (pro().p === 1 && proListo()) || !!ropaBoda; }
+    function metaPro() {
+      const { p } = pro(), ok = proListo();
+      if (p === 0) return '💍 Vayan al lago: hay una sorpresa esperándolos…';
+      if (p === 1) return ok ? '💒 ¡Hoy es su boda! Vayan a la iglesia del pueblo (junto a la boutique)' : '💍 ¡Se comprometieron! Mañana es su boda… 💞';
+      if (p === 2) { const n = Object.keys(st()._fotosTk || {}).filter(k => k !== 't' && k !== 'por').length; return ok ? (enTokio() ? `📸 Tómense fotos en Tokio (${n}/3)` : '✈️ ¡Luna de miel! Viajen a Tokio (botón ✈️)') : '💒 ¡Recién casados! Mañana se van de luna de miel a Tokio ✈️'; }
+      if (p === 3) return ok ? '🏠 Hoy regresan a casa: toca "Regresar a casa" ✈️' : '🗼 Disfruten Tokio… mañana regresan a casa 💞';
+      return null;
+    }
+    function enTokio() { return Math.abs(yo.raiz.position.x - TK[0]) < 20 && Math.abs(yo.raiz.position.z - TK[1]) < 20; }
+
+    /* ---------- La pedida en el lago: arcos de flores, velas, pétalos y el letrero de neón ---------- */
+    const pedida = new THREE.Group();
+    { const tap = new THREE.Mesh(geo('circ', 2.1, 40), mat('#c9a66b')); tap.rotation.x = -Math.PI / 2; tap.position.y = .03; pedida.add(tap);
+      for (let k = 0; k < 4; k++) { const an = new THREE.Mesh(geo('toro', .5 + k * .45, .02, 4, 40), mat('#b08f55')); an.rotation.x = Math.PI / 2; an.position.y = .04; pedida.add(an); }
+      for (let i = 0; i < 140; i++) { const a = i * 2.39996, r = Math.sqrt(i / 140) * 2.3; const pe = malla(geo('esf', .07, 6, 4), i % 3 ? '#fff7f2' : '#ffd1dc', Math.cos(a) * r, .05, Math.sin(a) * r, pedida, false); pe.scale.set(1, .2, .7); pe.rotation.y = i; }
+      // dos columnas de flores blancas con luz cálida
+      for (const sz of [-1, 1]) { const col = new THREE.Group();
+        for (let i = 0; i < 46; i++) { const y = i * .065, r = .38 + Math.sin(i * .7) * .12, a = i * 2.1; malla(geo('esf', .2 + (i % 4) * .03, 10, 8), new THREE.MeshLambertMaterial({ color: i % 5 === 0 ? 0xffe2b0 : 0xfffaf2, emissive: 0x6b4a10, emissiveIntensity: .25 + (i % 3) * .08 }), Math.cos(a) * r, y, Math.sin(a) * r, col); }
+        for (let i = 0; i < 9; i++) malla(geo('esf', .32, 10, 8), '#fffaf2', Math.cos(i * .7) * .55, .15, Math.sin(i * .7) * .55, col);
+        for (let i = 0; i < 6; i++) { const ra = malla(geo('cil', .012, .012, .7, 4), '#6b5a40', .2, 3.1 + i * .1, .05 * i, col); ra.rotation.z = .4 - i * .1; malla(geo('esf', .06, 6, 5), '#fffaf2', .3 + i * .03, 3.4 + i * .1, .05 * i, col); }
+        col.position.set(-2.4, 0, sz * 1.25); pedida.add(col); }
+      // letrero de neón "Will you marry me?"
+      const tN = texCanvas(1024, 512, (c) => { c.clearRect(0, 0, 1024, 512); c.textAlign = 'center'; c.strokeStyle = '#ffe9b8'; c.fillStyle = '#fff6dd'; c.shadowColor = '#ffb347'; c.shadowBlur = 28;
+        c.font = 'italic 600 140px "Brush Script MT", "Segoe Script", cursive'; c.fillText('¿Quieres', 512, 150);
+        c.font = '200 150px "Arial Narrow", sans-serif'; c.lineWidth = 7; c.strokeText('CASARTE', 512, 310); c.font = '200 130px "Arial Narrow", sans-serif'; c.strokeText('CONMIGO?', 512, 460); });
+      const neon = new THREE.Mesh(geo('plano', 2.2, 1.1), new THREE.MeshBasicMaterial({ map: tN, transparent: true, depthWrite: false, side: THREE.DoubleSide })); neon.position.set(-2.45, 2.2, 0); neon.rotation.y = Math.PI / 2; pedida.add(neon);
+      const luz = new THREE.PointLight(0xffc27a, 1.2, 7, 1.8); luz.position.set(-1.8, 2.2, 0); pedida.add(luz);
+      // velas en vasos de vidrio
+      for (let i = 0; i < 14; i++) { const a = Math.PI * .55 + i / 13 * Math.PI * .9, r = 2.35 + (i % 2) * .25, v = new THREE.Group(); malla(geo('cil', .07, .07, .22 + (i % 3) * .12, 10), '#fffaf0', 0, .12, 0, v); malla(geo('cono', .03, .07, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), 0, .3 + (i % 3) * .12, 0, v);
+        malla(geo('cil', .1, .1, .42 + (i % 3) * .12, 12, 1, true), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: .25, shininess: 120, side: THREE.DoubleSide }), 0, .2, 0, v); v.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); pedida.add(v); }
+      pedida.position.set(PED[0], 0, PED[1]); S.add(pedida);
+      for (const sz of [-1, 1]) bloquear(PED[0] - 2.9, PED[1] + sz * 1.25 - .5, PED[0] - 1.9, PED[1] + sz * 1.25 + .5, .1); }
+
+    /* ---------- La iglesia del pueblo (a un lado de la boutique) ---------- */
+    const IZ = CALLE_Z - 4.4 - IGL.d / 2;
+    const IGLE = cuarto(IGL.x, IZ, IGL.w, IGL.d, 7, new THREE.MeshLambertMaterial({ map: tAzulejo('#f3eee6', '#e2d9c8', [6, 9]) }), mat('#f7f1e6'), mat('#fbf6ee'), { c: '#f4ede0', t: '#c9a24a', n: 'Iglesia ⛪' });
+    { const z2 = IZ + IGL.d / 2, z1 = IZ - IGL.d / 2;
+      // campanario con su cruz y techo de dos aguas
+      const torre = new THREE.Group(); malla(geo('caja', 4, 7, 4), '#f4ede0', 0, 3.5, 0, torre); malla(geo('caja', 4.3, .3, 4.3), '#c9a24a', 0, 7, 0, torre);
+      for (const [x, z] of [[0, 2.01], [0, -2.01]]) malla(geo('caja', 1.6, 2.2, .05), '#5a3a22', x, 5.2, z, torre);
+      malla(geo('cil', .7, .7, .8, 16), '#c9a24a', 0, 5.3, 1.9, torre).rotation.x = Math.PI / 2;
+      const pi = malla(geo('cono', 3.1, 3.4, 4), '#8a2d2d', 0, 8.9, 0, torre); pi.rotation.y = Math.PI / 4;
+      malla(geo('caja', .18, 1.6, .18), '#ffd34d', 0, 11.3, 0, torre); malla(geo('caja', .9, .18, .18), '#ffd34d', 0, 11.6, 0, torre);
+      torre.position.set(IGL.x, 7, z2 - 2.2); S.add(torre);
+      for (const sx of [-1, 1]) { const t = malla(geo('caja', IGL.d + .6, .3, IGL.w / 2 + 1.4), '#8a2d2d', IGL.x + sx * (IGL.w / 4 + .25), 8.2, IZ, S); t.rotation.y = Math.PI / 2; t.rotation.x = 0; t.rotation.z = 0; t.rotation.order = 'YXZ'; t.rotation.x = sx * -.42; }
+      // rosetón de colores sobre la puerta
+      const tR = texCanvas(256, 256, (c) => { const C = ['#e0263d', '#3f6fd8', '#ffd34d', '#2fbf71', '#c98bff']; for (let i = 0; i < 12; i++) { c.fillStyle = C[i % 5]; c.beginPath(); c.moveTo(128, 128); c.arc(128, 128, 120, i / 12 * 6.283, (i + 1) / 12 * 6.283); c.fill(); } c.fillStyle = '#ffffff'; c.beginPath(); c.arc(128, 128, 30, 0, 7); c.fill(); });
+      const ros = new THREE.Mesh(geo('circ', 1.3, 32), new THREE.MeshBasicMaterial({ map: tR })); ros.position.set(IGL.x, 5.4, z2 + .22); S.add(ros);
+      malla(geo('toro', 1.32, .1, 8, 32), '#c9a24a', IGL.x, 5.4, z2 + .24, S);
+      for (let k = 0; k < 3; k++) malla(geo('caja', 6 - k * .6, .16, .6), '#d8d2c6', IGL.x, .08 + k * .16, z2 + 1.4 - k * .4, S);
+      // vitrales en las paredes de los lados (por dentro)
+      for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const v = new THREE.Mesh(geo('plano', 1.2, 2.6), new THREE.MeshBasicMaterial({ map: tR, side: THREE.DoubleSide })); v.position.set(IGL.x + sx * (IGL.w / 2 - .2), 3.6, z1 + 4 + k * 4.5); v.rotation.y = Math.PI / 2; S.add(v); }
+      // alfombra roja, bancas a los dos lados y el altar
+      const alf = new THREE.Mesh(geo('plano', 2, IGL.d - 5), mat('#b3122e')); alf.rotation.x = -Math.PI / 2; alf.position.set(IGL.x, .045, IZ + 1.5); S.add(alf);
+      for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) { const b = new THREE.Group(); malla(geo('caja', 4.6, .12, .7), '#7a4a24', 0, .5, 0, b); malla(geo('caja', 4.6, .9, .1), '#6b3f1f', 0, .9, .33, b); for (const x of [-2.2, 2.2]) malla(geo('caja', .12, .9, .7), '#6b3f1f', x, .45, 0, b);
+        malla(geo('esf', .16, 8, 6), '#ffffff', sx * -2.35, 1.1, 0, b); malla(geo('esf', .1, 8, 6), '#ffb3c7', sx * -2.35, 1.22, .08, b);
+        const bz = z1 + 7.5 + k * 2; b.position.set(IGL.x + sx * 3.6, 0, bz); S.add(b); bloquear(IGL.x + sx * 3.6 - 2.3, bz - .3, IGL.x + sx * 3.6 + 2.3, bz + .3, .1); }
+      const alt = new THREE.Group(); malla(geo('caja', 9, .4, 4), '#efe6d6', 0, .2, 0, alt); malla(geo('caja', 3, 1.1, .9), '#ffffff', 0, .95, -.8, alt); malla(geo('caja', 3.1, .08, 1), '#c9a24a', 0, 1.52, -.8, alt);
+      for (const x of [-1.1, 1.1]) { malla(geo('cil', .06, .06, .5, 8), '#fff4d6', x, 1.8, -.8, alt); malla(geo('cono', .04, .1, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), x, 2.1, -.8, alt); }
+      malla(geo('caja', .3, 3.2, .2), '#c9a24a', 0, 3.6, -1.85, alt); malla(geo('caja', 1.8, .3, .2), '#c9a24a', 0, 4.4, -1.85, alt);
+      for (let i = 0; i < 40; i++) { const a = Math.PI * i / 39; malla(geo('esf', .28, 8, 6), i % 4 ? '#fffaf2' : '#ffd1dc', Math.cos(a) * 3.3, .4 + Math.sin(a) * 3.6, -.2, alt); }
+      alt.position.set(IGL.x, 0, z1 + 2.6); S.add(alt); bloquear(IGL.x - 1.6, z1 + 1, IGL.x + 1.6, z1 + 2.3, .1); }
+    // El padre y las dos familias, muy elegantes
+    const traje = (p, c) => { recolorear(p.g, { '#7fb8e6': c, '#2f5d95': c, '#ffffff': '#15151a' }); const cam = malla(geo('cono', .13, .4, 3), '#ffffff', 0, 1.02, .28, p.cuerpo); cam.rotation.x = Math.PI; malla(geo('caja', .16, .07, .05), '#15151a', 0, 1.12, .31, p.cuerpo); };
+    function invitado(tipo, o = {}) {
+      let p;
+      if (tipo === 'h') { p = crearChico(); p.casco.visible = false; p.martillo.visible = false; traje(p, o.c || '#22264a'); if (o.piel) recolorear(p.g, { [PIEL]: o.piel }); }
+      else { p = crearChicaN({ top: o.top || 'vestidoGala', abajo: 'jeans', zapatos: 'flats', peinado: o.pei || 'chongo' }); if (o.c) recolorear(p.g, { '#ffb3d1': o.c, '#bfe0ff': o.c }); }
+      const r = new THREE.Group(); r.add(p.g); r.scale.setScalar(o.esc || 1); r.userData.p = p; S.add(r); return r;
+    }
+    const PADRE = invitado('h', { c: '#f4f1ea' }); { const p = PADRE.userData.p; malla(geo('cil', .3, .5, 1.1, 16), '#f4f1ea', 0, .55, 0, p.cuerpo); for (const sx of [-1, 1]) malla(geo('caja', .09, .9, .04), '#7b3fa0', sx * .1, .75, .3, p.cuerpo); recolorear(p.g, { '#1b1820': '#a7a7ad' }); }
+    const FAM = [
+      ['Papá de Brittybee', 'h', { c: '#22264a' }], ['Mamá de Brittybee', 'm', { c: '#c3a6f2' }], ['Hermano de Brittybee', 'h', { c: '#3b3f4a', esc: .92 }], ['Hermano de Brittybee', 'h', { c: '#5a3a22', esc: .9 }], ['Hermano de Brittybee', 'h', { c: '#2f4a3a', esc: .86 }],
+      ['Papá de Lalito', 'h', { c: '#3b3f4a' }], ['Mamá de Lalito', 'm', { c: '#ffb3d1', top: 'vestidoPrincesa' }], ['Hermano de Lalito', 'h', { c: '#22305a', esc: .88 }]].map(([n, t, o]) => { const r = invitado(t, o); r.userData.n = n; return r; });
+    { const z1 = IZ - IGL.d / 2;
+      PADRE.position.set(IGL.x, .4, z1 + 1.15);
+      // la familia de ella a la derecha y la de él a la izquierda, en las primeras bancas (de pie, como cuando entra la novia)
+      FAM.slice(0, 5).forEach((r, i) => { r.position.set(IGL.x + 2.0 + (i % 3) * 1.25, 0, z1 + 6.9 + Math.floor(i / 3) * 2); r.rotation.y = Math.PI; });
+      FAM.slice(5).forEach((r, i) => { r.position.set(IGL.x - 2.0 - i * 1.25, 0, z1 + 6.9); r.rotation.y = Math.PI; });
+      for (const [sx, n] of [[1, '👰 Familia de Brittybee'], [-1, '🤵 Familia de Lalito']]) { const t = new THREE.Mesh(geo('plano', 2.4, .55), new THREE.MeshBasicMaterial({ map: texTexto([n], { w: 640, h: 140, tam: 52 }), transparent: true, side: THREE.DoubleSide })); t.position.set(IGL.x + sx * 3.6, 1.65, z1 + 7.95); S.add(t); } }
+    // Ropa de novios: el vestido blanco de ella con su velo y ramo, y el traje de él
+    if (typeof ROPA !== 'undefined' && !ROPA.top.some(r => r.id === 'vestidoNovia')) ROPA.top.push({ id: 'vestidoNovia', n: 'Vestido de novia', precio: 0, c: '#ffffff', vestido: 'largo', c2: '#f3e3c2' });
+    function velo(p) { const v = new THREE.Group(); const t = malla(geo('esf', .62, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .55, side: THREE.DoubleSide }), 0, .5, -.12, v); t.scale.set(1, 1.5, 1.05);
+      malla(geo('toro', .4, .035, 6, 22), '#f3e3c2', 0, .9, -.05, v).rotation.x = Math.PI / 2 - .3; for (let i = 0; i < 7; i++) malla(geo('esf', .05, 6, 5), '#ffffff', Math.cos(i) * .38, .92, -.05 + Math.sin(i) * .1, v); p.cabeza.add(v);
+      const ramo = new THREE.Group(); for (let i = 0; i < 9; i++) malla(geo('esf', .07, 8, 6), i % 3 ? '#ffffff' : '#ffb3c7', Math.cos(i * 2.4) * .08, .05 + (i % 2) * .04, Math.sin(i * 2.4) * .08, ramo); malla(geo('cil', .03, .02, .22, 6), '#2f8a55', 0, -.1, 0, ramo); ramo.position.set(0, -.55, .1); p.brazoD.add(ramo); }
+    function trajeNovio(a) { const p = a.p; p.torso.material = mat('#15151a'); for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#15151a');
+      for (const pg of [p.piernaI, p.piernaD]) pg.traverse(m => { if (m.isMesh) m.material = mat(m.geometry.type === 'SphereGeometry' ? '#0d0d10' : '#15151a'); });
+      if (p.gorro) { p.gorro.parent && p.gorro.parent.remove(p.gorro); p.gorro = null; } if (p.bufanda) { p.bufanda.parent.remove(p.bufanda); p.bufanda = null; }
+      const g = grupo(p.cuerpo, 0, 0, 0); const cam = malla(geo('cono', .14, .42, 3), '#ffffff', 0, 1.0, .3, g); cam.rotation.x = Math.PI; malla(geo('caja', .2, .08, .06), '#15151a', 0, 1.13, .33, g);
+      malla(geo('esf', .06, 8, 6), '#e0263d', .17, 1.02, .3, g); p.bufanda = g; }
+    const RECIEN = { top: 'vestidoNovia', abajo: 'jeans', zapatos: 'cristal', acc: 'diadema', peinado: 'chongo' };
+
+    /* ---------- Tokio (luna de miel) ---------- */
+    function torii(esc = 1) { const g = new THREE.Group(), R = '#d7263d';
+      for (const sx of [-1, 1]) { malla(geo('cil', .22, .26, 4.2, 14), R, sx * 1.7, 2.1, 0, g); malla(geo('cil', .3, .3, .3, 14), '#1b1b22', sx * 1.7, .15, 0, g); }
+      malla(geo('caja', 4.4, .3, .35), R, 0, 3.4, 0, g); const k = malla(geo('caja', 5.2, .32, .5), '#1b1b22', 0, 4.25, 0, g); malla(geo('caja', 5, .25, .45), R, 0, 4.0, 0, g);
+      for (const sx of [-1, 1]) malla(geo('caja', .6, .22, .5), '#1b1b22', sx * 2.6, 4.38, 0, g).rotation.z = sx * .2;
+      malla(geo('caja', .25, .6, .3), R, 0, 3.7, 0, g); g.scale.setScalar(esc); return g; }
+    function sakura(esc = 1) { const g = new THREE.Group(); const t = malla(geo('cil', .16, .26, 2.4, 8), '#6b4a3a', 0, 1.2, 0, g); t.rotation.z = .08;
+      for (let i = 0; i < 9; i++) { const a = i * 2.4; malla(geo('esf', .75 + (i % 3) * .2, 12, 10), ['#ffc0d9', '#ffd6e6', '#ffb3cf'][i % 3], Math.cos(a) * .9, 2.7 + (i % 3) * .35, Math.sin(a) * .9, g); } g.scale.setScalar(esc); return g; }
+    function torreTokio(esc = 1) { const g = new THREE.Group(); const C = ['#ff5a1f', '#ffffff'];
+      for (let k = 0; k < 9; k++) { const r1 = 2.4 - k * .25, r2 = 2.4 - (k + 1) * .25, h = 2.2; const s2 = malla(geo('cil', r2, r1, h, 4, 1, true), new THREE.MeshLambertMaterial({ color: C[k % 2], wireframe: k < 6, side: THREE.DoubleSide }), 0, k * h + h / 2, 0, g); s2.rotation.y = Math.PI / 4; if (k < 6) malla(geo('cil', r2 * .3, r1 * .3, h, 4), C[k % 2], 0, k * h + h / 2, 0, g).rotation.y = Math.PI / 4; }
+      malla(geo('caja', 2.4, 1.2, 2.4), '#ffffff', 0, 10.5, 0, g); malla(geo('caja', 1.6, .8, 1.6), '#ffffff', 0, 15.2, 0, g); malla(geo('cil', .08, .2, 4, 6), '#ff5a1f', 0, 21.8, 0, g); g.scale.setScalar(esc); return g; }
+    function pagoda(esc = 1) { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const w = 3.4 - k * .45; malla(geo('caja', w * .7, 1.1, w * .7), '#d7263d', 0, .55 + k * 1.4, 0, g); malla(geo('cono', w * .95, .55, 4), '#2b2b33', 0, 1.35 + k * 1.4, 0, g).rotation.y = Math.PI / 4; } malla(geo('cil', .05, .08, 1.6, 6), '#ffd34d', 0, 7.8, 0, g); g.scale.setScalar(esc); return g; }
+    { const [tx, tz] = TK;
+      const piso = new THREE.Mesh(geo('plano', 40, 40), new THREE.MeshLambertMaterial({ map: tAzulejo('#e3ddd3', '#cfc7ba', [10, 10]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(tx, .02, tz); piso.receiveShadow = true; S.add(piso); pisos.push(piso);
+      const tor = torii(1.2); tor.position.set(tx, 0, tz + 6); S.add(tor); for (const sx of [-1, 1]) bloquear(tx + sx * 2.04 - .3, tz + 6 - .3, tx + sx * 2.04 + .3, tz + 6 + .3, .1);
+      const tt = torreTokio(1); tt.position.set(tx - 9, 0, tz - 12); S.add(tt); bloquear(tx - 11.4, tz - 14.4, tx - 6.6, tz - 9.6, .2);
+      const pg = pagoda(1); pg.position.set(tx + 11, 0, tz - 10); S.add(pg); bloquear(tx + 9.8, tz - 11.2, tx + 12.2, tz - 8.8, .2);
+      for (const [x, z, e] of [[8, 4, 1.1], [11, 8, .9], [-8, 5, 1], [-12, 9, 1.2], [5, 13, .9], [-5, 14, 1], [12, -2, 1], [-13, -3, .9], [2, -6, 1.15]]) { const sk = sakura(e); sk.position.set(tx + x, 0, tz + z); S.add(sk); bloquear(tx + x - .25, tz + z - .25, tx + x + .25, tz + z + .25, .1); }
+      for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const l = new THREE.Group(); malla(geo('cil', .05, .05, 2.2, 6), '#2b2b33', 0, 1.1, 0, l); const fa = malla(geo('esf', .3, 12, 10), new THREE.MeshLambertMaterial({ color: 0xe0263d, emissive: 0x551010 }), 0, 2.1, 0, l); fa.scale.set(1, 1.3, 1); for (const y of [1.78, 2.42]) malla(geo('cil', .2, .2, .05, 12), '#1b1b22', 0, y, 0, l); l.position.set(tx + sx * 2.6, 0, tz + 3 - k * 3); S.add(l); }
+      const fuji = new THREE.Group(); malla(geo('cono', 30, 22, 28), '#8aa0c0', 0, 11, 0, fuji); malla(geo('cono', 9.5, 7, 28), '#ffffff', 0, 18.6, 0, fuji); fuji.position.set(tx - 40, 0, tz - 45); S.add(fuji);
+      const tC = texCanvas(512, 200, (c) => { c.fillStyle = '#1b1b22'; c.fillRect(0, 0, 512, 200); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = '900 84px sans-serif'; c.fillText('東京 TOKIO', 256, 100); c.font = '700 42px sans-serif'; c.fillStyle = '#ffb3c7'; c.fillText('🗼 luna de miel 💞', 256, 165); });
+      const le = new THREE.Group(); for (const sx of [-1, 1]) malla(geo('caja', .14, 2.6, .14), '#2b2b33', sx * 1.3, 1.3, 0, le); const tb = new THREE.Mesh(geo('caja', 3, 1.2, .1), [mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), new THREE.MeshBasicMaterial({ map: tC }), mat('#1b1b22')]); tb.position.y = 2.6; le.add(tb); le.position.set(tx + 4, 0, tz + 15); S.add(le); }
+    const SPOTS = [{ k: 'tk1', n: 'el torii', x: TK[0], z: TK[1] + 9.5, r: Math.PI }, { k: 'tk2', n: 'los cerezos', x: TK[0] + 8.5, z: TK[1] + 7, r: Math.PI * .75 }, { k: 'tk3', n: 'la Torre de Tokio', x: TK[0] - 6, z: TK[1] - 6, r: -Math.PI * .25 }];
+    for (const sp of SPOTS) { const m = new THREE.Group(); malla(geo('cil', .05, .05, 1.2, 6), '#2b2b33', 0, .6, 0, m); const t = new THREE.Mesh(geo('plano', .7, .7), new THREE.MeshBasicMaterial({ map: texTexto(['📸'], { w: 128, h: 128, tam: 90 }), transparent: true, side: THREE.DoubleSide })); t.position.y = 1.5; m.add(t); m.userData.t = t; m.position.set(sp.x + 1.6, 0, sp.z); S.add(m); sp.m = m; }
+    M.animar((t) => { for (const sp of SPOTS) sp.m.userData.t.rotation.y = t; });
+    // Los cuadros de la casa muestran las fotos de Tokio cuando ya se las tomaron
+    function pintarCuadros() { const f = st()._fotosTk || {}, l = SPOTS.map(s => s.k).filter(k => f[k]); CUADROS.forEach((g, i) => ponerRetrato(g, l.length ? l[i % l.length] : 'pareja', '')); }
+
+    /* ---------- El salón de fiestas: pista de baile, mesas con velas y un reflector ---------- */
+    { const [sx, sz] = SALON;
+      const tP = texCanvas(256, 256, (c) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? '#2b2b33' : '#f4f1ea'; c.fillRect(i * 32, j * 32, 32, 32); } });
+      const pista = new THREE.Mesh(geo('plano', 8, 8), new THREE.MeshLambertMaterial({ map: tP })); pista.rotation.x = -Math.PI / 2; pista.position.set(sx, .03, sz); S.add(pista);
+      const piso = new THREE.Mesh(geo('plano', 24, 20), new THREE.MeshLambertMaterial({ map: tMadera('#6e4426', '#5e3a20', [6, 5]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(sx, .02, sz); S.add(piso);
+      for (const [x, z, w, d] of [[0, -10, 24, .3], [0, 10, 24, .3], [-12, 0, .3, 20], [12, 0, .3, 20]]) malla(geo('caja', w, 4.5, d), '#3b2a3a', sx + x, 2.25, sz + z, S);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = sx + Math.cos(a) * 7.5, z = sz + Math.sin(a) * 6.5, m = new THREE.Group(); malla(geo('cil', .9, .9, .06, 20), '#ffffff', 0, .8, 0, m); malla(geo('cil', .9, .8, .78, 20, 1, true), mat('#ffffff', { doble: true }), 0, .4, 0, m);
+        malla(geo('cil', .05, .05, .3, 8), '#fff4d6', 0, .98, 0, m); malla(geo('cono', .035, .08, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), 0, 1.18, 0, m); for (let i = 0; i < 5; i++) malla(geo('esf', .08, 6, 5), i % 2 ? '#ffffff' : '#ffb3c7', Math.cos(i) * .25, .9, Math.sin(i) * .25, m); m.position.set(x, 0, z); S.add(m); }
+      const tR = texCanvas(1024, 256, (c) => { c.clearRect(0, 0, 1024, 256); c.textAlign = 'center'; c.fillStyle = '#fff6dd'; c.shadowColor = '#ff8fb8'; c.shadowBlur = 30; c.font = 'italic 600 120px "Brush Script MT", "Segoe Script", cursive'; c.fillText('Recién casados 💕', 512, 160); });
+      const rc = new THREE.Mesh(geo('plano', 6, 1.5), new THREE.MeshBasicMaterial({ map: tR, transparent: true })); rc.position.set(sx, 3, sz - 9.8); S.add(rc); }
+    const reflector = new THREE.SpotLight(0xfff1d6, 0, 18, .32, .45, 1); reflector.position.set(SALON[0], 9, SALON[1]); reflector.target.position.set(SALON[0], 0, SALON[1]); S.add(reflector); S.add(reflector.target);
+    const conoLuz = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); conoLuz.position.set(SALON[0], 4.5, SALON[1]); conoLuz.visible = false; S.add(conoLuz);
+    let cancion = null;
+    function musicaBaile(on) { try { if (cancion) { cancion.pause(); cancion = null; } if (on) { cancion = new Audio('musica/standbyme.mp3'); cancion.volume = .9; cancion.play().catch(() => { }); } } catch (e) { } }
+
+    /* ---------- Las escenas: pedida, boda y fotos (se ven igual en los dos celulares) ---------- */
+    let escena = null;
+    const parejaAv = () => { const L = M.PERFIL === 'lalito' ? yo : el, B = M.PERFIL === 'lalito' ? el : yo; return [L, B]; };
+    const pone = (av, x, z, r) => { av.raiz.position.set(x, 0, z); av.raiz.rotation.y = r; av.mirar = r; av.destino = null; };
+    function anillo() { const g = new THREE.Group(); malla(geo('caja', .16, .1, .16), '#b3122e', 0, 0, 0, g); const tapa = grupo(g, 0, .05, -.08); malla(geo('caja', .16, .05, .16), '#b3122e', 0, .02, .08, tapa); const a = malla(geo('toro', .04, .012, 6, 14), mat('#ffd34d', { brillo: 120 }), 0, .08, 0, g); malla(geo('esf', .025, 8, 6), mat('#e6f6ff', { brillo: 160 }), 0, .125, 0, g); g.userData.tapa = tapa; return g; }
+    function iniciarEscena(tipo, remoto, k) {
+      if (escena) return; const [L, B] = parejaAv();
+      if (!remoto) M.presencia({ vida: { acc: 'escenaV', tipo, k } });
+      manosLibres(); parar(yo); if (corriendo) ponerCorrer(false); ocupado = 'escena';
+      escena = { tipo, t0: M.reloj, L, B, k, elVis: el.raiz.visible, elPadre: el.raiz.parent, remoto: !!remoto, hecho: {} }; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
+      if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
+      if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, Math.PI); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
+      if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
+        if (tipo === 'baile') { reflector.intensity = 7; conoLuz.visible = true; } }
+      if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - .45, sp.z, sp.r); pone(B, sp.x + .45, sp.z, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
+    }
+    function terminarEscena() {
+      const e = escena; if (!e) return; escena = null; foco = null; if (ocupado === 'escena') ocupado = null;
+      for (const av of [e.L, e.B]) { av.base = null; av.p.g.position.y = 0; av.p.cuerpo.rotation.set(0, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, 0); }
+      if (e.caja) e.caja.parent && e.caja.parent.remove(e.caja);
+      if (e.elPadre !== S) { if (e.elPadre) e.elPadre.add(el.raiz); else S.remove(el.raiz); } if (!e.elVis) el.raiz.visible = false; if (el.lab) el.lab.visible = true;
+      if (e.tipo === 'pedida') { if (!e.remoto) pasoPro(1); M.aviso('💍 ¡Se comprometieron! Mañana es su boda en la iglesia del pueblo 💒', 4500); }
+      if (e.tipo === 'boda') { ropaBoda = true; if (!e.remoto) pasoPro(2); for (const r of FAM) r.userData.p.brazoI.rotation.set(0, 0, 0); M.aviso('💒 ¡Recién casados! Ahora… su primer baile 💃', 3000); setTimeout(() => iniciarEscena('baile', true), 1800); }
+      if (e.tipo === 'baile' || e.tipo === 'baileCasa') { musicaBaile(false); if (e.tipo === 'baile') { ropaBoda = false; vestidoBoda = null; } reflector.intensity = 0; conoLuz.visible = false; for (const av of [e.L, e.B]) { av.p.brazoI.rotation.set(0, 0, 0); av.p.brazoD.rotation.set(0, 0, 0); }
+        if (e.tipo === 'baile') { pone(yo, IGL.x + (M.PERFIL === 'lalito' ? -.8 : .8), IZ + IGL.d / 2 + 3, 0); M.aviso('💞 ¡Qué hermosa boda! Mañana se van de luna de miel a Tokio ✈️', 4500); } }
+      if (e.tipo === 'foto') { if (!e.remoto) { const f = Object.assign({}, st()._fotosTk || {}, { [e.k]: 1 }); delete f.t; delete f.por; datos.poner('_fotosTk', f); if (SPOTS.every(s => f[s.k]) && pro().p === 2) pasoPro(3); } M.aviso(`📸 ¡Foto guardada! Ya está en los cuadros de la casa 🖼️`, 3200); }
+    }
+    const beso = (L, B, u) => {   // se abrazan, se acercan y se besan
+      const [cx, cz] = [(L.raiz.position.x + B.raiz.position.x) / 2, (L.raiz.position.z + B.raiz.position.z) / 2], ang = Math.atan2(B.raiz.position.x - L.raiz.position.x, B.raiz.position.z - L.raiz.position.z), d = .62 - .14 * u;
+      pone(L, cx - Math.sin(ang) * d / 2, cz - Math.cos(ang) * d / 2, ang); pone(B, cx + Math.sin(ang) * d / 2, cz + Math.cos(ang) * d / 2, ang + Math.PI);
+      for (const [av, s] of [[L, 1], [B, -1]]) { av.p.brazoD.rotation.set(-1.25, 0, -.75 * u); av.p.brazoI.rotation.set(-1.25, 0, .75 * u); av.p.cuerpo.rotation.set(.1 * u, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(-.1 * u, 0, s * .3 * u); }
+      B.p.g.position.y = .05 * u; };
+    const una = (e, id, f) => { if (!e.hecho[id]) { e.hecho[id] = 1; f(); } };
+    M.animar(() => {
+      const e = escena; if (!e) return; const t = M.reloj - e.t0, { L, B } = e; yo.destino = null; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true;
+      if (e.tipo === 'pedida') {
+        if (t < 1.2) { L.base = null; B.base = null; }
+        else if (t < 6) { const k = Math.min(1, (t - 1.2) / .6); L.p.g.position.y = -.33 * k; L.p.piernaI.rotation.set(-1.5 * k, 0, 0); L.p.piernaD.rotation.set(.5 * k, 0, 0); L.p.brazoD.rotation.set(-1.35 * k, 0, -.1); e.caja.userData.tapa.rotation.x = -1.6 * Math.min(1, Math.max(0, (t - 2) / .5));
+          if (t > 3.6) { B.p.brazoI.rotation.set(-2.5, 0, .55); B.p.brazoD.rotation.set(-2.5, 0, -.55); }
+          una(e, 'p', () => M.burbuja(L.raiz, '¿Te quieres casar conmigo? 💍', 2600, 2.2)); if (t > 3.8) una(e, 's', () => { M.burbuja(B.raiz, '¡¡Sí!! 😭💞', 2200, 2.8); M.sonar('campana'); M.particulas('💖', B.raiz.position.clone().setY(2.4), 10, .5); }); }
+        else if (t < 9) {   // le pone el anillo de promesa
+          B.p.brazoI.rotation.set(-1.3, 0, .1); B.p.brazoD.rotation.set(-.3, 0, -.2);
+          una(e, 'a', () => { M.burbuja(L.raiz, 'Te doy este anillo de promesa 💍', 2600, 1.9); const r = new THREE.Group(); malla(geo('toro', .05, .014, 8, 16), mat('#ffd34d', { brillo: 140 }), 0, 0, 0, r); malla(geo('esf', .03, 8, 6), mat('#e6f6ff', { brillo: 160 }), 0, .05, 0, r); S.add(r); e.anillo = r; e.caja.children[2] && (e.caja.children[2].visible = false); e.caja.children[3] && (e.caja.children[3].visible = false); });
+          const u = Math.min(1, Math.max(0, (t - 6.3) / 1.4)), a0 = new THREE.Vector3(), a1 = new THREE.Vector3(); e.caja.getWorldPosition(a0); B.p.brazoI.localToWorld(a1.set(0, -.47, .07));
+          if (e.anillo && e.anillo.parent === S) { e.anillo.position.lerpVectors(a0, a1, u).add(V3(0, Math.sin(u * Math.PI) * .35, 0)); e.anillo.rotation.y = t * 6; }
+          if (u >= 1) una(e, 'b', () => { S.remove(e.anillo); e.anillo.position.set(0, -.47, .07); e.anillo.rotation.set(Math.PI / 2, 0, 0); e.anillo.scale.setScalar(.8); B.p.brazoI.add(e.anillo); M.sonar('listo'); M.particulas('✨', a1, 10, .3); M.burbuja(B.raiz, '¡Está hermoso! 💍💖', 2000, 2.8); });
+          if (t > 8.3) { const k = Math.min(1, (t - 8.3) / .6); L.p.g.position.y = -.33 * (1 - k); L.p.piernaI.rotation.set(-1.5 * (1 - k), 0, 0); L.p.piernaD.rotation.set(.5 * (1 - k), 0, 0); L.p.brazoD.rotation.set(-1.35 * (1 - k), 0, -.1); if (k >= 1) una(e, 'c', () => e.caja.parent && e.caja.parent.remove(e.caja)); } }
+        else if (t < 14) { beso(L, B, Math.min(1, (t - 9) / 1)); if (Math.floor(t * 3) !== Math.floor((t - .02) * 3)) M.particulas(Math.random() < .5 ? '💕' : '🌸', V3((L.raiz.position.x + B.raiz.position.x) / 2, 2.6, (L.raiz.position.z + B.raiz.position.z) / 2), 3, .5); una(e, 'k', () => M.sonar('listo')); }
+        else terminarEscena();
+      } else if (e.tipo === 'boda') {
+        const z1 = IZ - IGL.d / 2, zf = z1 + 4.6, zi = z1 + IGL.d - 3, aplauso = (t < 9 || t > 22) ? Math.abs(Math.sin(t * 9)) : 0;
+        for (const r of FAM) { const p = r.userData.p; p.brazoI.rotation.set(-1.4 - aplauso * .3, 0, .6 * aplauso); p.brazoD.rotation.set(-1.4 - aplauso * .3, 0, -.6 * aplauso); }
+        if (t < 9) { const u = Math.min(1, t / 8.5); pone(B, IGL.x + .2 * (1 - u) + .65 * u, zi + (zf - zi) * u, Math.PI); B.base = u < 1 ? 'camina' : null; L.base = null; if (u >= 1) una(e, 'll', () => M.sonar('campana')); if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas('🌸', B.raiz.position.clone().setY(1.2), 2, .6); }
+        else if (t < 21) { B.base = null; una(e, 'a', () => M.burbuja(PADRE, 'Queridos hermanos, estamos aquí reunidos… 💒', 2600, 2.6)); if (t > 11.5) una(e, 'b', () => M.burbuja(PADRE, '¿Lalito, aceptas a Brittybee como esposa? 💍', 2400, 2.6)); if (t > 14) una(e, 'c', () => M.burbuja(L.raiz, 'Sí, acepto 💍', 2000, 2.4));
+          if (t > 15.5) una(e, 'd', () => M.burbuja(PADRE, '¿Brittybee, aceptas a Lalito como esposo? 💍', 2400, 2.6)); if (t > 18) una(e, 'e', () => { M.burbuja(B.raiz, '¡Sí, acepto! 💍', 2000, 2.6); M.particulas('💍', V3(IGL.x, 1.6, zf), 6, .4); }); if (t > 19.5) una(e, 'f', () => M.burbuja(PADRE, 'Los declaro marido y mujer. Puede besar a la novia 💋', 2600, 2.6)); }
+        else if (t < 27) { beso(L, B, Math.min(1, (t - 21) / 1)); una(e, 'g', () => { M.sonar('listo'); setTimeout(() => M.sonar('campana'), 700); }); if (Math.floor(t * 4) !== Math.floor((t - .02) * 4)) M.particulas(['🎉', '🌸', '💕', '✨'][Math.floor(t * 4) % 4], V3(IGL.x + (Math.random() - .5) * 6, 3, zf + Math.random() * 4), 3, .7); }
+        else terminarEscena();
+      } else if (e.tipo === 'baile' || e.tipo === 'baileCasa') {
+        const [cx, cz] = e.c, a = t * .22, dx = Math.sin(a) * .27, dz = Math.cos(a) * .27, sw = Math.sin(t * 1.5);
+        pone(L, cx - dx, cz - dz, a); pone(B, cx + dx, cz + dz, a + Math.PI); L.base = null; B.base = null;
+        L.p.brazoD.rotation.set(-1.0, 0, -.55); L.p.brazoI.rotation.set(-1.0, 0, .55);          // él la toma de la cintura
+        B.p.brazoD.rotation.set(-2.1, 0, -.35); B.p.brazoI.rotation.set(-2.1, 0, .35);          // ella lo abraza del cuello
+        for (const [av, s2] of [[L, 1], [B, -1]]) { av.p.cuerpo.rotation.set(.05, 0, sw * .07 * s2); av.p.g.position.y = Math.abs(Math.sin(t * 1.5)) * .02; if (av.p.cabeza) av.p.cabeza.rotation.set(-.05, 0, s2 * .22); av.p.piernaI.rotation.set(Math.max(0, sw) * -.18, 0, 0); av.p.piernaD.rotation.set(Math.max(0, -sw) * -.18, 0, 0); }
+        M.cam.yaw = t * .12;
+        if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💕' : (e.tipo === 'baile' ? '🌸' : '✨'), V3(cx + (Math.random() - .5), 2.5, cz + (Math.random() - .5)), 1, .5);
+        if (t > 60) terminarEscena();
+      } else if (e.tipo === 'foto') {
+        for (const [av, s] of [[L, 1], [B, -1]]) { av.base = null; av.p.brazoD.rotation.set(s > 0 ? -.3 : -2.6, 0, s > 0 ? -1.1 : -.3); av.p.brazoI.rotation.set(s > 0 ? -2.6 : -.3, 0, s > 0 ? .3 : 1.1); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, s * -.15); }
+        if (t > 1.4) una(e, 'f', () => { const fl = document.createElement('div'); fl.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99;opacity:1;transition:opacity .6s;pointer-events:none'; document.body.appendChild(fl); setTimeout(() => fl.style.opacity = '0', 60); setTimeout(() => fl.remove(), 800); M.sonar('poner'); });
+        if (t > 3) terminarEscena();
+      }
+    });
+    // El viaje en avión (los dos viajan juntos)
+    function viajar(dest, remoto) {
+      if (!remoto) M.presencia({ vida: { acc: 'viajeV', dest } });
+      if (trabajando(M.PERFIL)) return; if (manejando) bajarAuto(); if (copi) bajarCopiloto(); manosLibres(); parar(yo);
+      const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:98;background:linear-gradient(#8fd0ff,#ffe3ef);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 26px var(--font,sans-serif);color:#22264a;opacity:0;transition:opacity .5s';
+      ov.innerHTML = `<div style="font-size:72px;animation:avion 2.6s linear">✈️</div><div>${dest === 'tokio' ? 'Rumbo a Tokio 🇯🇵💞' : 'De regreso a casa 🏡'}</div><style>@keyframes avion{from{transform:translateX(-60vw) rotate(-8deg)}to{transform:translateX(60vw) rotate(8deg)}}</style>`;
+      document.body.appendChild(ov); requestAnimationFrame(() => ov.style.opacity = '1');
+      setTimeout(() => { if (dest === 'tokio') pone(yo, TK[0] + (M.PERFIL === 'lalito' ? 3.4 : 4.6), TK[1] + 13, Math.PI); else { pone(yo, M.PERFIL === 'lalito' ? 0 : 1.2, 16.5, Math.PI); if (!remoto && pro().p === 3 && proListo()) pasoPro(4); } }, 1300);
+      setTimeout(() => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 600); M.sonar('campana');
+        M.aviso(dest === 'tokio' ? '🗼 ¡Bienvenidos a Tokio! Busquen los 📸 para tomarse sus fotos de luna de miel' : (pro().p >= 3 ? '🏡 ¡De regreso en casa! Ahora sí: vayan al refugio a adoptar a su perrito 🐶' : '🏡 ¡De regreso en casa!'), 4500); }, 2800);
+    }
+    // ¿El otro ya está listo? Las bodas y pedidas las pueden empezar los dos
+    setTimeout(() => M.animar(() => { if (!escena || escena.tipo !== 'baile') return; S.background.set(0x07060b); S.fog.color.set(0x07060b); M.sol.intensity = 0; M.hemi.intensity = .05; M.amb.intensity = .04; }), 0);   // el salón queda oscuro y solo los ilumina el reflector
+    let vestidoBoda = null;
+    M.animar((t) => { if (Math.floor(t * 2) % 4) return; const b = bodaHoy(); for (const r of FAM) r.visible = b || !!(escena && escena.tipo === 'boda'); if (b !== vestidoBoda) { vestidoBoda = b; vestir('brittani'); vestir('lalito'); } });
+    pintarCuadros();
+
     /* ----- Entrar y salir (caminando, mundo abierto) ----- */
-    const INTERIOR = { refugio: { c: REF, n: 'Refugio de mascotas 🐾' }, super: { c: SUP, n: 'Súper 🛒' }, jugueteria: { c: JUG, n: 'Juguetería 🧸' }, ropa: { c: BOU, n: 'Boutique 👗' } };
+    const INTERIOR = { refugio: { c: REF, n: 'Refugio de mascotas 🐾' }, super: { c: SUP, n: 'Súper 🛒' }, jugueteria: { c: JUG, n: 'Juguetería 🧸' }, ropa: { c: BOU, n: 'Boutique 👗' }, iglesia: { c: IGLE, n: 'Iglesia ⛪' } };
     CAJAS.push([cajaJ[0], cajaJ[1]]);
     let adentro = null, salidaAuto = null, carrito = [], carroEnMano = null;
     // Para pruebas: poner a alguien dentro de una tienda
@@ -2674,6 +2920,7 @@ const VIDA = (() => {
       if (ahora === 'refugio') { pintarRefugio(); M.aviso('🐾 ¡Bienvenidos al refugio! Acércate a los animalitos para conocerlos', 3500); }
       else if (ahora === 'super') M.aviso('🛒 ¡Bienvenidos al súper! Toma un carrito a la izquierda de la entrada', 3500);
       else if (ahora === 'jugueteria') { tomarCarrito(); M.aviso('🧸 ¡Bienvenidos a la juguetería! Escojan los juguetes y paguen en la caja', 3500); }
+      else if (ahora === 'iglesia') M.aviso(bodaHoy() ? '💒 ¡Hoy es su boda! Sus familias ya los esperan 💞' : '⛪ La iglesia del pueblo', 3500);
       else if (ahora === 'ropa') M.aviso('👗 ¡Bienvenidos a la boutique! Acérquense a los percheros para ver la ropa', 3500);
     });
     function tomarCarrito() { if (carroEnMano) return; carroEnMano = carritoModelo(); carroEnMano.position.set(0, 0, 1.3); carroEnMano.scale.setScalar(.9); yo.raiz.add(carroEnMano); M.sonar('pop'); M.aviso('🛒 ¡Listo! Recorre los pasillos y escoge lo que quieras'); }
@@ -2825,7 +3072,7 @@ const VIDA = (() => {
       $('bCerrarT').onclick = () => { p.hidden = true; };
       if ($('bPedir')) $('bPedir').onclick = () => {
         if (!gastar({ dinero: -total })) { M.aviso('No alcanza el dinero 😅 Quita algo o Lalito puede ir a trabajar 💼', 3500); M.sonar('error'); return; }
-        datos.poner('_pedido_' + M.nuevoId(), { items: pedidoCarrito, llega: ahoraJ() + 4 * 60000 });
+        datos.poner('_pedido_' + M.nuevoId(), { items: pedidoCarrito, llega: ahoraJ() + 90000 });
         pedidoCarrito = {}; p.hidden = true; M.sonar('listo'); M.aviso('📦 ¡Pedido hecho! Llega en 2 horas del juego (4 min) a la puerta de la casa', 4000);
       };
     }
@@ -3128,7 +3375,7 @@ const VIDA = (() => {
       { id: 'pesca', n: 'Pesca 3 pescados en el lago', e: '🎣', meta: 3, pago: 60 },
       { id: 'limpio', n: 'Recoge 4 tiraderos de la casa', e: '🧹', meta: 4, pago: 50 },
       { id: 'receta', n: 'Cocinen juntos una receta navideña', e: '👩‍🍳', meta: 1, pago: 80 },
-      { id: 'kinder', n: 'Lleva a las niñas al kínder a tiempo (antes de 8:45)', e: '🎒', meta: 1, pago: 100, req: () => Object.values(fam).some(a => a.tipo === 'nina') },
+      { id: 'kinder', n: 'Lleva a las niñas al kínder a tiempo (antes de 8:45)', e: '🎒', meta: 1, pago: 100, req: () => Object.values(fam).some(a => a.tipo === 'nina' && anios(a.m.id) >= 3) },
       { id: 'super', n: 'Hagan una compra en el súper', e: '🛒', meta: 1, pago: 40 },
       { id: 'mascota', n: 'Saca a pasear o al baño a tu mascota 2 veces', e: '🐾', meta: 2, pago: 50, req: () => !!(fam.perro || fam.gato) },
       { id: 'reparto', n: 'Termina un trabajo de repartidor', e: '📦', meta: 1, pago: 120 },
@@ -3225,7 +3472,7 @@ const VIDA = (() => {
         const a = manejando, idA = idDe(a), cerca = (t) => Math.abs(a.x - TIENDA[t].x) < 12 && a.z > CALLE_Z - 6 && a.z < FRENTE_Z + 2;
         const van = pasajeros(idA);
         if (cerca('kinder')) {
-          const ninasEnCarro = van.filter(p => p.tipo === 'nina');
+          const ninasEnCarro = van.filter(p => p.tipo === 'nina' && anios(p.m.id) >= 3);   // al kínder van desde los 3 años
           const esperando = Object.values(fam).filter(p => p.tipo === 'nina' && (st()[p.m.id] || {}).lugar === 'kinder');
           if (ninasEnCarro.length) op.push(c.hora >= KINDER_ABRE && c.hora < KINDER_SALE ? ['👋', 'Dejar a las niñas', () => accionKinder('dejar', ninasEnCarro.map(p => p.m.id))] : ['🔒', 'El kínder está cerrado', () => M.aviso('El kínder abre a las 8:00 y las niñas salen a la 1 🕐')]);
           else if (esperando.length) op.push(c.hora >= KINDER_SALE ? ['🎒', 'Recoger a las niñas', () => accionKinder('recoger', esperando.map(p => p.m.id))] : ['⏳', `Salen a la 1:00 pm`, () => M.aviso('Las niñas siguen en clases 📚 Salen a la 1:00 pm')]);
@@ -3252,6 +3499,7 @@ const VIDA = (() => {
           for (const sp of spotsSuper.filter(sp => p.x > sp.x1 - .5 && p.x < sp.x2 + .5 && Math.abs(p.z - sp.z) < 1.6).sort((x, y) => Math.abs(p.z - x.z) - Math.abs(p.z - y.z)).slice(0, 2)) op.push(['🛍️', `Ver ${SECC[sp.sec].n}`, () => verSeccion(sp.sec)]);
           if (carrito.length && CAJAS.some(([x, z]) => Math.abs(p.x - x + 1.3) < 1.4 && Math.abs(p.z - z) < 2.2)) op.push(['💳', `Pagar $${totalCarrito()}`, pagar]);
         }
+        if (adentro === 'iglesia' && bodaHoy()) op.unshift(['💒', '¡Que empiece la boda!', () => iniciarEscena('boda')]);
         return op;
       }
       if (!reparto && Math.hypot(p.x - TIENDA.oficina.x, p.z - FRENTE_Z + 1) < 5) op.push(['📦', 'Trabajo de repartidor (+$160)', iniciarReparto]);
@@ -3263,6 +3511,12 @@ const VIDA = (() => {
       }
       if (Math.hypot(p.x - MUELLE[0] + 2, p.z - MUELLE[1]) < 2.6) op.push(['🎣', 'Pescar', pescar]);
       if (Math.hypot(p.x - PANDA[0], p.z - PANDA[1]) < 3.6) op.push(['🐼', 'Saludar al panda', saludarPanda]);
+      { const pr = pro();
+        if (pr.p === 0 && Math.hypot(p.x - PED[0], p.z - PED[1]) < 3.4) op.unshift(['💍', M.PERFIL === 'lalito' ? 'Pedirle matrimonio' : 'Ver la sorpresa 💕', () => iniciarEscena('pedida')]);
+        if (adentro === 'iglesia' && bodaHoy()) op.unshift(['💒', '¡Que empiece la boda!', () => iniciarEscena('boda')]);
+        if (pr.p >= 2 && p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2 && M.enLinea() && M.otro && M.otro.escena === 'vida' && el.raiz.visible && Math.hypot(p.x - el.raiz.position.x, p.z - el.raiz.position.z) < 4) op.push(['💃', 'Bailar nuestra canción', () => iniciarEscena('baileCasa')]);
+        if ((pr.p === 2 && proListo() || pr.p === 3) && !enTokio()) op.push(['✈️', 'Viajar a Tokio (luna de miel)', () => viajar('tokio')]);
+        if (enTokio()) { const f = st()._fotosTk || {}; for (const sp of SPOTS) if (!f[sp.k] && Math.hypot(p.x - sp.x, p.z - sp.z) < 2.6) op.unshift(['📸', `Tomarnos una foto en ${sp.n}`, () => iniciarEscena('foto', false, sp.k)]); op.push(['🏠', 'Regresar a casa', () => viajar('casa')]); } }
       { const d = puertaCerca(p); if (d) op.push(d.obj ? ['🚪', 'Cerrar la puerta', () => abrirPuerta(d, false)] : ['🚪', 'Abrir la puerta', () => abrirPuerta(d)]); }
       if (Math.hypot(p.x - ESC_ABAJO[0], p.z - ESC_ABAJO[1]) < 2.4) op.push(['⬆️', 'Subir al segundo piso', subirPiso]);
       if (Math.hypot(p.x - ESC_ARRIBA[0], p.z - ESC_ARRIBA[1]) < 2.4) op.push(['⬇️', 'Bajar a la planta baja', bajarPiso]);
@@ -3352,7 +3606,7 @@ const VIDA = (() => {
     }
     function entrarTrabajo() {
       const a = manejando; bajarAuto(); yo.raiz.visible = false; yo.enViaje = true; a.x = TIENDA.oficina.x - 4; a.z = CALLE_Z + 4.4; a.ang = Math.PI / 2; ponerAuto(a);
-      datos.poner('_trabajo_' + M.PERFIL, { hasta: ahoraJ() + TRABAJO_HORAS * 2 * 60000, cobrado: false, auto: idDe(a) });
+      datos.poner('_trabajo_' + M.PERFIL, { hasta: ahoraJ() + TRABAJO_HORAS * DIA_MS / 14, cobrado: false, auto: idDe(a) });
       M.aviso(`💼 ¡A trabajar! Sales en ${TRABAJO_HORAS} horas del juego (${TRABAJO_HORAS * 2} min) con $${SUELDO}`, 3500);
       M.presencia({ vida: { acc: 'trabajar' } });
     }
@@ -3410,7 +3664,7 @@ const VIDA = (() => {
     if (trabajando(M.PERFIL)) { const w = st()['_trabajo_' + M.PERFIL]; yo.raiz.visible = false; yo.enViaje = true; const a = AUTOS[w.auto || 'familiar']; a.x = TIENDA.oficina.x - 4; a.z = CALLE_Z + 4.4; a.ang = Math.PI / 2; ponerAuto(a); }
 
     /* ================= EN TIEMPO REAL ================= */
-    const verOtro = () => { const aqui = M.enLinea() && M.otro.escena === 'vida'; if (aqui && !el.raiz.parent) S.add(el.raiz); if (!aqui && el.raiz.parent) S.remove(el.raiz); };
+    const verOtro = () => { const aqui = (M.enLinea() && M.otro.escena === 'vida') || !!escena; if (aqui && !el.raiz.parent) S.add(el.raiz); if (!aqui && el.raiz.parent) S.remove(el.raiz); };
     M.animar(verOtro);
     function aplicarPose(av, pz, x, z, r) {
       if (pz.f && !pescaOtro) pescar(av); else if (!pz.f && pescaOtro && pescaOtro.fin) { const p = pescaOtro; setTimeout(() => { if (pescaOtro === p) { p.fin(); pescaOtro = null; } }, 2500); }
@@ -3427,7 +3681,7 @@ const VIDA = (() => {
     }
     M.alPresencia((m) => {
       verOtro();
-      if (m.pos) {
+      if (m.pos && !escena) {
         const [x, z, r, auto] = m.pos;
         if (auto) { el.enViaje = true; const a = AUTOS[auto[0]];
           for (const b of Object.values(AUTOS)) { if (b !== a && b.conductor === M.otro.perfil) b.conductor = null; if (b !== a && b.copiloto === M.otro.perfil) b.copiloto = null; }
@@ -3446,6 +3700,8 @@ const VIDA = (() => {
       else if (acc === 'subirK') subirNinas(q, auto);
       else if (acc === 'parto') nacimiento(q, false);
       else if (acc === 'bajar') for (const id of q || []) { const a = fam[id]; if (a && a.tipo !== 'bebe') { a.enViaje = false; a.raiz.visible = true; a.raiz.position.set(AUTOS[auto].x - 2.4, 0, AUTOS[auto].z); irA(a, a.m.casa[0], a.m.casa[1]); } }
+      else if (acc === 'escenaV') iniciarEscena(m.vida.tipo, true, m.vida.k);
+      else if (acc === 'viajeV') viajar(m.vida.dest, true);
       else if (acc === 'bolsaV') { llevarBolsa(el, !!m.vida.on); if (!m.vida.on) { tapaContAb = 1; setTimeout(() => { tapaContAb = 0; }, 1200); } }
       else if (acc === 'sirveV') { const r = RECETAS.find(x => x.id === m.vida.r); llevarBandeja(el, r || null); }
       else if (acc === 'cena2') { if (asientoDe(yo)) comerMesa(true); else for (const a of Object.values(fam)) if (a.p && enCasaN(a.m.id) && !(/^n\d$/.test(a.m.id) && anios(a.m.id) < 1)) hacer(a.m.id, 'comer', null); }
@@ -3511,7 +3767,8 @@ const VIDA = (() => {
       if (!a.p && k === 'comer') { const e = entr(sel), ok = aTiempo(); ponerEntr(sel, { horario: e.horario + (ok ? 25 : -5) }); M.aviso(ok ? `⏰ ¡Justo a su hora! ${nombre(sel)} aprende su horario (${Math.min(100, e.horario + 25)}%)` : `⏰ Sus horas de comida son 8:00 am y 6:00 pm`, 3000); }
       if (k === 'kinder') {
         const c = reloj(); if (c.hora >= KINDER_SALE || c.hora < 6) { M.aviso('El kínder es de 8:30 am a 1:00 pm 🕐'); return; }
-        const van = Object.values(fam).filter(x => x.tipo === 'nina' && (!(st()[x.m.id] || {}).lugar || (st()[x.m.id] || {}).lugar === 'casa')).map(x => x.m.id);
+        const van = Object.values(fam).filter(x => x.tipo === 'nina' && anios(x.m.id) >= 3 && (!(st()[x.m.id] || {}).lugar || (st()[x.m.id] || {}).lugar === 'casa')).map(x => x.m.id);
+        if (!van.length) { M.aviso('🎒 Las niñas van al kínder hasta que cumplen 3 años', 3000); return; }
         for (const id of van) cambiar(id, {}, { lugar: 'carro:familiar' });
         subirNinas(van, 'familiar'); M.presencia({ vida: { acc: 'subirK', q: van, auto: 'familiar' } });
         M.aviso('🎒 Las niñas se suben al carro familiar 🚐 Súbete tú también y maneja al kínder', 4000);
@@ -3532,7 +3789,7 @@ const VIDA = (() => {
       $('hReloj').innerHTML = `${c.hora >= 6 && c.hora < 19 ? '☀️' : '🌙'} ${fmtHora(c)} <small>${DIAS[(c.dia + 2) % 7]}</small>`;
       const obl = atrasado('trastes') ? '⚠️ Obligatorio: laven los trastes para poder comer 🧽' : atrasado('ropa') ? `⚠️ Obligatorio: lavar la ropa sucia (${DIA() - lavadoEl('ropa')} días) 🧺` : atrasado('basura') ? '⚠️ Obligatorio: sacar la basura al contenedor de la carretera 🗑️' : '';
       $('hMeta').classList.toggle('obligatorio', !!obl);
-      $('hMeta').textContent = obl && !reparto ? obl : reparto ? `📦 Reparto: lleva el paquete a ${reparto.paradas[reparto.i][0]} (${reparto.i + 1}/3) · sigue la luz amarilla` : HISTORIA[Math.min(e, HISTORIA.length - 1)].meta;
+      $('hMeta').textContent = obl && !reparto ? obl : reparto ? `📦 Reparto: lleva el paquete a ${reparto.paradas[reparto.i][0]} (${reparto.i + 1}/3) · sigue la luz amarilla` : (metaPro() || HISTORIA[Math.min(e, HISTORIA.length - 1)].meta);
       $('hInv').innerHTML = ['dinero', 'platos', 'ingredientes', 'pescados', 'leche', 'panales', 'croquetas'].map(k => `<span>${INV_E[k]}${k === 'dinero' ? '$' : ''}${v[k]}</span>`).join('') + `<span>🧹${limpieza()}%</span>`;
     }
     let tHud = 0; M.animar((t) => { if (t - tHud > .5) { tHud = t; pintarHud(); if (panelAbierto) pintarPanel(); } });
@@ -3562,7 +3819,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
