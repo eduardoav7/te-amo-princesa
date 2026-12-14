@@ -12,7 +12,9 @@ const VIDA = (() => {
   /* ---------- Reloj del juego (igual para los dos) ----------
      Día 7:00–21:00: 2 min reales por hora · Noche 21:00–7:00: 0.6 min por hora → un día dura 34 min */
   const DIA_MS = 28 * 60000, NOCHE_MS = 6 * 60000, CICLO = DIA_MS + NOCHE_MS, EPOCA = Date.UTC(2026, 11, 1, 6);
-  function reloj(t = Date.now()) {
+  // El tiempo del juego solo corre mientras alguno de los dos está jugando (ver ahoraJ más abajo)
+  let ahoraJ = () => Date.now();
+  function reloj(t = ahoraJ()) {
     const k = t - EPOCA, dia = Math.floor(k / CICLO), r = k - dia * CICLO;
     let hora = r < DIA_MS ? 7 + r / DIA_MS * 14 : 21 + (r - DIA_MS) / NOCHE_MS * 10;
     if (hora >= 24) hora -= 24;
@@ -1026,7 +1028,7 @@ const VIDA = (() => {
       poner(g, BOTE[0], BOTE[1], 0, 1, [.45, .45]);
     }
     let tapaAbierta = 0; M.animar((t, dt) => { tapaBote.rotation.x += ((tapaAbierta ? -1.4 : 0) - tapaBote.rotation.x) * Math.min(1, dt * 10); });
-    const reciente = (a) => a.tipo === 'bebe' && !window.__gatea && Date.now() - ((st()._historia || {}).t || 0) < CICLO;
+    const reciente = (a) => a.tipo === 'bebe' && !window.__gatea && ahoraJ() - ((st()._historia || {}).tj ?? ahoraJ()) < CICLO;
     const LUGAR_B = {   // centro del cuerpo, altura del colchón y hacia dónde queda la cabeza
       moises: () => [MOISES[0], .55, MOISES[1] + .02, 0],
       cuna: () => [CUNA[0], .95, CUNA[1] - .15, Math.PI / 2],
@@ -1213,18 +1215,23 @@ const VIDA = (() => {
     let sel = null;
     const datos = M.compartido('vida5', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
+    // Reloj compartido: cada 5 s quien está jugando guarda el tiempo; si nadie juega, no avanza (máximo 15 s de brinco)
+    const J_INICIO = EPOCA + 13 * CICLO + DIA_MS / 14;   // empieza el lunes a las 8:00 am
+    ahoraJ = () => { const R = st()._reloj; if (!R || !R.j) return J_INICIO; return R.j + Math.max(0, Math.min(15000, Date.now() - R.t)); };
+    let tRel = -9; M.animar((t) => { if (t - tRel < 5) return; tRel = t; datos.poner('_reloj', { j: Math.round(ahoraJ()) }); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tRel = -9; });
     const etapa = () => (st()._historia && st()._historia.e) || 0;
     const inv = () => Object.assign({}, INV0, (st()._inv || {}).v || {});
     function gastar(cambios) { const v = inv(); for (const [k, n] of Object.entries(cambios)) { if ((v[k] || 0) + n < 0) return false; } for (const [k, n] of Object.entries(cambios)) v[k] = (v[k] || 0) + n; datos.poner('_inv', { v }); return true; }
     const nombre = (id) => { const n = st()._nombres; return (n && n[id]) || MIEMBROS.find(x => x.id === id).nombre; };
     function valores(id) {
-      const a = fam[id], it = st()[id] || {}, ahora = Date.now(), base = it.tv || ahora, out = {};
+      const a = fam[id], it = st()[id] || {}, ahora = ahoraJ(), base = it.tv || ahora, out = {};
       for (const [k, , r] of NEC[a.tipo]) { const v = it.v ? it.v[k] : 85; out[k] = Math.max(0, Math.min(100, (v ?? 85) - r * (ahora - base) / H)); }
       return out;
     }
     function cambiar(id, sube, extra = {}) {
       const v = valores(id); for (const [k, x] of Object.entries(sube)) if (k in v) v[k] = Math.min(100, (k === 'feliz' && x < 100 ? v[k] + x : x));
-      datos.poner(id, Object.assign({}, st()[id] || {}, { v: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])), tv: Date.now() }, extra));
+      datos.poner(id, Object.assign({}, st()[id] || {}, { v: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.round(x)])), tv: ahoraJ() }, extra));
     }
     // Quién vive en la casa según la historia
     function armarFamilia() {
@@ -1291,13 +1298,13 @@ const VIDA = (() => {
     pintarTiradero(); pintarTrastes();
     // Cada 2 minutos aparece un tiradero nuevo (los niños y las mascotas desordenan)
     M.animar(() => {
-      const ult = (st()._tirUlt || {}).t || 0, ahora = Date.now();
+      const ult = (st()._tirUlt || {}).tj || 0, ahora = ahoraJ();
       if (ahora - ult < 120000 || tirados().length >= 6) return;
       const r = azar(Math.floor(ahora / 120000))(), r2 = azar(Math.floor(ahora / 120000) + 7)();
       const libres = LUGARES.filter(([x, z]) => !tirados().some(([, v]) => Math.hypot(v.x - x, v.z - z) < 1));
       if (!libres.length) return;
       const [x, z] = libres[Math.floor(r * libres.length)], tipo = TIPOS[Math.floor(r2 * 4)][0];
-      datos.poner('_tirUlt', { t: ahora });
+      datos.poner('_tirUlt', { tj: ahora });
       datos.poner('_tiradero_' + Math.floor(ahora / 120000), { x, z, tipo, r: Math.floor(r * 9) });
     });
     const limpieza = () => Math.max(0, 100 - tirados().length * 12 - Math.min(5, (st()._trastes || {}).n || 0) * 4);
@@ -1978,8 +1985,8 @@ const VIDA = (() => {
       M.sonar('listo'); let n = 0; const iv = setInterval(() => { M.particulas(n % 2 ? '💞' : '🐾', V3(RX + 4, 1.5, RZ + 1.4), 6, .45); w.position.y = Math.abs(Math.sin(n)) * .4; w.rotation.y += .6; if (++n > 10) clearInterval(iv); }, 500);
       setTimeout(() => {
         cartel.hidden = true; S.remove(w); ocupado = null; foco = null;
-        datos.poner('_historia', { e: e + 1, t: Date.now() });
-        datos.poner(cual, { v: Object.fromEntries(NEC[cual].map(([k]) => [k, 95])), tv: Date.now(), lugar: salidaAuto ? 'carro:' + salidaAuto : 'casa' });
+        datos.poner('_historia', { e: e + 1, tj: ahoraJ() });
+        datos.poner(cual, { v: Object.fromEntries(NEC[cual].map(([k]) => [k, 95])), tv: ahoraJ(), lugar: salidaAuto ? 'carro:' + salidaAuto : 'casa' });
         if (salidaAuto) setTimeout(() => { const a = fam[cual]; if (a) { a.enViaje = true; a.raiz.visible = false; } }, 50);
         M.aviso(`${cual === 'perro' ? '🐶' : '🐱'} ${cu.nombre || ''} ${salidaAuto ? 'ya te espera en el carro. ¡Llévalo a casa!' : 'ya te espera en la casa 🏠'}`, 3500);
       }, 5500);
@@ -2428,7 +2435,7 @@ const VIDA = (() => {
       $('bCerrarT').onclick = () => { p.hidden = true; };
       if ($('bPedir')) $('bPedir').onclick = () => {
         if (!gastar({ dinero: -total })) { M.aviso('No alcanza el dinero 😅 Quita algo o Lalito puede ir a trabajar 💼', 3500); M.sonar('error'); return; }
-        datos.poner('_pedido_' + M.nuevoId(), { items: pedidoCarrito, llega: Date.now() + 4 * 60000 });
+        datos.poner('_pedido_' + M.nuevoId(), { items: pedidoCarrito, llega: ahoraJ() + 4 * 60000 });
         pedidoCarrito = {}; p.hidden = true; M.sonar('listo'); M.aviso('📦 ¡Pedido hecho! Llega en 2 horas del juego (4 min) a la puerta de la casa', 4000);
       };
     }
@@ -2438,9 +2445,9 @@ const VIDA = (() => {
     camion.scale.setScalar(1.3); camion.visible = false; S.add(camion);
     const vistos = new Set(); let entregaEnCurso = false;
     const pedidos = () => Object.entries(st()).filter(([k, v]) => k.startsWith('_pedido_') && !v.recogido && !v.borrado);
-    function pintarPaquetes() { paquetes.clear(); pedidos().filter(([, v]) => Date.now() >= v.llega && vistos.has(v.llega)).forEach(([, v], i) => { const c = malla(geo('caja', .9, .7, .9), '#c98d3a', PORCHE[0] + (i % 3) * 1 - 1, .35 + Math.floor(i / 3) * .7, PORCHE[1], paquetes); malla(geo('caja', .92, .08, .2), '#e0c9a0', c.position.x, c.position.y + .36, c.position.z, paquetes); }); }
+    function pintarPaquetes() { paquetes.clear(); pedidos().filter(([, v]) => ahoraJ() >= v.llega && vistos.has(v.llega)).forEach(([, v], i) => { const c = malla(geo('caja', .9, .7, .9), '#c98d3a', PORCHE[0] + (i % 3) * 1 - 1, .35 + Math.floor(i / 3) * .7, PORCHE[1], paquetes); malla(geo('caja', .92, .08, .2), '#e0c9a0', c.position.x, c.position.y + .36, c.position.z, paquetes); }); }
     M.animar(() => {
-      for (const [, v] of pedidos()) if (Date.now() >= v.llega && !vistos.has(v.llega)) {
+      for (const [, v] of pedidos()) if (ahoraJ() >= v.llega && !vistos.has(v.llega)) {
         vistos.add(v.llega);
         const cerca = yo.raiz.position.z < CALLE_Z && yo.raiz.position.x < 30;
         if (!cerca || entregaEnCurso) { pintarPaquetes(); continue; }
@@ -2456,7 +2463,7 @@ const VIDA = (() => {
     });
     pintarPaquetes();
     function recogerPaquetes() {
-      const ps = pedidos().filter(([, v]) => Date.now() >= v.llega); if (!ps.length) return;
+      const ps = pedidos().filter(([, v]) => ahoraJ() >= v.llega); if (!ps.length) return;
       ocupado = 'q'; irA(yo, PORCHE[0] + .8, PORCHE[1] - .9, () => {
         M.accion(yo, 'recoge', 1.5);
         setTimeout(() => { for (const [id, v] of ps) { for (const [k, n] of Object.entries(v.items)) recibirCompra(k, n); datos.poner(id, Object.assign({}, v, { recogido: true })); } ocupado = null; pintarPaquetes(); M.sonar('listo'); M.aviso('📦 ¡Ya tienen sus cosas! Toca "🎄 Decorar" para ponerlas', 3500); }, 1400);
@@ -2836,7 +2843,7 @@ const VIDA = (() => {
       else if (Math.hypot(p.x - frente(ESTUFA)[0], p.z - ESTUFA[1]) < 2) op.push(['🍳', 'Cocinar', cocinar]);
       if (st()._mesa && !st()._mesa.borrado && Math.hypot(p.x - 6, p.z - 4.2) < 3) op.push(['🍽️', 'Cenar en familia', cenarFamilia]);
       if (Math.hypot(p.x - LAPTOP[0], p.z - LAPTOP[1]) < 2.2) op.push(['💻', 'Comprar por internet', tiendaLinea]);
-      if (pedidos().some(([, v]) => Date.now() >= v.llega) && Math.hypot(p.x - PORCHE[0], p.z - PORCHE[1]) < 3.4) op.push(['📦', 'Recoger paquetes', recogerPaquetes]);
+      if (pedidos().some(([, v]) => ahoraJ() >= v.llega) && Math.hypot(p.x - PORCHE[0], p.z - PORCHE[1]) < 3.4) op.push(['📦', 'Recoger paquetes', recogerPaquetes]);
       if (Math.hypot(p.x - J0.x, p.z - J0.z) < 2.6) op.push(['🍪', st()._jengibre && !st()._jengibre.borrado ? 'Seguir la casa de jengibre' : 'Hacer casa de jengibre', modoJengibre]);
       const tr = (st()._trastes || {}).n || 0;
       if (tr && Math.hypot(p.x - frente(FREGADERO)[0], p.z - FREGADERO[1]) < 2) op.push(['🧽', `Lavar trastes (${tr})`, () => quehacer('trastes')]);
@@ -2878,9 +2885,9 @@ const VIDA = (() => {
       const e = etapa(), id = HISTORIA[e].parto;
       nacimiento(id, true);
       setTimeout(() => {
-        datos.poner('_historia', { e: e + 1, t: Date.now() });
+        datos.poner('_historia', { e: e + 1, tj: ahoraJ() });
         const car = manejando || AUTOS.familiar, enBrazos = idDe(car) === 'deportivo' && car.copiloto;   // en el deportivo, mamá la lleva en brazos
-        datos.poner(id, { v: Object.fromEntries(NEC.bebe.map(([k]) => [k, 95])), tv: Date.now(), lugar: enBrazos ? 'casa' : 'carro:' + idDe(car) });
+        datos.poner(id, { v: Object.fromEntries(NEC.bebe.map(([k]) => [k, 95])), tv: ahoraJ(), lugar: enBrazos ? 'casa' : 'carro:' + idDe(car) });
         setTimeout(() => { const a = fam[id]; if (a && enBrazos) ponerBebe(a, 'brazos', { quien: avDe(car.copiloto) }); }, 120);
         M.aviso(enBrazos ? `👶 ${M.NOMBRES[car.copiloto]} lleva a ${nombre(id)} en brazos. ¡A casa!` : `👶 ${nombre(id)} va en su sillita del carro. ¡A casa!`, 3500);
       }, 8000);
@@ -2888,7 +2895,7 @@ const VIDA = (() => {
     }
     function entrarTrabajo() {
       const a = manejando; bajarAuto(); yo.raiz.visible = false; yo.enViaje = true; a.x = TIENDA.oficina.x - 4; a.z = CALLE_Z + 4.4; a.ang = Math.PI / 2; ponerAuto(a);
-      datos.poner('_trabajo_' + M.PERFIL, { hasta: Date.now() + TRABAJO_HORAS * 2 * 60000, cobrado: false, auto: idDe(a) });
+      datos.poner('_trabajo_' + M.PERFIL, { hasta: ahoraJ() + TRABAJO_HORAS * 2 * 60000, cobrado: false, auto: idDe(a) });
       M.aviso(`💼 ¡A trabajar! Sales en ${TRABAJO_HORAS} horas del juego (${TRABAJO_HORAS * 2} min) con $${SUELDO}`, 3500);
       M.presencia({ vida: { acc: 'trabajar' } });
     }
@@ -2912,7 +2919,7 @@ const VIDA = (() => {
     M.animar(() => {
       const w = st()['_trabajo_' + M.PERFIL], panel = $('trabajo');
       if (w && !w.cobrado) {
-        const r = Math.max(0, Math.ceil((w.hasta - Date.now()) / 1000));
+        const r = Math.max(0, Math.ceil((w.hasta - ahoraJ()) / 1000));
         panel.hidden = false; panel.innerHTML = `💼 Estás trabajando<b>${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}</b>Sales con $${SUELDO}`;
         if (!foco) { foco = [TIENDA.oficina.x, 2.5, FRENTE_Z - 2]; M.cam.yaw = Math.PI - .55; M.cam.dist = 12; M.cam.pitch = .42; }
         if (r <= 0) {
@@ -3047,8 +3054,8 @@ const VIDA = (() => {
     // Las niñas crecen y vienen más bebés
     M.animar(() => {
       const e = etapa(), h = HISTORIA[e]; if (!h || !h.crece) return;
-      const t0 = (st()._historia || {}).t || Date.now();
-      if (Date.now() - t0 > CICLO * 10) { datos.poner('_historia', { e: e + 1, t: Date.now() }); M.aviso(e + 1 === 4 ? '🤰 ¡Brittybee va a tener otra bebé!' : '🤰 ¡Ya viene la tercera!', 4500); M.sonar('campana'); }
+      const t0 = (st()._historia || {}).tj ?? ahoraJ();
+      if (ahoraJ() - t0 > CICLO * 10) { datos.poner('_historia', { e: e + 1, tj: ahoraJ() }); M.aviso(e + 1 === 4 ? '🤰 ¡Brittybee va a tener otra bebé!' : '🤰 ¡Ya viene la tercera!', 4500); M.sonar('campana'); }
     });
     // Para pruebas y para no esperar: tocar la meta 5 veces seguidas avanza la historia (secreto de Lalito)
     let toquesMeta = 0, tMeta = 0;
@@ -3070,7 +3077,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
