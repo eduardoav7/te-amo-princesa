@@ -1608,7 +1608,7 @@ const VIDA = (() => {
         if (t.cocina) {
           const res = t.opciones[i][4](); if (res === 'receta') return;
           if (!res) { M.aviso('No tienes ingredientes para eso 😅'); M.sonar('error'); return; }
-          p.hidden = true; ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 3); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 3); cocinarVisual(tipoC, 3); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); M.particulas('♨️', encima(ESTUFA, 2), 6, .4); setTimeout(() => { ocupado = null; M.sonar('listo'); M.aviso('🍽️ ¡Ya está la comida! +3 platos'); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 3000); });
+          p.hidden = true; ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 3); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 3); cocinarVisual(tipoC, 3); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); M.particulas('♨️', encima(ESTUFA, 2), 6, .4); setTimeout(() => { ocupado = null; M.sonar('listo'); datos.poner('_mesa', { r: tipoC === 'pescado' ? 'bacalao' : 'romeritos', t: Date.now() }); M.aviso('🍽️ ¡Ya está la comida! Ya la serví en la mesa', 2800); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 3000); });
           return;
         }
         const [k, cant, precio, n] = t.venta[i];
@@ -2212,7 +2212,7 @@ const VIDA = (() => {
       if (platilloMesa) { S.remove(platilloMesa); platilloMesa = null; } const m = st()._mesa; firmaMesa = ''; if (!m || m.borrado) return;
       platilloMesa = new THREE.Group(); S.add(platilloMesa);
       const q = quienesMesa(); firmaMesa = q.join(',');
-      for (const id of q) { const [x, z] = LUGAR_MESA[id], pl = MN.platillo(m.r); pl.position.set(x, 1.15, z); pl.scale.setScalar(.55); platilloMesa.add(pl); }
+      for (const id of q) { const [x, z] = LUGAR_MESA[id], pl = MN.platillo(m.r); pl.position.set(x, 1.15, z); pl.scale.setScalar(.72); platilloMesa.add(pl); }
     }
     M.animar((t) => { if (platilloMesa && Math.floor(t * 2) % 4 === 0 && quienesMesa().join(',') !== firmaMesa) pintarMesa(); });
     pintarMesa();
@@ -2638,7 +2638,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, cenarFamilia, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
