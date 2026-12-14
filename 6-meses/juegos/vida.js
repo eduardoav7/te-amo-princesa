@@ -2834,7 +2834,7 @@ const VIDA = (() => {
       if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); escena.caja.rotation.set(Math.PI, 0, 0); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
       if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, Math.PI); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
       if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
-        if (tipo === 'baile') { reflector.intensity = 7; conoLuz.visible = true; } }
+        if (tipo === 'baile') { ropaBoda = true; vestidoBoda = true; vestir('brittani'); vestir('lalito'); reflector.intensity = 7; conoLuz.visible = true; } }
       if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - Math.cos(sp.r) * .62, sp.z + Math.sin(sp.r) * .62, sp.r); pone(B, sp.x + Math.cos(sp.r) * .62, sp.z - Math.sin(sp.r) * .62, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
     }
     function terminarEscena() {
