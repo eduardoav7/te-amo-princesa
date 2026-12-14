@@ -1413,7 +1413,7 @@ const VIDA = (() => {
 
     /* ================= ESTADO COMPARTIDO ================= */
     let sel = null;
-    const datos = M.compartido('vida6', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
+    const datos = M.compartido('vida7', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
     // Reloj compartido: cada 5 s quien está jugando guarda el tiempo; si nadie juega, no avanza (máximo 15 s de brinco)
     const J_INICIO = EPOCA + 13 * CICLO + DIA_MS / 14;   // empieza el lunes a las 8:00 am
@@ -2743,7 +2743,7 @@ const VIDA = (() => {
       for (let i = 0; i < 40; i++) { const a = Math.PI * i / 39; malla(geo('esf', .28, 8, 6), i % 4 ? '#fffaf2' : '#ffd1dc', Math.cos(a) * 3.3, .4 + Math.sin(a) * 3.6, -.2, alt); }
       alt.position.set(IGL.x, 0, z1 + 2.6); S.add(alt); bloquear(IGL.x - 1.6, z1 + 1, IGL.x + 1.6, z1 + 2.3, .1); }
     // El padre y las dos familias, muy elegantes
-    const traje = (p, c) => { recolorear(p.g, { '#7fb8e6': c, '#2f5d95': c, '#ffffff': '#15151a' }); const cam = malla(geo('cono', .13, .4, 3), '#ffffff', 0, 1.02, .28, p.cuerpo); cam.rotation.x = Math.PI; malla(geo('caja', .16, .07, .05), '#15151a', 0, 1.12, .31, p.cuerpo); };
+    const traje = (p, c) => { recolorear(p.g, { '#7fb8e6': c, '#2f5d95': c, '#ffffff': '#15151a' }); for (const b of [p.brazoI, p.brazoD]) { b.children.forEach(m => { if (m.isMesh && m.geometry.type === 'CylinderGeometry') m.material = mat(c); }); malla(geo('cil', .078, .078, .05, 10), '#ffffff', 0, -.43, 0, b); } const cam = malla(geo('cono', .13, .4, 3), '#ffffff', 0, 1.02, .28, p.cuerpo); cam.rotation.x = Math.PI; malla(geo('caja', .16, .07, .05), '#15151a', 0, 1.12, .31, p.cuerpo); };
     function invitado(tipo, o = {}) {
       let p;
       if (tipo === 'h') { p = crearChico(); p.casco.visible = false; p.martillo.visible = false; traje(p, o.c || '#22264a'); if (o.piel) recolorear(p.g, { [PIEL]: o.piel }); }
@@ -2754,6 +2754,11 @@ const VIDA = (() => {
     const FAM = [
       ['Papá de Brittybee', 'h', { c: '#22264a' }], ['Mamá de Brittybee', 'm', { c: '#c3a6f2' }], ['Hermano de Brittybee', 'h', { c: '#3b3f4a', esc: .92 }], ['Hermano de Brittybee', 'h', { c: '#5a3a22', esc: .9 }], ['Hermano de Brittybee', 'h', { c: '#2f4a3a', esc: .86 }],
       ['Papá de Lalito', 'h', { c: '#3b3f4a' }], ['Mamá de Lalito', 'm', { c: '#ffb3d1', top: 'vestidoPrincesa' }], ['Hermano de Lalito', 'h', { c: '#22305a', esc: .88 }]].map(([n, t, o]) => { const r = invitado(t, o); r.userData.n = n; return r; });
+    const INV = [];
+    { const z1 = IZ - IGL.d / 2, CH = ['#22264a', '#3b3f4a', '#5a3a22', '#2f4a3a', '#22305a', '#4a2a3a', '#1b1b22'], CM = ['#c3a6f2', '#ffb3d1', '#7fb2ec', '#ffd34d', '#2fbf71', '#ff8fa3', '#d8c3a0'], TOPS = ['vestidoGala', 'vestidoPrincesa', 'vestidoGala', 'blusaBlanca'];
+      let n = 0; for (let fila = 1; fila <= 4; fila++) for (const sx of [-1, 1]) for (const dx of [2.0, 3.3, 4.6]) { if ((fila + dx * 10) % 3 === 0 && fila > 2) continue; const mujer = (n++ % 2) === (fila % 2);
+        const r = invitado(mujer ? 'm' : 'h', mujer ? { c: CM[n % CM.length], top: TOPS[n % TOPS.length], pei: ['chongo', 'suelto', 'coleta'][n % 3] } : { c: CH[n % CH.length], esc: .94 + (n % 3) * .03 });
+        r.position.set(IGL.x + sx * dx, 0, z1 + 6.9 + fila * 2); r.rotation.y = Math.PI; INV.push(r); } }
     { const z1 = IZ - IGL.d / 2;
       PADRE.position.set(IGL.x, .4, z1 + 1.15);
       // la familia de ella a la derecha y la de él a la izquierda, en las primeras bancas (de pie, como cuando entra la novia)
@@ -2765,7 +2770,7 @@ const VIDA = (() => {
     function velo(p) { const v = new THREE.Group(); const t = malla(geo('esf', .62, 18, 12, Math.PI, Math.PI, 0, Math.PI * .7), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .55, side: THREE.DoubleSide }), 0, .5, -.12, v); t.scale.set(1, 1.5, 1.05);
       malla(geo('toro', .4, .035, 6, 22), '#f3e3c2', 0, .9, -.05, v).rotation.x = Math.PI / 2 - .3; for (let i = 0; i < 7; i++) malla(geo('esf', .05, 6, 5), '#ffffff', Math.cos(i) * .38, .92, -.05 + Math.sin(i) * .1, v); p.cabeza.add(v);
       const ramo = new THREE.Group(); for (let i = 0; i < 9; i++) malla(geo('esf', .07, 8, 6), i % 3 ? '#ffffff' : '#ffb3c7', Math.cos(i * 2.4) * .08, .05 + (i % 2) * .04, Math.sin(i * 2.4) * .08, ramo); malla(geo('cil', .03, .02, .22, 6), '#2f8a55', 0, -.1, 0, ramo); ramo.position.set(0, -.55, .1); p.brazoD.add(ramo); }
-    function trajeNovio(a) { const p = a.p; p.torso.material = mat('#15151a'); for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#15151a');
+    function trajeNovio(a) { const p = a.p; p.torso.material = mat('#15151a'); for (const b of [p.brazoI, p.brazoD]) { b.children.forEach(m => { if (m.isMesh && m.geometry.type === 'CylinderGeometry') m.material = mat('#15151a'); }); const pu = malla(geo('cil', .078, .078, .05, 10), '#ffffff', 0, -.43, 0, b); pu.userData.extraBoda = 1; }
       for (const pg of [p.piernaI, p.piernaD]) pg.traverse(m => { if (m.isMesh) m.material = mat(m.geometry.type === 'SphereGeometry' ? '#0d0d10' : '#15151a'); });
       if (p.gorro) { p.gorro.parent && p.gorro.parent.remove(p.gorro); p.gorro = null; } if (p.bufanda) { p.bufanda.parent.remove(p.bufanda); p.bufanda = null; }
       const g = grupo(p.cuerpo, 0, 0, 0); const cam = malla(geo('cono', .14, .42, 3), '#ffffff', 0, 1.0, .3, g); cam.rotation.x = Math.PI; malla(geo('caja', .2, .08, .06), '#15151a', 0, 1.13, .33, g);
@@ -2845,6 +2850,31 @@ const VIDA = (() => {
       const rc = new THREE.Mesh(geo('plano', 6, 1.5), new THREE.MeshBasicMaterial({ map: tR, transparent: true })); rc.position.set(sx, 3, sz - 9.8); salonG.add(rc); }
     const reflector = new THREE.SpotLight(0xfff1d6, 0, 18, .32, .45, 1); reflector.position.set(SALON[0], 9, SALON[1]); reflector.target.position.set(SALON[0], 0, SALON[1]); S.add(reflector); S.add(reflector.target);
     const conoLuz = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); conoLuz.position.set(SALON[0], 4.5, SALON[1]); conoLuz.visible = false; S.add(conoLuz);
+    // El carruaje blanco con dos caballos
+    const carruaje = new THREE.Group(); carruaje.visible = false; S.add(carruaje);
+    { const C = carruaje, B = '#ffffff', O = '#e8c35a';
+      malla(geo('caja', 2.2, .7, 1.6), B, 0, .95, 0, C); malla(geo('caja', 2.3, .1, 1.7), O, 0, 1.32, 0, C); const tr = malla(geo('caja', .3, 1.2, 1.6), B, -1.05, 1.5, 0, C);
+      for (const [x, z] of [[-.8, -.9], [-.8, .9], [.8, -.9], [.8, .9]]) { const w = new THREE.Group(); malla(geo('toro', .45, .05, 8, 20), O, 0, 0, 0, w); for (let k = 0; k < 6; k++) { const r = malla(geo('caja', .04, .85, .04), O, 0, 0, 0, w); r.rotation.z = k * Math.PI / 6; } w.position.set(x, .5, z); C.add(w); (C.userData.ruedas = C.userData.ruedas || []).push(w); }
+      for (let k = 0; k < 8; k++) malla(geo('esf', .12, 8, 6), k % 2 ? '#ffb3c7' : '#ffffff', -1.05, 2.15, -.7 + k * .2, C);
+      malla(geo('caja', .06, .06, 1.6), O, 1.6, .9, -.35, C); malla(geo('caja', .06, .06, 1.6), O, 1.6, .9, .35, C);
+      const caballo = (z) => { const h = new THREE.Group(); const cu = malla(geo('esf', .5, 14, 10), '#f7f5f0', 0, 1.2, 0, h); cu.scale.set(1.6, .8, .75); const cue = malla(geo('cil', .15, .2, .8, 10), '#f7f5f0', .7, 1.6, 0, h); cue.rotation.z = -.6; const ca = malla(geo('esf', .22, 12, 10), '#f7f5f0', 1.05, 1.95, 0, h); ca.scale.set(1.5, .8, .8);
+        malla(geo('caja', .6, .12, .06), '#e8c35a', .9, 1.8, 0, h); malla(geo('cono', .14, .5, 8), '#ffb3c7', .85, 2.25, 0, h); const legs = []; for (const [x, zz] of [[-.5, -.2], [-.5, .2], [.5, -.2], [.5, .2]]) { const l = grupo(h, x, .95, zz); malla(geo('cil', .07, .06, .9, 8), '#f7f5f0', 0, -.45, 0, l); legs.push(l); }
+        h.userData.legs = legs; h.position.set(2.6, 0, z); C.add(h); return h; };
+      const hs = [caballo(-.45), caballo(.45)];
+      C.userData.anim = (t) => { for (const w of C.userData.ruedas) w.rotation.z = -t * 4; hs.forEach((h, i) => h.userData.legs.forEach((l, k) => { l.rotation.z = Math.sin(t * 9 + k * 1.6 + i) * .45; })); }; }
+    // La marcha nupcial cuando la novia entra al altar (sonido de órgano)
+    function marchaNupcial() {
+      try { const ac = new (window.AudioContext || window.webkitAudioContext)(); const G = 392, C5 = 523.25, D5 = 587.33, B4 = 493.88, F5 = 698.46, E5 = 659.25;
+        const notas = [[G, 1], [C5, .75], [C5, .25], [C5, 2], [G, 1], [D5, .75], [B4, .25], [C5, 2], [G, 1], [C5, .75], [F5, .25], [F5, 1], [E5, .75], [D5, .25], [C5, 1], [B4, .75], [C5, .25], [D5, 2.5]];
+        let t0 = ac.currentTime + .15; const pulso = .5;
+        for (const [f, d] of notas) { for (const [m, vol] of [[1, .13], [2, .05], [.5, .07]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = m === 1 ? 'triangle' : 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .04); g.gain.setValueAtTime(vol, t0 + d * pulso * .85); g.gain.exponentialRampToValueAtTime(.0001, t0 + d * pulso + .12); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d * pulso + .15); } t0 += d * pulso; }
+        setTimeout(() => ac.close(), (t0 - ac.currentTime + 1) * 1000); } catch (e) { }
+    }
+    function fundidoTexto(icono, txt, enMedio) {
+      const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:98;background:#12102a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 28px var(--font,sans-serif);color:#fff;opacity:0;transition:opacity .6s';
+      ov.innerHTML = `<div style="font-size:64px;margin-bottom:8px">${icono}</div><div>${txt}</div>`; document.body.appendChild(ov); requestAnimationFrame(() => ov.style.opacity = '1');
+      setTimeout(() => enMedio && enMedio(), 900); setTimeout(() => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 700); }, 2600);
+    }
     let cancion = null;
     function musicaBaile(on) { try { if (cancion) { cancion.pause(); cancion = null; } if (on) { cancion = new Audio('musica/standbyme.mp3'); cancion.volume = .9; cancion.play().catch(() => { }); } } catch (e) { } }
 
@@ -2866,9 +2896,11 @@ const VIDA = (() => {
       manosLibres(); parar(yo); if (corriendo) ponerCorrer(false); ocupado = 'escena';
       escena = { tipo, t0: M.reloj, L, B, k, elVis: el.raiz.visible, elPadre: el.raiz.parent, remoto: !!remoto, hecho: {} }; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
       if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); escena.caja.rotation.set(Math.PI, 0, 0); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
-      if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, 0); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
+      if (tipo === 'boda') { marchaNupcial(); const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, 0); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
       if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
         if (tipo === 'baile') { ropaBoda = true; vestidoBoda = true; vestir('brittani'); vestir('lalito'); reflector.intensity = 7; conoLuz.visible = true; } }
+      if (tipo === 'carruaje') { carruaje.visible = true; escena.k = k; if (k === 'salon') { escena.p0 = [IGL.x - 3, CALLE_Z]; escena.dir = [-1, 0]; } else { escena.p0 = [CAMINO_X, CALLE_Z - 2]; escena.dir = [0, -1]; } M.cam.dist = k === 'salon' ? 11 : 8; M.cam.pitch = k === 'salon' ? .28 : .5; M.cam.yaw = k === 'salon' ? 1.1 : 0; }
+      if (tipo === 'dormir') { foco = [CAMA_P[0] - .2, 1.1, CAMA_P[1]]; M.cam.dist = 4.2; M.cam.yaw = Math.PI / 2; M.cam.pitch = .62; }
       if (tipo === 'vuelo') { escena.dest = k; escena.dep = k === 'tokio' ? avionCasa : avionTk; escena.arr = k === 'tokio' ? avionTk : avionCasa; escena.verAero = k === 'tokio'; escena.verTk = k !== 'tokio'; escena.fase = 'sube';
         const P = escena.dep.position; foco = [P.x + 1, 2, P.z]; M.cam.dist = 15; M.cam.yaw = .5; M.cam.pitch = .22; M.aviso(k === 'tokio' ? '✈️ ¡Rumbo a Tokio! Suban al avión 💞' : '✈️ De regreso a casa…', 3000); }
       if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - Math.cos(sp.r) * .62, sp.z + Math.sin(sp.r) * .62, sp.r); pone(B, sp.x + Math.cos(sp.r) * .62, sp.z - Math.sin(sp.r) * .62, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
@@ -2879,9 +2911,11 @@ const VIDA = (() => {
       if (e.caja) e.caja.parent && e.caja.parent.remove(e.caja);
       if (e.elPadre !== S) { if (e.elPadre) e.elPadre.add(el.raiz); else S.remove(el.raiz); } if (!e.elVis) el.raiz.visible = false; if (el.lab) el.lab.visible = true;
       if (e.tipo === 'pedida') { if (!e.remoto) pasoPro(1); M.aviso('💍 ¡Se comprometieron! Mañana es su boda en la iglesia del pueblo 💒', 4500); }
-      if (e.tipo === 'boda') { ropaBoda = true; if (!e.remoto) pasoPro(2); for (const r of FAM) r.userData.p.brazoI.rotation.set(0, 0, 0); M.aviso('💒 ¡Recién casados! Ahora… su primer baile 💃', 3000); setTimeout(() => iniciarEscena('baile', true), 1800); }
-      if (e.tipo === 'baile' || e.tipo === 'baileCasa') { musicaBaile(false); if (e.tipo === 'baile') { ropaBoda = false; vestidoBoda = null; } reflector.intensity = 0; conoLuz.visible = false; for (const av of [e.L, e.B]) { av.p.brazoI.rotation.set(0, 0, 0); av.p.brazoD.rotation.set(0, 0, 0); }
-        if (e.tipo === 'baile') { pone(yo, IGL.x + (M.PERFIL === 'lalito' ? -.8 : .8), IZ + IGL.d / 2 + 3, 0); M.aviso('💞 ¡Qué hermosa boda! Mañana se van de luna de miel a Tokio ✈️', 4500); } }
+      if (e.tipo === 'boda') { ropaBoda = true; if (!e.remoto) pasoPro(2); for (const r of FAM) r.userData.p.brazoI.rotation.set(0, 0, 0); M.aviso('💒 ¡Recién casados! El carruaje los espera 🐴💕', 3000); setTimeout(() => iniciarEscena('carruaje', true, 'salon'), 400); }
+      if (e.tipo === 'baile' || e.tipo === 'baileCasa') { musicaBaile(false);  reflector.intensity = 0; conoLuz.visible = false; for (const av of [e.L, e.B]) { av.p.brazoI.rotation.set(0, 0, 0); av.p.brazoD.rotation.set(0, 0, 0); }
+        if (e.tipo === 'baile') fundidoTexto('🌙', 'Ya es de noche… el carruaje los lleva a casa 💞', () => iniciarEscena('carruaje', true, 'casa')); }
+      if (e.tipo === 'carruaje') { carruaje.visible = false; for (const av of [e.L, e.B]) { av.raiz.position.y = 0; av.base = null; av.p.g.position.y = 0; } }
+      if (e.tipo === 'dormir') { ropaBoda = false; vestidoBoda = null; pone(yo, CAMA_P[0] + 3.1, CAMA_P[1] + (M.PERFIL === 'lalito' ? -.7 : .7), -Math.PI / 2); for (const av of [e.L, e.B]) { av.raiz.rotation.order = 'XYZ'; av.raiz.rotation.set(0, -Math.PI / 2, 0); av.raiz.position.y = 0; } M.aviso('💞 ¡Qué hermosa boda! Mañana se van de luna de miel a Tokio ✈️', 4500); }
       if (e.tipo === 'vuelo') { for (const av of [e.L, e.B]) { av.raiz.visible = true; av.raiz.position.y = 0; } e.dep.userData.escalera.visible = true; e.dep.position.set(e.dep.userData.p0.x, 0, e.dep.userData.p0.z); e.dep.rotation.set(0, 0, 0);
         if (e.dest === 'tokio') { pone(yo, TK[0] + (M.PERFIL === 'lalito' ? 3.4 : 4.6), TK[1] + 13, Math.PI); M.aviso('🗼 ¡Bienvenidos a Tokio! Busquen los 📸 para tomarse sus fotos de luna de miel', 4500); }
         else { pone(yo, M.PERFIL === 'lalito' ? 0 : 1.2, 16.5, Math.PI); if (e.ini && pro().p === 3 && proListo()) pasoPro(4); M.aviso(pro().p >= 3 ? '🏡 ¡De regreso en casa! Ahora sí: vayan al refugio a adoptar a su perrito 🐶' : '🏡 ¡De regreso en casa!', 4500); } M.sonar('campana'); }
@@ -2894,7 +2928,7 @@ const VIDA = (() => {
       B.p.g.position.y = .04 * u; };
     const una = (e, id, f) => { if (!e.hecho[id]) { e.hecho[id] = 1; f(); } };
     M.animar(() => {
-      const e = escena; if (!e) return; const t = M.reloj - e.t0, { L, B } = e; yo.destino = null; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true;
+      const e = escena; if (!e) return; const t = M.reloj - e.t0, { L, B } = e; yo.destino = null; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
       if (e.tipo === 'pedida') {
         if (t < 1.2) { L.base = null; B.base = null; }
         else if (t < 6) { const k = Math.min(1, (t - 1.2) / .6); L.p.g.position.y = -.33 * k; L.p.piernaI.rotation.set(-1.5 * k, 0, 0); L.p.piernaD.rotation.set(.5 * k, 0, 0); L.p.brazoD.rotation.set(-1.35 * k, 0, -.1); e.caja.userData.tapa.rotation.x = -1.6 * Math.min(1, Math.max(0, (t - 2) / .5));
@@ -2910,12 +2944,17 @@ const VIDA = (() => {
         else if (t < 14) { beso(L, B, Math.min(1, (t - 9) / 1)); if (Math.floor(t * 3) !== Math.floor((t - .02) * 3)) M.particulas(Math.random() < .5 ? '💕' : '🌸', V3((L.raiz.position.x + B.raiz.position.x) / 2, 2.6, (L.raiz.position.z + B.raiz.position.z) / 2), 3, .5); una(e, 'k', () => M.sonar('listo')); }
         else terminarEscena();
       } else if (e.tipo === 'boda') {
-        const z1 = IZ - IGL.d / 2, zf = z1 + 4.6, zi = z1 + IGL.d - 3, aplauso = (t < 9 || t > 22) ? Math.abs(Math.sin(t * 9)) : 0;
-        for (const r of FAM) { const p = r.userData.p; p.brazoI.rotation.set(-1.4 - aplauso * .3, 0, .6 * aplauso); p.brazoD.rotation.set(-1.4 - aplauso * .3, 0, -.6 * aplauso); }
+        const z1 = IZ - IGL.d / 2, zf = z1 + 4.6, zi = z1 + IGL.d - 3, aplauso = (t < 9 || t > 21) ? Math.abs(Math.sin(t * 9)) : 0;
+        for (const r of [...FAM, ...INV]) { const p = r.userData.p; p.brazoI.rotation.set(-1.4 - aplauso * .3, 0, .6 * aplauso); p.brazoD.rotation.set(-1.4 - aplauso * .3, 0, -.6 * aplauso); }
         if (t < 9) { const u = Math.min(1, t / 8.5); pone(B, IGL.x + .2 * (1 - u) + .65 * u, zi + (zf - zi) * u, Math.PI); B.base = u < 1 ? 'camina' : null; L.base = null; pone(L, IGL.x - .65, zf, u < .97 ? Math.atan2(B.raiz.position.x - L.raiz.position.x, B.raiz.position.z - L.raiz.position.z) : Math.PI); if (u >= 1) una(e, 'll', () => M.sonar('campana')); if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas('🌸', B.raiz.position.clone().setY(1.2), 2, .6); }
         else if (t < 21) { B.base = null; una(e, 'a', () => subtitulo('Padre', 'Queridos hermanos, estamos aquí reunidos… 💒', 2600)); if (t > 11.5) una(e, 'b', () => subtitulo('Padre', '¿Lalito, aceptas a Brittybee como esposa? 💍', 2400)); if (t > 14) una(e, 'c', () => subtitulo(M.NOMBRES.lalito, 'Sí, acepto 💍', 2000));
           if (t > 15.5) una(e, 'd', () => subtitulo('Padre', '¿Brittybee, aceptas a Lalito como esposo? 💍', 2400)); if (t > 18) una(e, 'e', () => { subtitulo(M.NOMBRES.brittani, '¡Sí, acepto! 💍', 2000); M.particulas('💍', V3(IGL.x, 1.6, zf), 6, .4); }); if (t > 19.5) una(e, 'f', () => subtitulo('Padre', 'Los declaro marido y mujer. Puede besar a la novia 💋', 2600)); }
-        else if (t < 27) { beso(L, B, Math.min(1, (t - 21) / 1)); una(e, 'g', () => { M.sonar('listo'); setTimeout(() => M.sonar('campana'), 700); }); if (Math.floor(t * 4) !== Math.floor((t - .02) * 4)) M.particulas(['🎉', '🌸', '💕', '✨'][Math.floor(t * 4) % 4], V3(IGL.x + (Math.random() - .5) * 6, 3, zf + Math.random() * 4), 3, .7); }
+        else if (t < 25) { beso(L, B, Math.min(1, (t - 21) / 1)); una(e, 'g', () => { M.sonar('listo'); setTimeout(() => M.sonar('campana'), 700); }); if (Math.floor(t * 4) !== Math.floor((t - .02) * 4)) M.particulas(['🎉', '🌸', '💕', '✨'][Math.floor(t * 4) % 4], V3(IGL.x + (Math.random() - .5) * 6, 3, zf + Math.random() * 4), 3, .7); }
+        else if (t < 35) {   // salen juntos del altar entre confeti
+          const u = Math.min(1, (t - 25) / 9), z = zf + (zi + 1.5 - zf) * u; for (const av of [L, B]) { av.p.cuerpo.rotation.set(0, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, 0); av.p.g.position.y = 0; }
+          pone(L, IGL.x - .55, z, 0); pone(B, IGL.x + .55, z, 0); L.base = B.base = u < 1 ? 'camina' : null; L.p.brazoD.rotation.set(-.3, 0, -.5); B.p.brazoI.rotation.set(-.3, 0, .5);
+          una(e, 'sal', () => { M.sonar('campana'); subtitulo('Todos', '¡Vivan los novios! 🎉💕', 3000); });
+          if (Math.floor(t * 5) !== Math.floor((t - .02) * 5)) M.particulas(['🎉', '🎊', '🌸', '💕'][Math.floor(t * 5) % 4], V3(IGL.x + (Math.random() - .5) * 3, 2.6, z + 1), 3, .8); }
         else terminarEscena();
       } else if (e.tipo === 'baile' || e.tipo === 'baileCasa') {
         const [cx, cz] = e.c, a = t * .22, dx = Math.sin(a) * .62, dz = Math.cos(a) * .62, sw = Math.sin(t * 1.5);
@@ -2926,6 +2965,18 @@ const VIDA = (() => {
         M.cam.yaw = t * .12;
         if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💕' : (e.tipo === 'baile' ? '🌸' : '✨'), V3(cx + (Math.random() - .5), 2.5, cz + (Math.random() - .5)), 1, .5);
         if (t > 60) terminarEscena();
+      } else if (e.tipo === 'carruaje') {
+        const v = e.k === 'salon' ? 3.2 : 3.0, d = t * v, [x0, z0] = e.p0, [dx, dz] = e.dir, x = x0 + dx * d, z = z0 + dz * d, ang = Math.atan2(dx, dz);
+        carruaje.position.set(x, 0, z); carruaje.rotation.y = ang - Math.PI / 2; carruaje.userData.anim(t);
+        for (const [av, s2] of [[L, -1], [B, 1]]) { const ox = -dz * s2 * .38, oz = dx * s2 * .38; av.raiz.position.set(x - dx * .9 + ox, .95, z - dz * .9 + oz); av.raiz.rotation.y = ang; av.base = 'sentada'; av.p.g.position.y = -.1; }
+        L.p.brazoD.rotation.set(-.4, 0, -.4); B.p.brazoI.rotation.set(-.4, 0, .4); foco = [x, 1.4, z];
+        if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas(e.k === 'salon' ? '🎉' : '✨', V3(x, 2.6, z), 2, .6);
+        if (t > (e.k === 'salon' ? 8 : 11) && !e.hecho.fin) { e.hecho.fin = 1; if (e.k === 'salon') fundidoTexto('⏰', '6 horas después…', () => { terminarEscena(); iniciarEscena('baile', true); }); else fundidoTexto('🏡', 'Ya en casa… a descansar 💤', () => { terminarEscena(); iniciarEscena('dormir', true); }); }
+      } else if (e.tipo === 'dormir') {
+        for (const [av, lz] of [[L, -.72], [B, .72]]) { av.raiz.rotation.order = 'YXZ'; av.raiz.rotation.set(-Math.PI / 2, Math.PI / 2, 0); av.raiz.position.set(CAMA_P[0] + .4, 1.05, CAMA_P[1] + lz); av.base = null; av.p.g.position.y = 0; }
+        if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💤' : '💕', V3(CAMA_P[0] - .6, 2, CAMA_P[1]), 1, .5);
+        una(e, 'bn', () => subtitulo(M.NOMBRES.lalito, 'Te amo, mi esposa 💞', 2600)); if (t > 3) una(e, 'bn2', () => subtitulo(M.NOMBRES.brittani, 'Y yo a ti, mi esposo 💕', 2600));
+        if (t > 8) terminarEscena();
       } else if (e.tipo === 'vuelo') {
         const esc = (av, A, u, baja) => { const p = A.position, k = baja ? 1 - u : u; av.raiz.visible = true; pone(av, p.x + 3.6, p.z + 4.6 - 3 * k, baja ? 0 : Math.PI); av.raiz.position.y = 1.9 * k; av.base = 'camina'; };
         if (!e.dep.userData.p0) e.dep.userData.p0 = e.dep.position.clone(); if (!e.arr.userData.p0) e.arr.userData.p0 = e.arr.position.clone();
@@ -2960,9 +3011,9 @@ const VIDA = (() => {
       setTimeout(() => enMedio && enMedio(), 700); setTimeout(() => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 600); }, 2000);
     }
     // ¿El otro ya está listo? Las bodas y pedidas las pueden empezar los dos
-    setTimeout(() => M.animar(() => { if (!escena || escena.tipo !== 'baile') return; S.background.set(0x07060b); S.fog.color.set(0x07060b); M.sol.intensity = 0; M.hemi.intensity = .05; M.amb.intensity = .04; }), 0);   // el salón queda oscuro y solo los ilumina el reflector
+    setTimeout(() => M.animar(() => { if (escena && ((escena.tipo === 'carruaje' && escena.k === 'casa') || escena.tipo === 'dormir')) { S.background.set(0x0b1030); S.fog.color.set(0x0b1030); M.sol.intensity = .05; M.hemi.intensity = .22; M.amb.intensity = .14; return; } if (!escena || escena.tipo !== 'baile') return; S.background.set(0x07060b); S.fog.color.set(0x07060b); M.sol.intensity = 0; M.hemi.intensity = .05; M.amb.intensity = .04; }), 0);   // el salón queda oscuro y solo los ilumina el reflector
     let vestidoBoda = null;
-    M.animar((t) => { if (Math.floor(t * 2) % 4) return; const b = bodaHoy(); for (const r of FAM) r.visible = b || !!(escena && escena.tipo === 'boda'); if (b !== vestidoBoda) { vestidoBoda = b; vestir('brittani'); vestir('lalito'); } });
+    M.animar((t) => { if (Math.floor(t * 2) % 4) return; const b = bodaHoy(); for (const r of [...FAM, ...INV]) r.visible = b || !!(escena && escena.tipo === 'boda'); if (b !== vestidoBoda) { vestidoBoda = b; vestir('brittani'); vestir('lalito'); } });
     pintarCuadros();
 
     /* ----- Entrar y salir (caminando, mundo abierto) ----- */
