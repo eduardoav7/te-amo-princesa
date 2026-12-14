@@ -197,7 +197,15 @@ const VIDA = (() => {
   const PELO_NEGRO = '#141418';
   function crearChicaN(o) { const p = crearChica(o); const c0 = new THREE.Color(PELO_ELLA).getHexString(); p.g.traverse(m => { if (m.isMesh && m.material && m.material.color && !m.material.map && m.material.color.getHexString() === c0) m.material = mat(PELO_NEGRO, m.material.shininess ? { brillo: m.material.shininess } : {}); }); return p; }
   function iniciar() {
-    M.limpiar(); M.entrarEscena('vida'); M.ESCENA = null;
+    M.limpiar();
+    // Cuadro colgado en la pared (sin caballete), con su centro a la altura yc
+    function cuadroPared(x, yc, z, ry, sc = 1) {
+      const g = crearObjeto('cuadro');
+      for (const c of [...g.children]) if (c.isMesh && c.geometry.type === 'CylinderGeometry') g.remove(c);
+      const marco = g.children.find(c => c.isGroup); if (marco) { marco.rotation.x = 0; marco.position.set(0, 0, -.06); }
+      g.position.set(x, yc, z); g.rotation.y = ry; g.scale.setScalar(sc); S.add(g); return g;
+    }
+ M.entrarEscena('vida'); M.ESCENA = null;
     const S = M.scene;
     libre = new Uint8Array(GW * GH).fill(1);
     S.background = new THREE.Color('#b9d3ee'); S.fog = new THREE.Fog('#b9d3ee', 45, 140);
@@ -515,12 +523,12 @@ const VIDA = (() => {
       malla(geo('esf', .16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }), 0, -.45, 0, cd, false);
     }
     for (const [x, z, s2] of [[-.6, 8.4, .95], [-.4, .6, .85], [-6.3, 8.4, .8]]) { const pl = new THREE.Group(); malla(geo('cil', .3, .24, .55, 12), '#c98d3a', 0, .27, 0, pl); for (let k = 0; k < 8; k++) { const h = malla(geo('esf', .25, 8, 6), k % 2 ? '#2f8a55' : '#3fa86a', Math.cos(k) * .17, .75 + (k % 3) * .22, Math.sin(k * 1.7) * .17, pl); h.scale.set(.8, 1.4, .8); } poner(pl, x, z, 0, s2, [.6, .6]); }
-    for (const [x, sc] of [[-9.6, .7], [-7.6, .7]]) { const c2 = crearObjeto('cuadro'); c2.position.set(x, 2.6, 8.75); c2.rotation.y = Math.PI; c2.scale.setScalar(sc); S.add(c2); }
+    for (const z of [1.7, 7.15]) cuadroPared(-10.62, 2.15, z, Math.PI / 2, .62);   // sobre el sillón, sin tapar la ventana
     for (const [x, z, c] of [[-10.35, 7.7, '#e0263d'], [-10.25, 8.55, '#3f6fd8'], [-6.2, -1.45, '#ffd34d']]) poner(MN.regalo(c, mat('#ffffff'), .55), x, z, x);
     poner(crearObjeto('lampara'), -10.3, 6.5, 0, 1, [.8, .8]);
     const calcetines = [];
     for (const [x, c] of [[-10, '#ff6fa6'], [-9.1, '#3f6fd8'], [-8.2, '#ff6f91'], [-7.3, '#7fb2ec'], [-6.4, '#ffe08a']]) { const k = MN.calcetin(c); k.position.set(x, 2.05, -.95); k.scale.setScalar(.6); S.add(k); calcetines.push(k); }
-    const cu = crearObjeto('cuadro'); cu.position.set(-1.6, 2.3, 8.75); cu.rotation.y = Math.PI; S.add(cu);
+    cuadroPared(-1.6, 2.05, 8.75, Math.PI, .9);
     poner(crearObjeto('mesa'), 6, 4.2, 0, 1, [3, 1.6]);
     for (const [x, z, r] of [[4.3, 4.2, Math.PI / 2], [7.7, 4.2, -Math.PI / 2]]) poner(MN.silla(), x, z, r, 1.1);
     const sillaAlta = new THREE.Group(); malla(geo('caja', .6, .08, .6), '#ffffff', 0, .9, 0, sillaAlta); for (const a of [-.25, .25]) for (const b of [-.25, .25]) malla(geo('cil', .03, .03, .9, 6), '#ffffff', a, .45, b, sillaAlta); malla(geo('caja', .6, .5, .06), '#ffd1e6', 0, 1.2, .3, sillaAlta); poner(sillaAlta, 6, 5.8, 0);
@@ -599,7 +607,7 @@ const VIDA = (() => {
       bloquear(hx1, hz1, hx2, hz2, .15); }
     // Pasillo: tapete, plantas y fotos
     { const tp = new THREE.Mesh(geo('plano', 14, 1.4), mat('#c0263d')); tp.rotation.x = -Math.PI / 2; tp.position.set(W(1), .04, Zu(1.5)); S.add(tp);
-      for (const [x, z, r] of [[1, 2.82, Math.PI], [8, 2.82, Math.PI], [-8.5, .18, 0], [9, .18, 0]]) { const c2 = crearObjeto('cuadro'); c2.position.set(W(x), 2.2, Zu(z)); c2.rotation.y = r; c2.scale.setScalar(.8); S.add(c2); }
+      for (const [x, z, r] of [[1, 2.82, Math.PI], [8, 2.82, Math.PI], [-8.5, .18, 0], [9, .18, 0]]) cuadroPared(W(x), 2.0, Zu(z), r, .8);
       const ar = MN.arbolito ? MN.arbolito() : null; if (ar) { ar.position.set(W(-9.6), 0, Zu(4.4)); ar.scale.setScalar(.8); S.add(ar); }
       poner(crearObjeto('lampara'), W(10.3), Zu(1.5), 0, .9, [.7, .7]); }
     // Cuarto de las niñas: 3 camitas (dos camas y una cuna)
@@ -633,7 +641,7 @@ const VIDA = (() => {
       for (const z of [-5.2, -2.7]) poner(crearObjeto('sofa'), W(7.7), Zu(z), Math.PI, 1.15, [3.2, 1.1]);
       const palo = new THREE.Group(); malla(geo('caja', .7, 1, .6), '#c0263d', 0, .5, 0, palo); malla(geo('caja', .62, .7, .52), mat('#fff4c9', { op: .55 }), 0, 1.35, 0, palo); malla(geo('caja', .72, .1, .62), '#c0263d', 0, 1.75, 0, palo); for (let i = 0; i < 10; i++) malla(geo('esf', .07, 6, 4), '#fff8dc', (i % 4) * .12 - .18, 1.06 + Math.floor(i / 4) * .1, ((i * 3) % 4) * .1 - .15, palo); poner(palo, W(10.3), Zu(-.9), 0, 1, [.7, .6]);
       for (let i = 0; i < 10; i++) malla(geo('esf', .06, 6, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff8fb8 : 0x7fb2ec }), W(3.3 + i * .82), ALTO - .12, Zu(-.3), S, false);
-      const pos = crearObjeto('cuadro'); pos.position.set(W(10.82), 2.1, Zu(-4)); pos.rotation.y = -Math.PI / 2; S.add(pos); }
+      cuadroPared(W(10.82), 2.0, Zu(-4), -Math.PI / 2, .9); }
     // Asientos del cine y la banca de la recámara (para sentarse)
     for (const z of [-5.2, -2.7]) for (const dx of [-.8, .8]) BANCAS.push({ x: W(7.7 + dx), z: Zu(z) - .12, ry: Math.PI, y: .08, cine: true });
     // Recámara principal (cama matrimonial) y su baño grande
@@ -642,7 +650,7 @@ const VIDA = (() => {
     for (const z of [3.9, 8.1]) { const b = new THREE.Group(); malla(geo('caja', .8, .9, .7), '#8a5a32', 0, .45, 0, b); const l = crearObjeto('lampara'); l.scale.setScalar(.45); l.position.y = .9; b.add(l); poner(b, W(-1.45), Zu(z), 0, 1, [.8, .7]); }
     poner(crearObjeto('librero'), W(4.45), Zu(7.6), -Math.PI / 2, .9, [.6, 1.5]);
     { const al = crearObjeto('alfombra'); al.traverse(o => { if (o.isMesh) o.material = mat('#cfe0f5'); }); poner(al, W(2.4), Zu(6), 0, 1); }
-    { const c2 = crearObjeto('cuadro'); c2.position.set(W(-1.82), 2.5, Zu(6)); c2.rotation.y = Math.PI / 2; S.add(c2); }
+    cuadroPared(W(-1.82), 2.05, Zu(6), Math.PI / 2, .9);
     poner(MN.tina(), W(9.4), Zu(7.4), 0, 2.2, [3, 2.8]);
     { const g = new THREE.Group(); malla(geo('caja', 1.7, .06, 1.7), '#dfe4ee', 0, .03, 0, g); for (const [x, z, w, d] of [[0, -.84, 1.7, .04], [-.84, 0, .04, 1.7]]) malla(geo('caja', w, 2.6, d), mat('#cfe6ff', { op: .35, brillo: 140 }), x, 1.33, z, g); malla(geo('cil', .2, .2, .04, 16), '#c9ced8', .5, 2.5, .6, g); malla(geo('cil', .02, .02, .4, 6), '#c9ced8', .62, 2.6, .72, g); poner(g, W(6.05), Zu(8), -Math.PI / 2, 1, [1.7, 1.7]); }
     { const g = new THREE.Group(); malla(geo('caja', 2.8, .9, .7), '#8a5a32', 0, .45, 0, g); malla(geo('caja', 2.9, .06, .8), '#f4efe6', 0, .93, 0, g); for (const x of [-.7, .7]) { malla(geo('cil', .26, .2, .12, 16, 1, true), mat('#ffffff', { doble: true }), x, .95, .05, g); malla(geo('cil', .02, .02, .25, 6), '#c9ced8', x, 1.1, -.25, g).rotation.x = .5; } malla(geo('caja', 2.6, 1.1, .05), mat('#cfe6ff', { brillo: 140 }), 0, 2, -.34, g); poner(g, W(10.55), Zu(4.6), -Math.PI / 2, 1, [.8, 2.9]); }
