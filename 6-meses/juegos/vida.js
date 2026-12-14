@@ -1976,23 +1976,19 @@ const VIDA = (() => {
         M.sonar('poner'); M.aviso(`🛍️ Compraste ${n.toLowerCase()}`); abrirTienda(t);
       });
     }
-    function adoptar(cual, look) {
-      const e = etapa();
-      if ((cual === 'perro' && e !== 0) || (cual === 'gato' && e !== 1)) return;
-      const cu = look.cu || {}; salidaAuto = ultimoAuto && Math.hypot(AUTOS[ultimoAuto].x - RX, AUTOS[ultimoAuto].z - RZ) < 50 ? ultimoAuto : null;
-      datos.poner('_look_' + cual, Object.assign({ id: look.id }, cu)); datos.poner('_nombres', Object.assign({}, st()._nombres || {}, { [cual]: cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi') }));
+    // La animación de la adopción (se ve igual en los dos celulares)
+    function animAdopcion(av, cual, look, cu, remoto) {
       const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
-      ocupado = 'refugio'; if (corriendo) ponerCorrer(false); parar(yo);
       const nom = cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi');
       // Punto de encuentro frente al mostrador; el animalito sale de su corral (o brinca de su torre) y corre hacia ti
       const MX = RX - .5, MZ = RZ - 1.2, YX = MX + 1.5, YZ = MZ + .2;
-      foco = [MX + .9, 1.2, MZ]; M.cam.yaw = -1.05; M.cam.dist = 6; M.cam.pitch = .28;   // de frente para ver el abrazo
+      if (!remoto || adentro === 'refugio') { foco = [MX + .9, 1.2, MZ]; M.cam.yaw = -1.05; M.cam.dist = 6; M.cam.pitch = .28; }   // de frente para ver el abrazo
       const an = crearMascota(cual, look.id, cu), w = new THREE.Group(); w.add(an); S.add(w);
       const p0 = ref ? ref.w.position.clone() : V3(MX, 0, RZ - 3);
       if (ref) ref.w.visible = false;
       const ruta = [[p0.x, p0.y, p0.z, 0], [p0.x, 0, RZ - 3.4, .9], [MX, 0, MZ, 2.9]];   // [x, y, z, segundo]
       w.position.copy(p0);
-      irA(yo, YX, YZ, () => { yo.raiz.rotation.y = -Math.PI / 2; M.accion(yo, 'recoge', 1.2); });
+      if (!remoto) irA(av, YX, YZ, () => { av.raiz.rotation.y = -Math.PI / 2; M.accion(av, 'recoge', 1.2); });
       const cartel = $('cine');
       const t0 = performance.now(); let fase = 0, enBrazos = false;
       const mira = (dx, dz) => Math.atan2(-dz, dx);
@@ -2007,16 +2003,16 @@ const VIDA = (() => {
           patas.forEach((pg, i) => { pg.rotation.z = Math.sin(u * 14 + (i === 0 || i === 3 ? 0 : Math.PI)) * .55; });
           if (cab) cab.rotation.z = Math.sin(u * 14) * .06;
         } else if (u < 3.6) {   // se para, te mira y brinca a tus brazos
-          if (!fase) { fase = 1; M.burbuja(yo.raiz, cual === 'perro' ? '¡Ven, ' + nom + '! 💞' : '¡Ven, ' + nom + '! 💞', 1500, 2.4); }
+          if (!fase) { fase = 1; M.burbuja(av.raiz, cual === 'perro' ? '¡Ven, ' + nom + '! 💞' : '¡Ven, ' + nom + '! 💞', 1500, 2.4); }
           patas.forEach(pg => pg.rotation.z = 0);
-          yo.p.g.updateMatrixWorld(true); const dest = yo.p.g.localToWorld(V3(0, .95, .5)), f = Math.min(1, (u - 3.1) / .5);
-          if (u < 3.1) w.rotation.y = mira(yo.raiz.position.x - MX, yo.raiz.position.z - MZ);
+          av.p.g.updateMatrixWorld(true); const dest = av.p.g.localToWorld(V3(0, .82, .85)), f = Math.min(1, (u - 3.1) / .5);
+          if (u < 3.1) w.rotation.y = mira(av.raiz.position.x - MX, av.raiz.position.z - MZ);
           else { w.position.set(MX + (dest.x - MX) * f, dest.y * f + Math.sin(f * Math.PI) * .9, MZ + (dest.z - MZ) * f); patas.forEach(pg => pg.rotation.z = -.6 * Math.sin(f * Math.PI)); }
         } else {   // abrazo: lo cargas, se acurruca y te da besitos
-          if (!enBrazos) { enBrazos = true; M.sonar('listo'); M.accion(yo, 'abraza', 4.2);
+          if (!enBrazos) { enBrazos = true; M.sonar('listo'); M.accion(av, 'abraza', 4.2);
             cartel.hidden = false; cartel.style.top = '64%'; cartel.innerHTML = `<b style="font-size:26px">📜 Certificado de adopción ${cual === 'perro' ? '🐶' : '🐱'}</b><span><b style="display:inline;font:800 15px var(--font);color:#e0263d">${nom}</b> · ${look.n}, ${look.d}<br>Adoptado por Lalito y Brittybee el ${DIAS[(reloj().dia + 2) % 7]} · ¡Ya es parte de la familia! 💞🐾</span>`; }
-          yo.p.g.updateMatrixWorld(true); w.position.copy(yo.p.g.localToWorld(V3(0, .95, .5))); w.rotation.y = yo.raiz.rotation.y - Math.PI / 2 + Math.PI;
-          yo.p.brazoI.rotation.set(-1.15, 0, .55); yo.p.brazoD.rotation.set(-1.15, 0, -.55); yo.p.cuerpo.rotation.z = Math.sin(u * 3) * .07;
+          av.p.g.updateMatrixWorld(true); w.position.copy(av.p.g.localToWorld(V3(0, .82, .85))); w.rotation.y = av.raiz.rotation.y - Math.PI / 2; an.rotation.z = .5;   // sentadito en tus brazos, mirando al frente (sin atravesarte)
+          av.p.brazoI.rotation.set(-1.4, 0, .4); av.p.brazoD.rotation.set(-1.4, 0, -.4); av.p.cuerpo.rotation.z = Math.sin(u * 3) * .07;
           patas.forEach(pg => pg.rotation.z = -.5);
           if (cab) { cab.rotation.z = .25 + Math.sin(u * 5) * .1; cab.rotation.y = Math.sin(u * 2) * .3; }
           if (Math.floor(u * 2.5) !== Math.floor((u - .02) * 2.5)) M.particulas(Math.random() < .5 ? '💞' : (cual === 'perro' ? '🐾' : '😽'), w.position.clone().setY(w.position.y + .6), 2, .35);
@@ -2024,6 +2020,17 @@ const VIDA = (() => {
         if (u < 7.8) requestAnimationFrame(anima);
       };
       requestAnimationFrame(anima);
+      return w;
+    }
+    function adoptar(cual, look) {
+      const e = etapa();
+      if ((cual === 'perro' && e !== 0) || (cual === 'gato' && e !== 1)) return;
+      const cu = look.cu || {}; salidaAuto = ultimoAuto && Math.hypot(AUTOS[ultimoAuto].x - RX, AUTOS[ultimoAuto].z - RZ) < 50 ? ultimoAuto : null;
+      datos.poner('_look_' + cual, Object.assign({ id: look.id }, cu)); datos.poner('_nombres', Object.assign({}, st()._nombres || {}, { [cual]: cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi') }));
+      const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
+      ocupado = 'refugio'; if (corriendo) ponerCorrer(false); parar(yo);
+      const w = animAdopcion(yo, cual, look, cu, false), cartel = $('cine');
+      M.presencia({ vida: { acc: 'adoptar', q: cual, look: look.id, cu } });
       M.sonar('pop');
       setTimeout(() => {
         cartel.hidden = true; cartel.style.top = ''; S.remove(w); ocupado = null; foco = null; yo.p.cuerpo.rotation.z = 0;
@@ -2032,7 +2039,6 @@ const VIDA = (() => {
         if (salidaAuto) setTimeout(() => { const a = fam[cual]; if (a) { a.enViaje = true; a.raiz.visible = false; } }, 50);
         M.aviso(`${cual === 'perro' ? '🐶' : '🐱'} ${cu.nombre || ''} ${salidaAuto ? 'ya te espera en el carro. ¡Llévalo a casa!' : 'ya te espera en la casa 🏠'}`, 3500);
       }, 8000);
-      M.presencia({ vida: { acc: 'adoptar', q: cual } });
     }
 
     /* ----- Los juguetes de las niñas ----- */
@@ -3032,6 +3038,7 @@ const VIDA = (() => {
       else if (acc === 'bajar') for (const id of q || []) { const a = fam[id]; if (a && a.tipo !== 'bebe') { a.enViaje = false; a.raiz.visible = true; a.raiz.position.set(AUTOS[auto].x - 2.4, 0, AUTOS[auto].z); irA(a, a.m.casa[0], a.m.casa[1]); } }
       else if (acc === 'banoV') { const reg = m.vida.d === 'regadera', iv = setInterval(() => M.particulas(reg ? '💧' : '🫧', el.raiz.position.clone().setY(reg ? 2.4 : 1.2).add(V3((Math.random() - .5) * .6, 0, (Math.random() - .5) * .6)), reg ? 2 : 2, .3), 280); setTimeout(() => clearInterval(iv), reg ? 6000 : 5500); }
       else if (acc === 'lavarV') lavarRopa(true);
+      else if (acc === 'adoptar' && m.vida.look) { const L = m.vida.q === 'perro' ? PERROS : GATOS, lk = L.find(x => x.id === m.vida.look); if (lk) { const w = animAdopcion(el, m.vida.q, lk, m.vida.cu || {}, true); setTimeout(() => { S.remove(w); const c = $('cine'); c.hidden = true; c.style.top = ''; if (adentro === 'refugio') foco = null; el.p.cuerpo.rotation.z = 0; }, 8000); } }
       else if (acc === 'pesca') { if (!pescaOtro) pescar(el); }
       else if (acc === 'pescaF' && pescaOtro) { if (m.vida.f === 'pica') pescaOtro.pica(); else pescaOtro.resultado(m.vida.f === 'ok'); }
       else if (acc === 'bebeLugar') recibirLugar(q, m.vida.b);
