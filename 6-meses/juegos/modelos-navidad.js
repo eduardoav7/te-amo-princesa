@@ -402,13 +402,43 @@ const MN = (() => {
     const m = mono('#ffd34d'); m.position.set(-.15, 1.45, 0); m.scale.setScalar(2.2); g.add(m);
     return g;
   }
+  // Casas y locales del pueblo: techo de dos aguas con nieve, chimenea, ventanas con marco, macetas, puerta con corona y luces
   function edificio(txt, color, techo, w = 3.2, h = 2.6) {
-    const g = new THREE.Group();
-    malla(geo('caja', w, h, 2.4), color, 0, h / 2, 0, g);
-    const t = malla(geo('cono', w * .78, 1.1, 4), techo, 0, h + .55, 0, g); t.rotation.y = Math.PI / 4; t.scale.z = .75;
-    malla(geo('caja', .8, 1.3, .05), '#6e3a1f', 0, .65, 1.22, g);
-    for (const sx of [-1, 1]) malla(geo('caja', .6, .6, .05), matLuz('#ffe9a8', .5), sx * (w * .32), h * .62, 1.22, g);
-    const l = new THREE.Mesh(geo('plano', 2.4, .6), new THREE.MeshBasicMaterial({ map: texTexto([txt], { w: 512, h: 128, tam: 60 }), transparent: true })); l.position.set(0, h + .1, 1.3); g.add(l);
+    const g = new THREE.Group(), D = 2.4, fz = D / 2, claro = new THREE.Color(color).lerp(new THREE.Color('#ffffff'), .5).getStyle(), oscuro = new THREE.Color(techo).multiplyScalar(.7).getStyle();
+    malla(geo('caja', w, h, D), color, 0, h / 2, 0, g);
+    malla(geo('caja', w + .08, .35, D + .08), oscuro, 0, .175, 0, g);                         // zócalo
+    malla(geo('caja', w + .16, .14, D + .16), '#ffffff', 0, h + .02, 0, g);                    // cornisa
+    for (const sx of [-1, 1]) malla(geo('caja', .14, h, .14), claro, sx * (w / 2 - .02), h / 2, fz, g);   // esquineros
+    // Techo de dos aguas con nieve
+    const alto = Math.min(1.6, w * .22), larg = Math.hypot(w / 2 + .3, alto), ang = Math.atan2(alto, w / 2 + .3);
+    for (const sx of [-1, 1]) { const t = malla(geo('caja', larg, .14, D + .5), techo, sx * (w / 4 + .075), h + alto / 2 + .06, 0, g); t.rotation.z = -sx * ang; const n = malla(geo('caja', larg * .96, .07, D + .45), '#ffffff', sx * (w / 4 + .06), h + alto / 2 + .17, 0, g); n.rotation.z = -sx * ang; }
+    const fr = new THREE.Shape(); fr.moveTo(-w / 2, 0); fr.lineTo(w / 2, 0); fr.lineTo(0, alto); fr.lineTo(-w / 2, 0);
+    for (const sz of [-1, 1]) { const fa = new THREE.Mesh(new THREE.ShapeGeometry(fr), mat(color, { doble: true })); fa.position.set(0, h + .08, sz * (D / 2 - .01)); g.add(fa); }
+    malla(geo('caja', .5, 1.1, .5), '#b0573a', w * .28, h + alto * .7, -.3, g); malla(geo('caja', .6, .12, .6), '#ffffff', w * .28, h + alto * .7 + .58, -.3, g);   // chimenea
+    // Ventanas con marco, cruz, postigos y macetas con nochebuenas
+    const pisos = h > 4.2 ? 2 : 1, cols = Math.max(2, Math.floor(w / 2.1)), pasoX = w / cols;
+    for (let fila = 0; fila < pisos; fila++) for (let c = 0; c < cols; c++) {
+      const x = -w / 2 + pasoX * (c + .5), y = pisos === 2 ? (fila === 0 ? h * .3 : h * .7) : h * .58;
+      if (fila === 0 && Math.abs(x) < .9) continue;   // ahí va la puerta
+      malla(geo('caja', .86, .86, .06), '#ffffff', x, y, fz + .02, g);
+      malla(geo('caja', .7, .7, .05), matLuz('#ffe2a0', .55), x, y, fz + .05, g);
+      malla(geo('caja', .05, .7, .02), '#ffffff', x, y, fz + .08, g); malla(geo('caja', .7, .05, .02), '#ffffff', x, y, fz + .08, g);
+      for (const sx of [-1, 1]) malla(geo('caja', .3, .86, .04), techo, x + sx * .6, y, fz + .03, g);
+      malla(geo('caja', .92, .16, .24), '#8a5a32', x, y - .53, fz + .12, g);
+      for (let k = 0; k < 4; k++) malla(geo('esf', .09, 8, 6), k % 2 ? '#e0263d' : '#2f8a55', x - .3 + k * .2, y - .4, fz + .14, g);
+      malla(geo('caja', .98, .06, .14), '#ffffff', x, y + .47, fz + .07, g);   // nieve en el marco
+    }
+    // Puerta con marco, tejadito, escalón y corona
+    const dy = 1.35;
+    malla(geo('caja', 1.08, dy + .14, .06), '#ffffff', 0, dy / 2, fz + .02, g);
+    malla(geo('caja', .9, dy, .06), '#6e3a1f', 0, dy / 2, fz + .05, g);
+    malla(geo('esf', .05, 8, 6), '#ffd34d', .3, dy * .5, fz + .1, g);
+    malla(geo('caja', 1.5, .12, .14), '#c9ccd6', 0, .06, fz + .3, g);
+    const tj = malla(geo('caja', 1.5, .08, .6), techo, 0, dy + .28, fz + .3, g); tj.rotation.x = .25; malla(geo('caja', 1.5, .05, .55), '#ffffff', 0, dy + .34, fz + .3, g).rotation.x = .25;
+    const co = malla(geo('toro', .2, .06, 8, 18), '#2f8a55', 0, dy * .72, fz + .12, g); malla(geo('esf', .06, 8, 6), '#e0263d', 0, dy * .72 - .2, fz + .15, g);
+    // Luces en el alero
+    const lu = serieLuces(Math.max(8, Math.round(w * 2.2)), w + .2, .25); lu.position.set(0, h - .05, fz + .14); g.add(lu); g.userData.anim = lu.userData.anim;
+    if (txt) { const l = new THREE.Mesh(geo('plano', Math.min(w * .8, 4.2), .9), new THREE.MeshBasicMaterial({ map: texTexto([txt], { w: 768, h: 160, tam: 64 }), transparent: true })); l.position.set(0, h - .62, fz + .1); const tb = malla(geo('caja', Math.min(w * .8, 4.2) + .2, 1.0, .06), '#ffffff', 0, h - .62, fz + .05, g); g.add(l); }
     return g;
   }
 
