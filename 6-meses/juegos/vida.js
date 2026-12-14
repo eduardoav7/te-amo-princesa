@@ -1204,7 +1204,7 @@ const VIDA = (() => {
     function crearMiembro(m, tipo) {
       const raiz = new THREE.Group(); let p = null;
       if (tipo === 'nina' || tipo === 'bebe') { const o = Object.assign({}, m.o); const rn = (st()._ropaNinas || {})[m.id]; if (rn) o.ropa = rn; if (tipo === 'bebe') { o.esc = .5; o.panal = true; o.peinado = 'bebe'; } p = MN.nina(o); raiz.add(p.g); }
-      else { const lk = st()['_look_' + tipo] || {}; const an = crearMascota(tipo, lk.id, lk); const w = new THREE.Group(); w.add(an); raiz.add(w); }
+      else { const lk = st()['_look_' + tipo] || {}; const an = crearMascota(tipo, lk.id, lk); const w = new THREE.Group(); w.add(an); w.rotation.y = -Math.PI / 2; raiz.add(w); }   // la cabeza hacia donde camina
       raiz.userData.miembro = m.id; raiz.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return { perfil: m.id, p, raiz, lab: null, estado: 'quieta', hasta: 0, t: Math.random() * 9, destino: null, vel: tipo === 'bebe' ? 1.4 : tipo === 'perro' ? 3.8 : 2.6, m, tipo, timers: [] };
     }
@@ -1984,7 +1984,7 @@ const VIDA = (() => {
       const ref = mascotasRef.find(m => m.look.id === look.id && m.tipo === cual);
       ocupado = 'refugio'; foco = [RX + 4, 1.4, RZ + 1]; M.cam.yaw = 0; M.cam.dist = 9; M.cam.pitch = .4;
       if (ref) ref.w.visible = false;
-      const an = crearMascota(cual, look.id, cu), w = new THREE.Group(); w.add(an); w.position.set(RX + 4, 0, RZ + 1.4); S.add(w);
+      const an = crearMascota(cual, look.id, cu), w = new THREE.Group(); w.add(an); w.position.set(RX + 4, 0, RZ + 1.4); w.rotation.y = -Math.PI / 2 + .45; S.add(w);
       irA(yo, RX + 5.4, RZ + 2.4, () => { yo.raiz.rotation.y = -Math.PI / 2; M.accion(yo, 'abraza', 3); });
       const cartel = $('cine'); cartel.hidden = false; cartel.innerHTML = `<b>${cual === 'perro' ? '🐶' : '🐱'} ¡Adoptaron a ${cu.nombre || (cual === 'perro' ? 'Scooby' : 'Michi')}!</b><span>${look.n}, ${look.d} · Ya es parte de la familia 💞</span>`;
       M.sonar('listo'); let n = 0; const iv = setInterval(() => { M.particulas(n % 2 ? '💞' : '🐾', V3(RX + 4, 1.5, RZ + 1.4), 6, .45); w.position.y = Math.abs(Math.sin(n)) * .4; w.rotation.y += .6; if (++n > 10) clearInterval(iv); }, 500);
@@ -2082,8 +2082,8 @@ const VIDA = (() => {
       const o = Object.assign({}, look.o);
       if (cu && cu.c) { o.c = cu.c; if (look.id !== 'siames') { o.cab = cu.c; if (o.pata && look.id !== 'tuxedo') o.pata = cu.c; } }
       if (cu && 'm' in cu) o.manchas = cu.m || undefined;
-      const g = MN.cuadrupedo(Object.assign(o, { esc: (tipo === 'perro' ? .65 * 1.25 : .55 * .85) * look.esc }));
-      if (cu && cu.col) { const c = malla(geo('toro', tipo === 'perro' ? .2 : .19, .045, 8, 18), mat(cu.col, { brillo: 80 }), .42, .74, 0, g); c.rotation.y = Math.PI / 2; malla(geo('esf', .05, 8, 6), mat('#ffd34d', { brillo: 120 }), .52, .58, 0, g); }
+      const g = MN.cuadrupedo(Object.assign(o, { tierno: true, perro: tipo === 'perro', esc: (tipo === 'perro' ? .65 * 1.25 : .55 * 1.15) * look.esc }));
+      if (cu && cu.col) { const c = malla(geo('toro', .2, .045, 8, 18), mat(cu.col, { brillo: 80 }), .36, .72, 0, g); c.rotation.y = Math.PI / 2; c.rotation.x = .35; malla(geo('esf', .05, 8, 6), mat('#ffd34d', { brillo: 120 }), .5, .58, 0, g); }
       return g;
     }
     PERROS.forEach((p, i) => {
@@ -2091,7 +2091,7 @@ const VIDA = (() => {
       const corral = new THREE.Group(); for (const [w, d, ox, oz] of [[2.3, .08, 0, -1.1], [.08, 2.2, -1.15, 0], [.08, 2.2, 1.15, 0]]) malla(geo('caja', w, .9, d), '#c9ced8', ox, .45, oz, corral);
       const cama = malla(geo('cil', .8, .8, .2, 18), '#7fb2ec', 0, .1, -.2, corral); const plato = malla(geo('cil', .22, .18, .12, 12), '#ff6f91', .7, .06, .5, corral);
       corral.position.set(x, 0, z); S.add(corral); bloquear(x - 1.15, z - 1.1, x + 1.15, z + 1.1, .25);
-      const an = crearMascota('perro', p.id); const w = new THREE.Group(); w.add(an); w.position.set(x, .2, z); w.rotation.y = -Math.PI / 2 + Math.PI; S.add(w);
+      const an = crearMascota('perro', p.id); const w = new THREE.Group(); w.add(an); w.position.set(x, .2, z); w.rotation.y = -Math.PI / 2; w.userData.base = -Math.PI / 2; S.add(w);
       const lab = M.etiqueta(p.n, false); lab.position.y = 1.8; lab.scale.multiplyScalar(.65); w.add(lab);
       mascotasRef.push({ tipo: 'perro', look: p, w, x, z: z + 2 });
     });
@@ -2099,9 +2099,25 @@ const VIDA = (() => {
       const x = RX + 1.4 + i * 2.1, z = RZ - 6.4, alto = i % 2 ? 1.1 : .35;
       const torre = new THREE.Group(); malla(geo('cil', .12, .12, alto, 8), '#d8c49a', 0, alto / 2, 0, torre); malla(geo('cil', .7, .7, .14, 16), '#c98bff', 0, alto, 0, torre); malla(geo('caja', 1.6, .1, 1.6), '#a8763e', 0, .05, 0, torre);
       torre.position.set(x, 0, z); S.add(torre); bloquear(x - .8, z - .8, x + .8, z + .8, .25);
-      const an = crearMascota('gato', p.id); const w = new THREE.Group(); w.add(an); w.position.set(x, alto + .07, z); w.rotation.y = Math.PI / 2; S.add(w);
+      const an = crearMascota('gato', p.id); an.rotation.z = .32; for (const pg of an.userData.patas || []) if (pg.position.x < 0) { pg.rotation.z = -1.1; pg.position.y -= .12; } const w = new THREE.Group(); w.add(an); w.position.set(x, alto + .07, z); w.rotation.y = -Math.PI / 2; w.userData.base = -Math.PI / 2; S.add(w);
       const lab = M.etiqueta(p.n, true); lab.position.y = 1.2; lab.scale.multiplyScalar(.6); w.add(lab);
       mascotasRef.push({ tipo: 'gato', look: p, w, x, z: z + 1.9 });
+    });
+    // Los animalitos voltean a verlos: giran la cabeza (y en el refugio un poquito el cuerpo) hacia quien esté cerca, y mueven la colita
+    function miraNos(w, g, extraYaw, t, cuerpo) {
+      const cab = g.userData.cabeza; if (!cab) return;
+      const wp = w.getWorldPosition(new THREE.Vector3()); let quien = null, dm = 8;
+      for (const av of [yo, el]) if (av.raiz.parent && av.raiz.visible) { const d = Math.hypot(av.raiz.position.x - wp.x, av.raiz.position.z - wp.z); if (d < dm) { dm = d; quien = av; } }
+      const tier = g.userData.tierno, cola = g.userData.cola;
+      if (cola) { if (tier === 'perro') cola.rotation.x = Math.sin(t * (quien ? 12 : 4)) * (quien ? .55 : .2); else cola.rotation.x = Math.sin(t * 1.6) * .35; }
+      let yaw = 0;
+      if (quien) { const dx = quien.raiz.position.x - wp.x, dz = quien.raiz.position.z - wp.z; let d = Math.atan2(-dz, dx) - extraYaw; yaw = Math.atan2(Math.sin(d), Math.cos(d)); }
+      if (cuerpo && w.userData.base !== undefined) { const objetivo = w.userData.base + Math.max(-.7, Math.min(.7, yaw * .6)); w.rotation.y += (objetivo - w.rotation.y) * .06; yaw -= (w.rotation.y - w.userData.base); }
+      const hy = Math.max(-1, Math.min(1, yaw)); cab.rotation.y += (hy - cab.rotation.y) * .1; cab.rotation.z = Math.sin(t * 1.3) * .05 + (quien ? .12 : 0);
+    }
+    M.animar((t) => {
+      if (adentro === 'refugio') for (const m of mascotasRef) { const g = m.w.children[0]; if (g) miraNos(m.w, g, m.w.rotation.y, t, true); }
+      for (const a of Object.values(fam)) if (a.p === null && (a.tipo === 'perro' || a.tipo === 'gato') && a.raiz.visible && !a.destino) { const w = a.raiz.children[0], g = w && w.children[0]; if (g && g.userData.cabeza) miraNos(a.raiz, g, a.raiz.rotation.y + w.rotation.y, t, false); }
     });
     const tPiso2 = new THREE.Mesh(geo('plano', 4, 1.2), new THREE.MeshBasicMaterial({ map: texTexto(['🐶 Perritos', '🐱 Gatitos'], { w: 512, h: 160, tam: 50 }), transparent: true })); tPiso2.position.set(RX, 3.4, RZ - 8.3); S.add(tPiso2);
     M.animar((t) => { for (const [i, m] of mascotasRef.entries()) { const h = m.w.children[0]; h.rotation.z = Math.sin(t * 2 + i) * .05; if (h.userData.cabeza) h.userData.cabeza.rotation.y = Math.sin(t * 1.3 + i) * .4; } });

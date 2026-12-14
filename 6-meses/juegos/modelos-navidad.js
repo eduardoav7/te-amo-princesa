@@ -54,7 +54,35 @@ const MN = (() => {
     const a = malla(geo('toro', .2, .02, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 0, .3, 0, b); a.rotation.y = Math.PI / 2;
     return g;
   }
+  // Versión tierna para perritos y gatitos: cabeza grande, ojos con brillito, cachetes, patitas redondas
+  function tierno(o) {
+    const g = new THREE.Group(), c = o.c, gato = o.orejas === 'gato' && !o.perro;
+    const cu = malla(geo('esf', 1, 20, 14), c, -.02, .5, 0, g); cu.scale.set(.42, .3, .28);
+    const pecho = malla(geo('esf', 1, 14, 10), o.hocico || c, .2, .5, 0, g); pecho.scale.set(.15, .2, .2);
+    if (o.manchas) for (let i = 0; i < 3; i++) { const m = malla(geo('esf', .1, 10, 8), o.manchas, -.24 + i * .17, .72, i % 2 ? .13 : -.13, g); m.scale.set(1.2, .45, 1); }
+    const pata = o.pata || o.cab || c, patas = [];
+    for (const x of [-.24, .24]) for (const z of [-.14, .14]) { const pg = grupo(g, x, .36, z); malla(geo('cil', .075, .07, .28, 10), pata, 0, -.14, 0, pg); const pz = malla(geo('esf', .085, 10, 8), pata, .025, -.3, 0, pg); pz.scale.set(1.25, .65, 1); patas.push(pg); }
+    g.userData.patas = patas;
+    const cab = grupo(g, .42, .92, 0);
+    const h = malla(geo('esf', 1, 20, 16), o.cab || c, 0, 0, 0, cab); h.scale.set(.3, .28, .31);
+    const hoc = malla(geo('esf', 1, 14, 10), o.hocico || o.cab || c, .21, -.08, 0, cab); hoc.scale.set(gato ? .1 : .14, gato ? .08 : .1, gato ? .13 : .15);
+    malla(geo('esf', gato ? .03 : .045, 10, 8), mat(gato ? '#ff8fb8' : '#2b1f33', { brillo: 120 }), gato ? .3 : .35, gato ? -.04 : -.03, 0, cab);
+    for (const z of [-.12, .12]) { const e = malla(geo('esf', .068, 14, 10), mat('#1b1622', { brillo: 140 }), .24, .05, z, cab); e.scale.set(.6, 1.12, 1); malla(geo('esf', .024, 8, 6), '#ffffff', .285, .095, z - .018, cab, false); malla(geo('esf', .011, 6, 4), '#ffffff', .29, .02, z + .02, cab, false); }
+    for (const z of [-.19, .19]) { const m = malla(geo('esf', .055, 10, 8), mat('#ff9fbf', { op: .7 }), .2, -.07, z, cab, false); m.scale.set(.4, .6, 1); }
+    if (!gato) { const l = malla(geo('esf', 1, 10, 8), '#ff6f91', .3, -.17, .02, cab); l.scale.set(.05, .028, .045); }
+    else for (const s2 of [-1, 1]) for (const k of [-1, 1]) { const b = malla(geo('caja', .008, .008, .22), '#ffffff', .29, -.08 + k * .025, s2 * .17, cab, false); b.rotation.x = k * .12; b.rotation.y = s2 * .25; }
+    for (const z of [-1, 1]) {
+      if (o.orejas === 'gato') { const e = malla(geo('cono', .1, .2, 4), o.cab || c, -.03, .27, z * .15, cab); e.rotation.x = z * .3; const i = malla(geo('cono', .055, .12, 4), '#ffb3cf', -.005, .25, z * .15, cab, false); i.rotation.x = z * .3; }
+      else { const og = grupo(cab, -.02, .17, z * .26); const e = malla(geo('esf', 1, 12, 10), o.oreja || o.cab || c, 0, -.1, 0, og); e.scale.set(.1, .2, .06); og.rotation.x = z * .3; }
+    }
+    const t = grupo(g, -.4, .6, 0); malla(geo('cil', .035, .05, o.colaLarga ? .5 : .24, 8), o.colaC || c, 0, o.colaLarga ? .25 : .12, 0, t); if (!o.colaLarga) malla(geo('esf', .065, 8, 6), o.colaC || c, 0, .25, 0, t);
+    t.rotation.z = o.colaArriba ? (o.colaLarga ? .35 : .7) : 2.4; g.userData.cola = t;
+    g.userData.cabeza = cab; g.userData.tierno = gato ? 'gato' : 'perro';
+    g.scale.setScalar(o.esc || 1);
+    return g;
+  }
   function cuadrupedo(o) {
+    if (o.tierno) return tierno(o);
     const g = new THREE.Group(), c = o.c;
     if (o.lana) { for (let i = 0; i < 9; i++) malla(geo('esf', .26, 12, 10), c, (i % 3 - 1) * .25, .62 + (i > 5 ? .12 : 0), (Math.floor(i / 3) - 1) * .2, g); }
     else { const cu = malla(geo('esf', 1, 18, 12), c, 0, .6, 0, g); cu.scale.set(.55, .32, .3); }
@@ -346,8 +374,8 @@ const MN = (() => {
     g.traverse(x => { if (x.isMesh) x.castShadow = true; });
     return p;
   }
-  function gato() { const g = cuadrupedo({ c: '#3b3240', cab: '#3b3240', hocico: '#ffffff', orejas: 'gato', colaLarga: true, colaArriba: true, manchas: '#ffffff', pata: '#ffffff', esc: .55 }); return g; }
-  function perro() { const g = cuadrupedo({ c: '#d9a066', cab: '#d9a066', hocico: '#f4e0c0', orejas: 'perro', oreja: '#8a5a3c', colaArriba: true, esc: .65 }); return g; }
+  function gato() { const g = cuadrupedo({ tierno: true, c: '#3b3240', cab: '#3b3240', hocico: '#ffffff', orejas: 'gato', colaLarga: true, colaArriba: true, manchas: '#ffffff', pata: '#ffffff', esc: .55 }); return g; }
+  function perro() { const g = cuadrupedo({ tierno: true, c: '#d9a066', cab: '#d9a066', hocico: '#f4e0c0', orejas: 'perro', oreja: '#8a5a3c', colaArriba: true, esc: .65 }); return g; }
   function cuna() { const g = new THREE.Group(), m = '#ffffff'; malla(geo('caja', 1.4, .1, .8), m, 0, .5, 0, g); malla(geo('caja', 1.3, .12, .7), '#ffd1e6', 0, .58, 0, g); for (const z of [-.4, .4]) for (let i = 0; i < 9; i++) malla(geo('cil', .02, .02, .5, 6), m, -.64 + i * .16, .78, z, g); for (const x of [-.7, .7]) malla(geo('caja', .06, 1.1, .82), m, x, .55, 0, g); for (const z of [-.4, .4]) malla(geo('caja', 1.4, .05, .05), m, 0, 1.05, z, g); return g; }
   function tina() { const g = new THREE.Group(); malla(geo('cil', .7, .55, .5, 22, false), mat('#ffffff', { brillo: 80, doble: true }), 0, .45, 0, g); const agua = malla(geo('cil', .66, .66, .02, 22), mat('#9fd8ff', { op: .8, brillo: 120 }), 0, .62, 0, g); for (let i = 0; i < 10; i++) malla(geo('esf', .08 + Math.random() * .06, 8, 6), mat('#ffffff', { op: .9 }), (Math.random() - .5) * .9, .66, (Math.random() - .5) * .9, g); for (const x of [-.4, .4]) for (const z of [-.3, .3]) malla(geo('esf', .07, 8, 6), '#d4af37', x, .17, z, g); const pato = grupo(g, .3, .66, 0); malla(geo('esf', .08, 10, 8), '#ffd34d', 0, 0, 0, pato); malla(geo('esf', .055, 10, 8), '#ffd34d', .05, .08, 0, pato); malla(geo('cono', .025, .06, 6), '#ff8c2e', .12, .08, 0, pato).rotation.z = -Math.PI / 2; return g; }
   function camita(c = '#ffd1e6') { const g = new THREE.Group(); malla(geo('caja', 1, .3, 1.6), '#ffffff', 0, .2, 0, g); malla(geo('caja', .95, .12, 1.5), c, 0, .41, .05, g); malla(geo('caja', .6, .1, .3), '#ffffff', 0, .48, -.6, g); malla(geo('caja', 1, .7, .08), '#ffffff', 0, .45, -.8, g); return g; }
