@@ -1691,7 +1691,13 @@ const VIDA = (() => {
         // Las niñas, la bebé (en su sillita) y las mascotas que van en el carro
         let i = 0;
         for (const p of pasajeros(id)) {
-          if (p.tipo === 'perro' || p.tipo === 'gato') { sentarEnCarro(p, a, S0.cajuela, null); continue; }
+          if (p.tipo === 'perro' || p.tipo === 'gato') {
+            if (id === 'deportivo') {   // en el deportivo, la mascota va en las piernas de quien va de copiloto
+              if (cp && cp.p) { cp.p.g.updateMatrixWorld(true); const pierna = cp.p.g.localToWorld(V3(p.tipo === 'gato' ? .18 : -.05, .7, .42)); p.raiz.position.set(pierna.x, pierna.y - .02, pierna.z); p.raiz.rotation.set(0, a.ang, 0); p.raiz.visible = true; p.enAuto = a; p.destino = null; if (p.lab) p.lab.visible = false; }
+              else sentarEnCarro(p, a, S0.copi, null);
+            } else sentarEnCarro(p, a, i < 3 ? S0.atras[Math.min(2, i++)] : S0.cajuela, null);
+            continue;
+          }
           const pt = p.tipo === 'bebe' ? (S0.atras[2] || S0.copi) : (S0.atras[i++] || S0.cajuela);
           sentarEnCarro(p, a, pt, 'sentada'); if (p.tipo === 'bebe') postura(p, 'sentada', t);
         }
@@ -2874,6 +2880,7 @@ const VIDA = (() => {
       if (!reparto && Math.hypot(p.x - TIENDA.oficina.x, p.z - FRENTE_Z + 1) < 5) op.push(['📦', 'Trabajo de repartidor (+$160)', iniciarReparto]);
       for (const [id, a] of Object.entries(AUTOS)) if (Math.hypot(p.x - a.x, p.z - a.z) < 4.2) {
         const nom = id === 'familiar' ? 'familiar' : 'deportivo';
+        for (const pm of ['perro', 'gato']) { const m = fam[pm]; if (m && m.raiz.visible && !m.enAuto && (st()[pm] || {}).lugar !== 'carro:' + id && Math.hypot(p.x - m.raiz.position.x, p.z - m.raiz.position.z) < 5) op.push([pm === 'perro' ? '🐶' : '🐱', `Subir a ${nombre(pm)} al ${nom}`, () => { cambiar(pm, { feliz: 100 }, { lugar: 'carro:' + id }); M.sonar('pop'); M.aviso(id === 'deportivo' ? `💞 ${nombre(pm)} va en las piernas de quien vaya de copiloto` : `🐾 ${nombre(pm)} ya va en el carro`, 2600); }]); }
         if (a.conductor && a.conductor !== M.PERFIL) op.push(['💺', `Subirme de copiloto con ${M.NOMBRES[a.conductor]}`, () => subirCopiloto(id)]);
         else { op.push(['🚗', `Manejar el ${nom}`, () => subirAuto(id)]); if (!a.copiloto) op.push(['💺', `Subirme de copiloto al ${nom}`, () => subirCopiloto(id)]); }
       }
