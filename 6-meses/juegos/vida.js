@@ -153,13 +153,13 @@ const VIDA = (() => {
   ];
   const TIENDA = Object.fromEntries(TIENDAS.map(t => [t.id, t]));
   const FRENTE_Z = CALLE_Z + 8.2;                    // donde están las puertas de los edificios
-  const IGL = { x: 214, w: 16, d: 24 }, TK = [-61, 46], PED = [-12.6, -15.8];   // la iglesia del pueblo, Tokio (luna de miel) y la pedida en el lago
+  const IGL = { x: 214, w: 16, d: 24 }, TK = [-160, 30], PED = [-12.6, -15.8];   // la iglesia del pueblo, Tokio (luna de miel) y la pedida en el lago
   const SALON = [160, -42];   // el salón de fiestas de la boda (su primer baile)
   const PANDA = [-25, 8];   // claro del bosque donde vive el panda 🐼
   const LAGO = { x: -34, z: -16, rx: 13, rz: 9 }, MUELLE = [-22.5, -14];
 
   /* ---------- Rejilla para caminar (A*) ---------- */
-  const CEL = .5, GX0 = -80, GZ0 = -60, GW = 620, GH = 280;
+  const CEL = .5, GX0 = -200, GZ0 = -60, GW = 860, GH = 280;   // al oeste, fuera del mundo, queda Tokio
   let libre;
   const ci = (x) => Math.floor((x - GX0) / CEL), cj = (z) => Math.floor((z - GZ0) / CEL);
   const celLibre = (i, j) => i >= 0 && j >= 0 && i < GW && j < GH && libre[j * GW + i] === 1;
@@ -319,7 +319,7 @@ const VIDA = (() => {
     for (let i = 0; i <= 88; i++) malla(geo('caja', 1.6, .02, .18), '#ffffff', -8 + i * 2.6, .03, CALLE_Z, S, false);
     // El camino privado a la casa, entre dos filas de árboles
     const camino = new THREE.Mesh(geo('plano', 5, CALLE_Z - 12), mat('#7a7468')); camino.rotation.x = -Math.PI / 2; camino.position.set(CAMINO_X, .012, (CALLE_Z + 12) / 2); camino.receiveShadow = true; S.add(camino); pisos.push(camino);
-    for (const sx of [-1, 1]) { const b = new THREE.Mesh(geo('caja', .5, .1, CALLE_Z - 14), mat('#ffffff')); b.position.set(CAMINO_X + sx * 2.7, .05, (CALLE_Z + 14) / 2); S.add(b); }
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(geo('caja', .5, .1, CALLE_Z - 3.4 - 14), mat('#ffffff')); b.position.set(CAMINO_X + sx * 2.7, .05, (CALLE_Z - 3.4 + 14) / 2); S.add(b); }
     for (let z = 32; z < CALLE_Z - 4; z += 9) for (const sx of [-1, 1]) { const f = crearObjeto('farol'); f.position.set(CAMINO_X + sx * 3.4, 0, z + (sx > 0 ? 4.5 : 0)); f.scale.setScalar(1.1); S.add(f); }
     const buzon = new THREE.Group(); malla(geo('cil', .08, .08, 1.2, 8), '#6e4426', 0, .6, 0, buzon); malla(geo('caja', .5, .45, .8), '#e0263d', 0, 1.35, 0, buzon); buzon.position.set(CAMINO_X - 3.6, 0, CALLE_Z - 3.6); S.add(buzon);
     // El único letrero: a la entrada del camino que lleva a la fuente
@@ -331,7 +331,7 @@ const VIDA = (() => {
       for (const sx of [-1, 1]) { malla(geo('cil', .03, .03, .5, 6), '#2b2b33', CAMINO_X + sx * 2, 4.9, CALLE_Z - 3, S); malla(geo('cil', .26, .3, 5.6, 10), '#6e4426', CAMINO_X + sx * 2.7, 2.8, CALLE_Z - 3, S); malla(geo('cono', .3, .3, 10), '#f4f8ff', CAMINO_X + sx * 2.7, 5.75, CALLE_Z - 3, S); }
       const viga = malla(geo('cil', .22, .22, 6.2, 10), '#7a4a28', CAMINO_X, 5.2, CALLE_Z - 3, S); viga.rotation.z = Math.PI / 2;
       malla(geo('caja', 6.2, .1, .4), '#f4f8ff', CAMINO_X, 5.45, CALLE_Z - 3, S);
-      const gu = MN.guirnalda ? MN.guirnalda() : null; if (gu) { gu.position.set(CAMINO_X, 5, CALLE_Z - 2.75); gu.scale.setScalar(1.6); S.add(gu); }
+      const gu = MN.guirnalda ? MN.guirnalda() : null; if (gu) { gu.position.set(CAMINO_X, 5.75, CALLE_Z - 2.75); gu.scale.set(1.6, .55, 1.6); S.add(gu); }
       bloquear(CAMINO_X - 2.9, CALLE_Z - 3.2, CAMINO_X - 2.5, CALLE_Z - 2.8, .1); bloquear(CAMINO_X + 2.5, CALLE_Z - 3.2, CAMINO_X + 2.9, CALLE_Z - 2.8, .1); }
     // Glorieta con fuente para dar la vuelta sin echarse de reversa
     { const [gx, gz] = GLORIETA;
@@ -2784,7 +2784,10 @@ const VIDA = (() => {
       for (let k = 0; k < 9; k++) { const r1 = 2.4 - k * .25, r2 = 2.4 - (k + 1) * .25, h = 2.2; const s2 = malla(geo('cil', r2, r1, h, 4, 1, true), new THREE.MeshLambertMaterial({ color: C[k % 2], wireframe: k < 6, side: THREE.DoubleSide }), 0, k * h + h / 2, 0, g); s2.rotation.y = Math.PI / 4; if (k < 6) malla(geo('cil', r2 * .3, r1 * .3, h, 4), C[k % 2], 0, k * h + h / 2, 0, g).rotation.y = Math.PI / 4; }
       malla(geo('caja', 2.4, 1.2, 2.4), '#ffffff', 0, 10.5, 0, g); malla(geo('caja', 1.6, .8, 1.6), '#ffffff', 0, 15.2, 0, g); malla(geo('cil', .08, .2, 4, 6), '#ff5a1f', 0, 21.8, 0, g); g.scale.setScalar(esc); return g; }
     function pagoda(esc = 1) { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const w = 3.4 - k * .45; malla(geo('caja', w * .7, 1.1, w * .7), '#d7263d', 0, .55 + k * 1.4, 0, g); malla(geo('cono', w * .95, .55, 4), '#2b2b33', 0, 1.35 + k * 1.4, 0, g).rotation.y = Math.PI / 4; } malla(geo('cil', .05, .08, 1.6, 6), '#ffd34d', 0, 7.8, 0, g); g.scale.setScalar(esc); return g; }
-    const tokioG = new THREE.Group(); S.add(tokioG);   // Tokio solo se ve cuando están allá (se llega en avión)
+    // Más allá de la orilla del mundo no se camina; solo Tokio (y se llega en avión)
+    bloquear(-200, -60, -101, 80, 0); despejar(TK[0] - 19.8, TK[1] - 19.8, TK[0] + 19.8, TK[1] + 19.8);
+    const tokioG = new THREE.Group(); S.add(tokioG);
+    { const base = new THREE.Mesh(geo('plano', 130, 120), mat('#f1ebe0')); base.rotation.x = -Math.PI / 2; base.position.set(TK[0], .005, TK[1] + 5); tokioG.add(base); }   // Tokio solo se ve cuando están allá (se llega en avión)
     { const [tx, tz] = TK;
       const piso = new THREE.Mesh(geo('plano', 40, 40), new THREE.MeshLambertMaterial({ map: tAzulejo('#e3ddd3', '#cfc7ba', [10, 10]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(tx, .02, tz); piso.receiveShadow = true; tokioG.add(piso); pisos.push(piso);
       const tor = torii(1.2); tor.position.set(tx, 0, tz + 6); tokioG.add(tor); for (const sx of [-1, 1]) bloquear(tx + sx * 2.04 - .3, tz + 6 - .3, tx + sx * 2.04 + .3, tz + 6 + .3, .1);
@@ -2825,7 +2828,6 @@ const VIDA = (() => {
     { const pi = pistaM(56); pi.position.set(TKP[0], 0, TKP[1]); tokioG.add(pi); const sue = new THREE.Mesh(geo('plano', 60, 12), mat('#e9eef2')); sue.rotation.x = -Math.PI / 2; sue.position.set(TKP[0], .015, TKP[1]); tokioG.add(sue); }
     const avionTk = avionModelo(); avionTk.position.set(TKP[0] - 20, 0, TKP[1]); tokioG.add(avionTk);
     // No se puede entrar ni salir caminando de Tokio (solo en avión)
-    { const [tx, tz] = TK, R2 = 20.2; bloquear(tx - R2, tz - R2, tx + R2, tz - R2 + .3, 0); bloquear(tx - R2, tz + R2 - .3, tx + R2, tz + R2, 0); bloquear(tx - R2, tz - R2, tx - R2 + .3, tz + R2, 0); bloquear(tx + R2 - .3, tz - R2, tx + R2, tz + R2, 0); }
     M.animar(() => { const v = enTokio() || !!(escena && escena.tipo === 'vuelo' && escena.verTk); tokioG.visible = v; aeroG.visible = !!(escena && escena.tipo === 'vuelo' && escena.verAero); salonG.visible = !!(escena && escena.tipo === 'baile'); });
     // Los cuadros de la casa muestran las fotos de Tokio cuando ya se las tomaron
     function pintarCuadros() { const f = st()._fotosTk || {}, l = SPOTS.map(s => s.k).filter(k => f[k]); CUADROS.forEach((g, i) => ponerRetrato(g, l.length ? l[i % l.length] : 'pareja', '')); }
