@@ -132,12 +132,20 @@ const M = (() => {
   function aviso(txt, ms = 2400) { const a = $('aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), ms); }
 
   /* ---------- Avatares (Brittybee y Lalito, con ropa navideña) ---------- */
-  function gorroNavidad(padre, y = .95) {
-    const g = grupo(padre, 0, y, -.02); g.rotation.x = -.15;
-    malla(geo('cil', .48, .5, .14, 22), '#ffffff', 0, -.04, 0, g);
-    const c = malla(geo('cono', .44, .8, 22), '#d7263d', 0, .38, 0, g); c.rotation.z = -.35; c.position.x = .12;
-    malla(geo('esf', .11, 12, 10), '#ffffff', .36, .7, 0, g);
+  // Gorrito de Santa bien puesto: abraza la cabeza, la punta cae hacia atrás con su pompón
+  function gorroNavidad(padre, y = .84) {
+    const g = grupo(padre, 0, y, -.05); g.rotation.x = -.2;
+    const borde = malla(geo('toro', .5, .1, 10, 28), '#ffffff', 0, 0, 0, g); borde.rotation.x = Math.PI / 2;
+    const base = malla(geo('cil', .46, .5, .2, 24), '#d7263d', 0, .12, 0, g);
+    const c = malla(geo('cono', .46, .62, 24), '#d7263d', 0, .52, -.04, g); c.rotation.x = -.25;
+    const p2 = malla(geo('cono', .2, .42, 16), '#c51f35', 0, .8, -.3, g); p2.rotation.x = -1.25;
+    malla(geo('esf', .12, 12, 10), '#ffffff', 0, .66, -.62, g);
     return g;
+  }
+  // Acomoda el gorrito de Brittybee (el de su ropa) a la misma altura
+  function ajustarGorro(p) {
+    const cab = p.cabeza; if (!cab) return;
+    for (const ch of cab.children) if (ch.isGroup && ch.children.some(m => m.geometry && m.geometry.type === 'ConeGeometry') && ch !== p.gorro) { cab.remove(ch); p.gorro = gorroNavidad(cab); break; }
   }
   function crearAvatar(perfil) {
     let p;
@@ -145,9 +153,9 @@ const M = (() => {
       p = crearChico(); p.casco.visible = false; p.martillo.visible = false;
       p.torso.material = mat('#2a2a33'); // le gusta la ropa negra
       for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#2a2a33');
-      p.gorro = gorroNavidad(p.cabeza, .92);
+      p.gorro = gorroNavidad(p.cabeza);
     } else {
-      p = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' });
+      p = crearChica({ top: 'sueterNav', abajo: 'jeans', zapatos: 'botas', acc: 'gorroNav', peinado: 'suelto' }); ajustarGorro(p);
       const c0 = new THREE.Color(PELO_ELLA).getHexString(); p.g.traverse(m => { if (m.isMesh && m.material && m.material.color && !m.material.map && m.material.color.getHexString() === c0) m.material = mat('#141418'); });   // pelo negro
     }
     const raiz = new THREE.Group(); raiz.add(p.g);
@@ -244,6 +252,6 @@ const M = (() => {
   }
   function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  return { $, V3, PERFIL, NOMBRES, MI_ID, scene, camera, renderer, sol, hemi, amb, cam, ponerCamara, limpiar, marcado, particulas, nieve, sonar, aviso, crearAvatar, etiqueta, avatares, accion, caminar, burbuja, gorroNavidad, otro, enLinea, presencia, entrarEscena, alPresencia, compartido, nuevoId,
+  return { $, V3, PERFIL, NOMBRES, MI_ID, scene, camera, renderer, sol, hemi, amb, cam, ponerCamara, limpiar, marcado, particulas, nieve, sonar, aviso, crearAvatar, etiqueta, avatares, accion, caminar, burbuja, gorroNavidad, ajustarGorro, otro, enLinea, presencia, entrarEscena, alPresencia, compartido, nuevoId,
     tocarEn: tocar, set alTocar(f) { alTocar = f; }, get reloj() { return reloj; }, get arrastrando() { return !!arrastre || !!pellizco; }, animar(f) { animados.push(f); } };
 })();
