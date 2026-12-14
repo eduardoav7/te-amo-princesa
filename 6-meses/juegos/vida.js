@@ -569,7 +569,7 @@ const VIDA = (() => {
       if (pandaSaluda > t) { pandaP.brI.rotation.set(-2.6 + Math.sin(t * 9) * .3, 0, -.3); pandaP.cab.rotation.set(0, Math.sin(t * 3) * .2, Math.sin(t * 6) * .08); }
       else { pandaP.brI.rotation.set(-.6, 0, .1); pandaP.cab.rotation.set(f * .18 + (c > .3 && c < .6 ? Math.abs(Math.sin(t * 14)) * .06 : 0), Math.sin(t * .4) * .1, 0); }
       pandaP.brD.rotation.set(-.7 - f * 1.1, 0, -.15 - f * .55); panda.children[0].rotation.z = Math.sin(t * .8) * .03; });
-    function saludarPanda() { pandaSaluda = M.reloj + 2.5; M.sonar('pop'); M.particulas('💞', panda.position.clone().setY(2.6), 10, .5); M.burbuja(panda, '🎋 ñam ñam… ¡hola! 🐼', 2400, 2.8); }
+    function saludarPanda() { pandaSaluda = M.reloj + 2.5; M.sonar('pop'); M.particulas('💞', panda.position.clone().setY(2.6), 10, .5); subtitulo('Pandita 🐼', '🎋 ñam ñam… ¡hola!', 2400); }
     /* ---------- Pajaritos: parvadas volando y pajaritos brincando que se espantan si te acercas ---------- */
     const pajaro = (col, pecho) => { const g = new THREE.Group(); const c = malla(geo('esf', .16, 10, 8), col, 0, 0, 0, g); c.scale.set(.85, .85, 1.25); malla(geo('esf', .1, 10, 8), pecho, 0, -.03, .1, g); const h = malla(geo('esf', .11, 10, 8), col, 0, .1, .16, g); malla(geo('cono', .035, .09, 6), '#ffb13d', 0, .09, .3, g).rotation.x = Math.PI / 2;
       for (const sx of [-1, 1]) malla(geo('esf', .025, 6, 5), '#111111', sx * .06, .13, .24, g); const cola = malla(geo('caja', .1, .02, .16), col, 0, .03, -.22, g); cola.rotation.x = -.3;
@@ -2699,11 +2699,12 @@ const VIDA = (() => {
         for (let i = 0; i < 6; i++) { const ra = malla(geo('cil', .012, .012, .7, 4), '#6b5a40', .2, 3.1 + i * .1, .05 * i, col); ra.rotation.z = .4 - i * .1; malla(geo('esf', .06, 6, 5), '#fffaf2', .3 + i * .03, 3.4 + i * .1, .05 * i, col); }
         col.position.set(-2.4, 0, sz * 1.25); pedida.add(col); }
       // letrero de neón "Will you marry me?"
-      const tN = texCanvas(1024, 512, (c) => { c.clearRect(0, 0, 1024, 512); c.textAlign = 'center'; c.strokeStyle = '#ffe9b8'; c.fillStyle = '#fff6dd'; c.shadowColor = '#ffb347'; c.shadowBlur = 28;
-        c.font = 'italic 600 140px "Brush Script MT", "Segoe Script", cursive'; c.fillText('¿Quieres', 512, 150);
-        c.font = '200 150px "Arial Narrow", sans-serif'; c.lineWidth = 7; c.strokeText('CASARTE', 512, 310); c.font = '200 130px "Arial Narrow", sans-serif'; c.strokeText('CONMIGO?', 512, 460); });
-      const neon = new THREE.Mesh(geo('plano', 2.2, 1.1), new THREE.MeshBasicMaterial({ map: tN, transparent: true, depthWrite: false, side: THREE.DoubleSide })); neon.position.set(-2.45, 2.2, 0); neon.rotation.y = Math.PI / 2; pedida.add(neon);
-      const luz = new THREE.PointLight(0xffc27a, 1.2, 7, 1.8); luz.position.set(-1.8, 2.2, 0); pedida.add(luz);
+      const tN = texCanvas(1024, 512, (c) => { c.clearRect(0, 0, 1024, 512); c.textAlign = 'center'; c.lineJoin = 'round';
+        const linea = (txt, y, font, borde) => { c.font = font; for (const [blur, col, a] of [[60, '#ff9a2e', .9], [34, '#ffc15e', 1], [14, '#ffe6a8', 1]]) { c.globalAlpha = a; c.shadowColor = col; c.shadowBlur = blur; c.strokeStyle = '#ffd98a'; c.lineWidth = borde; c.strokeText(txt, 512, y); c.fillStyle = '#fff4d6'; c.fillText(txt, 512, y); } c.globalAlpha = 1; c.shadowBlur = 6; c.shadowColor = '#ffffff'; c.fillStyle = '#ffffff'; c.fillText(txt, 512, y); };
+        linea('¿Quieres', 150, 'italic 700 140px "Brush Script MT", "Segoe Script", cursive', 4); linea('CASARTE', 310, '700 150px "Arial Narrow", sans-serif', 8); linea('CONMIGO?', 460, '700 130px "Arial Narrow", sans-serif', 8); });
+      const brillo = new THREE.Mesh(geo('plano', 3.2, 1.8), new THREE.MeshBasicMaterial({ color: 0xffb35c, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); brillo.position.set(-2.47, 2.2, 0); brillo.rotation.y = Math.PI / 2; pedida.add(brillo);
+      const neon = new THREE.Mesh(geo('plano', 2.6, 1.3), new THREE.MeshBasicMaterial({ map: tN, transparent: true, depthWrite: false, side: THREE.DoubleSide })); neon.position.set(-2.45, 2.2, 0); neon.rotation.y = Math.PI / 2; pedida.add(neon);
+      const luz = new THREE.PointLight(0xffc27a, 2.4, 9, 1.5); luz.position.set(-1.8, 2.2, 0); pedida.add(luz);
       // velas en vasos de vidrio
       for (let i = 0; i < 14; i++) { const a = Math.PI * .55 + i / 13 * Math.PI * .9, r = 2.35 + (i % 2) * .25, v = new THREE.Group(); malla(geo('cil', .07, .07, .22 + (i % 3) * .12, 10), '#fffaf0', 0, .12, 0, v); malla(geo('cono', .03, .07, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), 0, .3 + (i % 3) * .12, 0, v);
         malla(geo('cil', .1, .1, .42 + (i % 3) * .12, 12, 1, true), new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: .25, shininess: 120, side: THREE.DoubleSide }), 0, .2, 0, v); v.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); pedida.add(v); }
@@ -2759,7 +2760,7 @@ const VIDA = (() => {
       for (const [sx, n] of [[1, '👰 Familia de Brittybee'], [-1, '🤵 Familia de Lalito']]) { const t = new THREE.Mesh(geo('plano', 2.4, .55), new THREE.MeshBasicMaterial({ map: texTexto([n], { w: 640, h: 140, tam: 52 }), transparent: true, side: THREE.DoubleSide })); t.position.set(IGL.x + sx * 3.6, 1.65, z1 + 7.95); S.add(t); } }
     // Ropa de novios: el vestido blanco de ella con su velo y ramo, y el traje de él
     if (typeof ROPA !== 'undefined' && !ROPA.top.some(r => r.id === 'vestidoNovia')) ROPA.top.push({ id: 'vestidoNovia', n: 'Vestido de novia', precio: 0, c: '#ffffff', vestido: 'largo', c2: '#f3e3c2' });
-    function velo(p) { const v = new THREE.Group(); const t = malla(geo('esf', .62, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .55, side: THREE.DoubleSide }), 0, .5, -.12, v); t.scale.set(1, 1.5, 1.05);
+    function velo(p) { const v = new THREE.Group(); const t = malla(geo('esf', .62, 18, 12, Math.PI, Math.PI, 0, Math.PI * .7), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .55, side: THREE.DoubleSide }), 0, .5, -.12, v); t.scale.set(1, 1.5, 1.05);
       malla(geo('toro', .4, .035, 6, 22), '#f3e3c2', 0, .9, -.05, v).rotation.x = Math.PI / 2 - .3; for (let i = 0; i < 7; i++) malla(geo('esf', .05, 6, 5), '#ffffff', Math.cos(i) * .38, .92, -.05 + Math.sin(i) * .1, v); p.cabeza.add(v);
       const ramo = new THREE.Group(); for (let i = 0; i < 9; i++) malla(geo('esf', .07, 8, 6), i % 3 ? '#ffffff' : '#ffb3c7', Math.cos(i * 2.4) * .08, .05 + (i % 2) * .04, Math.sin(i * 2.4) * .08, ramo); malla(geo('cil', .03, .02, .22, 6), '#2f8a55', 0, -.1, 0, ramo); ramo.position.set(0, -.55, .1); p.brazoD.add(ramo); }
     function trajeNovio(a) { const p = a.p; p.torso.material = mat('#15151a'); for (const b of [p.brazoI, p.brazoD]) b.children[0].material = mat('#15151a');
@@ -2812,6 +2813,13 @@ const VIDA = (() => {
     let cancion = null;
     function musicaBaile(on) { try { if (cancion) { cancion.pause(); cancion = null; } if (on) { cancion = new Audio('musica/standbyme.mp3'); cancion.volume = .9; cancion.play().catch(() => { }); } } catch (e) { } }
 
+    // Lo que dicen en las escenas sale como subtítulos (abajo de la pantalla, para que no se tape)
+    let subT = null;
+    function subtitulo(quien, txt, ms = 2600) {
+      let d = document.getElementById('subtitulos');
+      if (!d) { d = document.createElement('div'); d.id = 'subtitulos'; d.style.cssText = 'position:fixed;left:50%;bottom:16%;transform:translateX(-50%);max-width:84vw;background:rgba(20,16,36,.78);color:#fff;font:800 17px var(--font,sans-serif);padding:9px 18px;border-radius:16px;text-align:center;z-index:95;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 14px rgba(0,0,0,.25)'; document.body.appendChild(d); }
+      d.innerHTML = `<span style="color:#ffb3d1">${quien}:</span> ${txt}`; d.style.opacity = '1'; clearTimeout(subT); subT = setTimeout(() => { d.style.opacity = '0'; }, ms);
+    }
     /* ---------- Las escenas: pedida, boda y fotos (se ven igual en los dos celulares) ---------- */
     let escena = null;
     const parejaAv = () => { const L = M.PERFIL === 'lalito' ? yo : el, B = M.PERFIL === 'lalito' ? el : yo; return [L, B]; };
@@ -2822,11 +2830,11 @@ const VIDA = (() => {
       if (!remoto) M.presencia({ vida: { acc: 'escenaV', tipo, k } });
       manosLibres(); parar(yo); if (corriendo) ponerCorrer(false); ocupado = 'escena';
       escena = { tipo, t0: M.reloj, L, B, k, elVis: el.raiz.visible, elPadre: el.raiz.parent, remoto: !!remoto, hecho: {} }; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
-      if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
+      if (tipo === 'pedida') { pone(L, PED[0] + .1, PED[1] + .75, Math.PI); pone(B, PED[0] + .1, PED[1] - .75, 0); escena.caja = anillo(); escena.caja.position.set(0, -.55, .12); escena.caja.rotation.set(Math.PI, 0, 0); L.p.brazoD.add(escena.caja); foco = [PED[0], 1.1, PED[1]]; M.cam.dist = 6; M.cam.yaw = Math.PI / 2; M.cam.pitch = .25; }
       if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, Math.PI); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
       if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
         if (tipo === 'baile') { reflector.intensity = 7; conoLuz.visible = true; } }
-      if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - .45, sp.z, sp.r); pone(B, sp.x + .45, sp.z, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
+      if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - Math.cos(sp.r) * .62, sp.z + Math.sin(sp.r) * .62, sp.r); pone(B, sp.x + Math.cos(sp.r) * .62, sp.z - Math.sin(sp.r) * .62, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
     }
     function terminarEscena() {
       const e = escena; if (!e) return; escena = null; foco = null; if (ocupado === 'escena') ocupado = null;
@@ -2840,10 +2848,10 @@ const VIDA = (() => {
       if (e.tipo === 'foto') { if (!e.remoto) { const f = Object.assign({}, st()._fotosTk || {}, { [e.k]: 1 }); delete f.t; delete f.por; datos.poner('_fotosTk', f); if (SPOTS.every(s => f[s.k]) && pro().p === 2) pasoPro(3); } M.aviso(`📸 ¡Foto guardada! Ya está en los cuadros de la casa 🖼️`, 3200); }
     }
     const beso = (L, B, u) => {   // se abrazan, se acercan y se besan
-      const [cx, cz] = [(L.raiz.position.x + B.raiz.position.x) / 2, (L.raiz.position.z + B.raiz.position.z) / 2], ang = Math.atan2(B.raiz.position.x - L.raiz.position.x, B.raiz.position.z - L.raiz.position.z), d = .62 - .14 * u;
+      const [cx, cz] = [(L.raiz.position.x + B.raiz.position.x) / 2, (L.raiz.position.z + B.raiz.position.z) / 2], ang = Math.atan2(B.raiz.position.x - L.raiz.position.x, B.raiz.position.z - L.raiz.position.z), d = 1.4 - .16 * u;
       pone(L, cx - Math.sin(ang) * d / 2, cz - Math.cos(ang) * d / 2, ang); pone(B, cx + Math.sin(ang) * d / 2, cz + Math.cos(ang) * d / 2, ang + Math.PI);
-      for (const [av, s] of [[L, 1], [B, -1]]) { av.p.brazoD.rotation.set(-1.25, 0, -.75 * u); av.p.brazoI.rotation.set(-1.25, 0, .75 * u); av.p.cuerpo.rotation.set(.1 * u, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(-.1 * u, 0, s * .3 * u); }
-      B.p.g.position.y = .05 * u; };
+      for (const [av, s] of [[L, 1], [B, -1]]) { av.p.brazoD.rotation.set(-1.45 * u, 0, -.25 * u); av.p.brazoI.rotation.set(-1.45 * u, 0, .25 * u); av.p.cuerpo.rotation.set(.07 * u, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(.12 * u, 0, s * .22 * u); }
+      B.p.g.position.y = .04 * u; };
     const una = (e, id, f) => { if (!e.hecho[id]) { e.hecho[id] = 1; f(); } };
     M.animar(() => {
       const e = escena; if (!e) return; const t = M.reloj - e.t0, { L, B } = e; yo.destino = null; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true;
@@ -2851,13 +2859,13 @@ const VIDA = (() => {
         if (t < 1.2) { L.base = null; B.base = null; }
         else if (t < 6) { const k = Math.min(1, (t - 1.2) / .6); L.p.g.position.y = -.33 * k; L.p.piernaI.rotation.set(-1.5 * k, 0, 0); L.p.piernaD.rotation.set(.5 * k, 0, 0); L.p.brazoD.rotation.set(-1.35 * k, 0, -.1); e.caja.userData.tapa.rotation.x = -1.6 * Math.min(1, Math.max(0, (t - 2) / .5));
           if (t > 3.6) { B.p.brazoI.rotation.set(-2.5, 0, .55); B.p.brazoD.rotation.set(-2.5, 0, -.55); }
-          una(e, 'p', () => M.burbuja(L.raiz, '¿Te quieres casar conmigo? 💍', 2600, 2.2)); if (t > 3.8) una(e, 's', () => { M.burbuja(B.raiz, '¡¡Sí!! 😭💞', 2200, 2.8); M.sonar('campana'); M.particulas('💖', B.raiz.position.clone().setY(2.4), 10, .5); }); }
+          una(e, 'p', () => subtitulo(M.NOMBRES.lalito, '¿Te quieres casar conmigo? 💍', 2600)); if (t > 3.8) una(e, 's', () => { subtitulo(M.NOMBRES.brittani, '¡¡Sí!! 😭💞', 2200); M.sonar('campana'); M.particulas('💖', B.raiz.position.clone().setY(2.4), 10, .5); }); }
         else if (t < 9) {   // le pone el anillo de promesa
           B.p.brazoI.rotation.set(-1.3, 0, .1); B.p.brazoD.rotation.set(-.3, 0, -.2);
-          una(e, 'a', () => { M.burbuja(L.raiz, 'Te doy este anillo de promesa 💍', 2600, 1.9); const r = new THREE.Group(); malla(geo('toro', .05, .014, 8, 16), mat('#ffd34d', { brillo: 140 }), 0, 0, 0, r); malla(geo('esf', .03, 8, 6), mat('#e6f6ff', { brillo: 160 }), 0, .05, 0, r); S.add(r); e.anillo = r; e.caja.children[2] && (e.caja.children[2].visible = false); e.caja.children[3] && (e.caja.children[3].visible = false); });
+          una(e, 'a', () => { subtitulo(M.NOMBRES.lalito, 'Te doy este anillo de promesa 💍', 2600); const r = new THREE.Group(); malla(geo('toro', .05, .014, 8, 16), mat('#ffd34d', { brillo: 140 }), 0, 0, 0, r); malla(geo('esf', .03, 8, 6), mat('#e6f6ff', { brillo: 160 }), 0, .05, 0, r); S.add(r); e.anillo = r; e.caja.children[2] && (e.caja.children[2].visible = false); e.caja.children[3] && (e.caja.children[3].visible = false); });
           const u = Math.min(1, Math.max(0, (t - 6.3) / 1.4)), a0 = new THREE.Vector3(), a1 = new THREE.Vector3(); e.caja.getWorldPosition(a0); B.p.brazoI.localToWorld(a1.set(0, -.47, .07));
           if (e.anillo && e.anillo.parent === S) { e.anillo.position.lerpVectors(a0, a1, u).add(V3(0, Math.sin(u * Math.PI) * .35, 0)); e.anillo.rotation.y = t * 6; }
-          if (u >= 1) una(e, 'b', () => { S.remove(e.anillo); e.anillo.position.set(0, -.47, .07); e.anillo.rotation.set(Math.PI / 2, 0, 0); e.anillo.scale.setScalar(.8); B.p.brazoI.add(e.anillo); M.sonar('listo'); M.particulas('✨', a1, 10, .3); M.burbuja(B.raiz, '¡Está hermoso! 💍💖', 2000, 2.8); });
+          if (u >= 1) una(e, 'b', () => { S.remove(e.anillo); e.anillo.position.set(0, -.47, .07); e.anillo.rotation.set(Math.PI / 2, 0, 0); e.anillo.scale.setScalar(.8); B.p.brazoI.add(e.anillo); M.sonar('listo'); M.particulas('✨', a1, 10, .3); subtitulo(M.NOMBRES.brittani, '¡Está hermoso! 💍💖', 2000); });
           if (t > 8.3) { const k = Math.min(1, (t - 8.3) / .6); L.p.g.position.y = -.33 * (1 - k); L.p.piernaI.rotation.set(-1.5 * (1 - k), 0, 0); L.p.piernaD.rotation.set(.5 * (1 - k), 0, 0); L.p.brazoD.rotation.set(-1.35 * (1 - k), 0, -.1); if (k >= 1) una(e, 'c', () => e.caja.parent && e.caja.parent.remove(e.caja)); } }
         else if (t < 14) { beso(L, B, Math.min(1, (t - 9) / 1)); if (Math.floor(t * 3) !== Math.floor((t - .02) * 3)) M.particulas(Math.random() < .5 ? '💕' : '🌸', V3((L.raiz.position.x + B.raiz.position.x) / 2, 2.6, (L.raiz.position.z + B.raiz.position.z) / 2), 3, .5); una(e, 'k', () => M.sonar('listo')); }
         else terminarEscena();
@@ -2865,21 +2873,21 @@ const VIDA = (() => {
         const z1 = IZ - IGL.d / 2, zf = z1 + 4.6, zi = z1 + IGL.d - 3, aplauso = (t < 9 || t > 22) ? Math.abs(Math.sin(t * 9)) : 0;
         for (const r of FAM) { const p = r.userData.p; p.brazoI.rotation.set(-1.4 - aplauso * .3, 0, .6 * aplauso); p.brazoD.rotation.set(-1.4 - aplauso * .3, 0, -.6 * aplauso); }
         if (t < 9) { const u = Math.min(1, t / 8.5); pone(B, IGL.x + .2 * (1 - u) + .65 * u, zi + (zf - zi) * u, Math.PI); B.base = u < 1 ? 'camina' : null; L.base = null; if (u >= 1) una(e, 'll', () => M.sonar('campana')); if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas('🌸', B.raiz.position.clone().setY(1.2), 2, .6); }
-        else if (t < 21) { B.base = null; una(e, 'a', () => M.burbuja(PADRE, 'Queridos hermanos, estamos aquí reunidos… 💒', 2600, 2.6)); if (t > 11.5) una(e, 'b', () => M.burbuja(PADRE, '¿Lalito, aceptas a Brittybee como esposa? 💍', 2400, 2.6)); if (t > 14) una(e, 'c', () => M.burbuja(L.raiz, 'Sí, acepto 💍', 2000, 2.4));
-          if (t > 15.5) una(e, 'd', () => M.burbuja(PADRE, '¿Brittybee, aceptas a Lalito como esposo? 💍', 2400, 2.6)); if (t > 18) una(e, 'e', () => { M.burbuja(B.raiz, '¡Sí, acepto! 💍', 2000, 2.6); M.particulas('💍', V3(IGL.x, 1.6, zf), 6, .4); }); if (t > 19.5) una(e, 'f', () => M.burbuja(PADRE, 'Los declaro marido y mujer. Puede besar a la novia 💋', 2600, 2.6)); }
+        else if (t < 21) { B.base = null; una(e, 'a', () => subtitulo('Padre', 'Queridos hermanos, estamos aquí reunidos… 💒', 2600)); if (t > 11.5) una(e, 'b', () => subtitulo('Padre', '¿Lalito, aceptas a Brittybee como esposa? 💍', 2400)); if (t > 14) una(e, 'c', () => subtitulo(M.NOMBRES.lalito, 'Sí, acepto 💍', 2000));
+          if (t > 15.5) una(e, 'd', () => subtitulo('Padre', '¿Brittybee, aceptas a Lalito como esposo? 💍', 2400)); if (t > 18) una(e, 'e', () => { subtitulo(M.NOMBRES.brittani, '¡Sí, acepto! 💍', 2000); M.particulas('💍', V3(IGL.x, 1.6, zf), 6, .4); }); if (t > 19.5) una(e, 'f', () => subtitulo('Padre', 'Los declaro marido y mujer. Puede besar a la novia 💋', 2600)); }
         else if (t < 27) { beso(L, B, Math.min(1, (t - 21) / 1)); una(e, 'g', () => { M.sonar('listo'); setTimeout(() => M.sonar('campana'), 700); }); if (Math.floor(t * 4) !== Math.floor((t - .02) * 4)) M.particulas(['🎉', '🌸', '💕', '✨'][Math.floor(t * 4) % 4], V3(IGL.x + (Math.random() - .5) * 6, 3, zf + Math.random() * 4), 3, .7); }
         else terminarEscena();
       } else if (e.tipo === 'baile' || e.tipo === 'baileCasa') {
-        const [cx, cz] = e.c, a = t * .22, dx = Math.sin(a) * .27, dz = Math.cos(a) * .27, sw = Math.sin(t * 1.5);
+        const [cx, cz] = e.c, a = t * .22, dx = Math.sin(a) * .62, dz = Math.cos(a) * .62, sw = Math.sin(t * 1.5);
         pone(L, cx - dx, cz - dz, a); pone(B, cx + dx, cz + dz, a + Math.PI); L.base = null; B.base = null;
-        L.p.brazoD.rotation.set(-1.0, 0, -.55); L.p.brazoI.rotation.set(-1.0, 0, .55);          // él la toma de la cintura
-        B.p.brazoD.rotation.set(-2.1, 0, -.35); B.p.brazoI.rotation.set(-2.1, 0, .35);          // ella lo abraza del cuello
-        for (const [av, s2] of [[L, 1], [B, -1]]) { av.p.cuerpo.rotation.set(.05, 0, sw * .07 * s2); av.p.g.position.y = Math.abs(Math.sin(t * 1.5)) * .02; if (av.p.cabeza) av.p.cabeza.rotation.set(-.05, 0, s2 * .22); av.p.piernaI.rotation.set(Math.max(0, sw) * -.18, 0, 0); av.p.piernaD.rotation.set(Math.max(0, -sw) * -.18, 0, 0); }
+        L.p.brazoD.rotation.set(-1.35, 0, -.2); L.p.brazoI.rotation.set(-1.35, 0, .2);          // él la toma de la cintura
+        B.p.brazoD.rotation.set(-1.75, 0, -.12); B.p.brazoI.rotation.set(-1.75, 0, .12);          // ella lo toma de los hombros
+        for (const [av, s2] of [[L, 1], [B, -1]]) { av.p.cuerpo.rotation.set(.06, 0, sw * .07 * s2); av.p.g.position.y = Math.abs(Math.sin(t * 1.5)) * .02; if (av.p.cabeza) av.p.cabeza.rotation.set(-.05, 0, s2 * .22); av.p.piernaI.rotation.set(Math.max(0, sw) * -.18, 0, 0); av.p.piernaD.rotation.set(Math.max(0, -sw) * -.18, 0, 0); }
         M.cam.yaw = t * .12;
         if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💕' : (e.tipo === 'baile' ? '🌸' : '✨'), V3(cx + (Math.random() - .5), 2.5, cz + (Math.random() - .5)), 1, .5);
         if (t > 60) terminarEscena();
       } else if (e.tipo === 'foto') {
-        for (const [av, s] of [[L, 1], [B, -1]]) { av.base = null; av.p.brazoD.rotation.set(s > 0 ? -.3 : -2.6, 0, s > 0 ? -1.1 : -.3); av.p.brazoI.rotation.set(s > 0 ? -2.6 : -.3, 0, s > 0 ? .3 : 1.1); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, s * -.15); }
+        for (const [av, s] of [[L, 1], [B, -1]]) { av.base = null; av.p.brazoD.rotation.set(s > 0 ? 0 : -2.6, 0, s > 0 ? -.95 : -.3); av.p.brazoI.rotation.set(s > 0 ? -2.6 : 0, 0, s > 0 ? .3 : .95); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, s * -.15); }
         if (t > 1.4) una(e, 'f', () => { const fl = document.createElement('div'); fl.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99;opacity:1;transition:opacity .6s;pointer-events:none'; document.body.appendChild(fl); setTimeout(() => fl.style.opacity = '0', 60); setTimeout(() => fl.remove(), 800); M.sonar('poner'); });
         if (t > 3) terminarEscena();
       }
