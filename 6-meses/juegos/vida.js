@@ -2088,7 +2088,7 @@ const VIDA = (() => {
       return g;
     }
     PERROS.forEach((p, i) => {
-      const x = RX - 10 + i * 2.6, z = RZ - 6.2;
+      const x = RX - 10.6 + i * 2.5, z = RZ - 6.2;
       const corral = new THREE.Group(); for (const [w, d, ox, oz] of [[2.3, .08, 0, -1.1], [.08, 2.2, -1.15, 0], [.08, 2.2, 1.15, 0]]) malla(geo('caja', w, .9, d), '#c9ced8', ox, .45, oz, corral);
       const cama = malla(geo('cil', .8, .8, .2, 18), '#7fb2ec', 0, .1, -.2, corral); const plato = malla(geo('cil', .22, .18, .12, 12), '#ff6f91', .7, .06, .5, corral);
       corral.position.set(x, 0, z); S.add(corral); bloquear(x - 1.15, z - 1.1, x + 1.15, z + 1.1, .25);
@@ -2097,7 +2097,7 @@ const VIDA = (() => {
       mascotasRef.push({ tipo: 'perro', look: p, w, x, z: z + 2 });
     });
     GATOS.forEach((p, i) => {
-      const x = RX + 1.4 + i * 2.1, z = RZ - 6.4, alto = i % 2 ? 1.1 : .35;
+      const x = RX + 2 + i * 2.05, z = RZ - 6.4, alto = i % 2 ? 1.1 : .35;
       const torre = new THREE.Group(); malla(geo('cil', .12, .12, alto, 8), '#d8c49a', 0, alto / 2, 0, torre); malla(geo('cil', .7, .7, .14, 16), '#c98bff', 0, alto, 0, torre); malla(geo('caja', 1.6, .1, 1.6), '#a8763e', 0, .05, 0, torre);
       torre.position.set(x, 0, z); S.add(torre); bloquear(x - .8, z - .8, x + .8, z + .8, .25);
       const an = crearMascota('gato', p.id); an.rotation.z = .32; for (const pg of an.userData.patas || []) if (pg.position.x < 0) { pg.rotation.z = -1.1; pg.position.y -= .12; } const w = new THREE.Group(); w.add(an); w.position.set(x, alto + .07, z); w.rotation.y = -Math.PI / 2; w.userData.base = -Math.PI / 2; S.add(w);
