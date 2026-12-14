@@ -421,7 +421,8 @@ const VIDA = (() => {
       if (((x - LAGO.x) / (LAGO.rx + 3)) ** 2 + ((z - LAGO.z) / (LAGO.rz + 3)) ** 2 < 1) return false;
       if (x > -25 && x < -10 && z > -21 && z < 2.5) return false;         // el camino al lago y sus bancas
       if (x > IGL.x - IGL.w / 2 - 4 && x < IGL.x + IGL.w / 2 + 4 && z > CALLE_Z - 34 && z < CALLE_Z) return false;   // la iglesia
-      if (Math.abs(x - TK[0]) < 21 && Math.abs(z - TK[1]) < 21) return false;   // Tokio
+      if (Math.abs(x - TK[0]) < 31 && z > TK[1] - 21 && z < TK[1] + 32) return false;   // Tokio y su pista
+      if (Math.abs(x - 45) < 42 && Math.abs(z + 47) < 14) return false;   // el aeropuerto
       if (Math.abs(x - SALON[0]) < 16 && Math.abs(z - SALON[1]) < 14) return false;   // el salón de fiestas
       if (Math.hypot(x - PED[0] - 2, z - PED[1]) < 9) return false;   // la pedida en el lago (que la cámara vea todo)
       if (Math.hypot(x - PANDA[0], z - PANDA[1]) < 6.5 || (x > PANDA[0] && x < -14 && Math.abs(z - PANDA[1]) < 2.2)) return false;   // el claro del panda y su caminito
@@ -2783,32 +2784,63 @@ const VIDA = (() => {
       for (let k = 0; k < 9; k++) { const r1 = 2.4 - k * .25, r2 = 2.4 - (k + 1) * .25, h = 2.2; const s2 = malla(geo('cil', r2, r1, h, 4, 1, true), new THREE.MeshLambertMaterial({ color: C[k % 2], wireframe: k < 6, side: THREE.DoubleSide }), 0, k * h + h / 2, 0, g); s2.rotation.y = Math.PI / 4; if (k < 6) malla(geo('cil', r2 * .3, r1 * .3, h, 4), C[k % 2], 0, k * h + h / 2, 0, g).rotation.y = Math.PI / 4; }
       malla(geo('caja', 2.4, 1.2, 2.4), '#ffffff', 0, 10.5, 0, g); malla(geo('caja', 1.6, .8, 1.6), '#ffffff', 0, 15.2, 0, g); malla(geo('cil', .08, .2, 4, 6), '#ff5a1f', 0, 21.8, 0, g); g.scale.setScalar(esc); return g; }
     function pagoda(esc = 1) { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const w = 3.4 - k * .45; malla(geo('caja', w * .7, 1.1, w * .7), '#d7263d', 0, .55 + k * 1.4, 0, g); malla(geo('cono', w * .95, .55, 4), '#2b2b33', 0, 1.35 + k * 1.4, 0, g).rotation.y = Math.PI / 4; } malla(geo('cil', .05, .08, 1.6, 6), '#ffd34d', 0, 7.8, 0, g); g.scale.setScalar(esc); return g; }
+    const tokioG = new THREE.Group(); S.add(tokioG);   // Tokio solo se ve cuando están allá (se llega en avión)
     { const [tx, tz] = TK;
-      const piso = new THREE.Mesh(geo('plano', 40, 40), new THREE.MeshLambertMaterial({ map: tAzulejo('#e3ddd3', '#cfc7ba', [10, 10]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(tx, .02, tz); piso.receiveShadow = true; S.add(piso); pisos.push(piso);
-      const tor = torii(1.2); tor.position.set(tx, 0, tz + 6); S.add(tor); for (const sx of [-1, 1]) bloquear(tx + sx * 2.04 - .3, tz + 6 - .3, tx + sx * 2.04 + .3, tz + 6 + .3, .1);
-      const tt = torreTokio(1); tt.position.set(tx - 9, 0, tz - 12); S.add(tt); bloquear(tx - 11.4, tz - 14.4, tx - 6.6, tz - 9.6, .2);
-      const pg = pagoda(1); pg.position.set(tx + 11, 0, tz - 10); S.add(pg); bloquear(tx + 9.8, tz - 11.2, tx + 12.2, tz - 8.8, .2);
-      for (const [x, z, e] of [[8, 4, 1.1], [11, 8, .9], [-8, 5, 1], [-12, 9, 1.2], [5, 13, .9], [-5, 14, 1], [12, -2, 1], [-13, -3, .9], [2, -6, 1.15]]) { const sk = sakura(e); sk.position.set(tx + x, 0, tz + z); S.add(sk); bloquear(tx + x - .25, tz + z - .25, tx + x + .25, tz + z + .25, .1); }
-      for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const l = new THREE.Group(); malla(geo('cil', .05, .05, 2.2, 6), '#2b2b33', 0, 1.1, 0, l); const fa = malla(geo('esf', .3, 12, 10), new THREE.MeshLambertMaterial({ color: 0xe0263d, emissive: 0x551010 }), 0, 2.1, 0, l); fa.scale.set(1, 1.3, 1); for (const y of [1.78, 2.42]) malla(geo('cil', .2, .2, .05, 12), '#1b1b22', 0, y, 0, l); l.position.set(tx + sx * 2.6, 0, tz + 3 - k * 3); S.add(l); }
-      const fuji = new THREE.Group(); malla(geo('cono', 30, 22, 28), '#8aa0c0', 0, 11, 0, fuji); malla(geo('cono', 9.5, 7, 28), '#ffffff', 0, 18.6, 0, fuji); fuji.position.set(tx - 40, 0, tz - 45); S.add(fuji);
+      const piso = new THREE.Mesh(geo('plano', 40, 40), new THREE.MeshLambertMaterial({ map: tAzulejo('#e3ddd3', '#cfc7ba', [10, 10]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(tx, .02, tz); piso.receiveShadow = true; tokioG.add(piso); pisos.push(piso);
+      const tor = torii(1.2); tor.position.set(tx, 0, tz + 6); tokioG.add(tor); for (const sx of [-1, 1]) bloquear(tx + sx * 2.04 - .3, tz + 6 - .3, tx + sx * 2.04 + .3, tz + 6 + .3, .1);
+      const tt = torreTokio(1); tt.position.set(tx - 9, 0, tz - 12); tokioG.add(tt); bloquear(tx - 11.4, tz - 14.4, tx - 6.6, tz - 9.6, .2);
+      const pg = pagoda(1); pg.position.set(tx + 11, 0, tz - 10); tokioG.add(pg); bloquear(tx + 9.8, tz - 11.2, tx + 12.2, tz - 8.8, .2);
+      for (const [x, z, e] of [[8, 4, 1.1], [11, 8, .9], [-8, 5, 1], [-12, 9, 1.2], [5, 13, .9], [-5, 14, 1], [12, -2, 1], [-13, -3, .9], [2, -6, 1.15]]) { const sk = sakura(e); sk.position.set(tx + x, 0, tz + z); tokioG.add(sk); bloquear(tx + x - .25, tz + z - .25, tx + x + .25, tz + z + .25, .1); }
+      for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const l = new THREE.Group(); malla(geo('cil', .05, .05, 2.2, 6), '#2b2b33', 0, 1.1, 0, l); const fa = malla(geo('esf', .3, 12, 10), new THREE.MeshLambertMaterial({ color: 0xe0263d, emissive: 0x551010 }), 0, 2.1, 0, l); fa.scale.set(1, 1.3, 1); for (const y of [1.78, 2.42]) malla(geo('cil', .2, .2, .05, 12), '#1b1b22', 0, y, 0, l); l.position.set(tx + sx * 2.6, 0, tz + 3 - k * 3); tokioG.add(l); }
+      const fuji = new THREE.Group(); malla(geo('cono', 30, 22, 28), '#8aa0c0', 0, 11, 0, fuji); malla(geo('cono', 9.5, 7, 28), '#ffffff', 0, 18.6, 0, fuji); fuji.position.set(tx - 40, 0, tz - 45); tokioG.add(fuji);
       const tC = texCanvas(512, 200, (c) => { c.fillStyle = '#1b1b22'; c.fillRect(0, 0, 512, 200); c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.font = '900 84px sans-serif'; c.fillText('東京 TOKIO', 256, 100); c.font = '700 42px sans-serif'; c.fillStyle = '#ffb3c7'; c.fillText('🗼 luna de miel 💞', 256, 165); });
-      const le = new THREE.Group(); for (const sx of [-1, 1]) malla(geo('caja', .14, 2.6, .14), '#2b2b33', sx * 1.3, 1.3, 0, le); const tb = new THREE.Mesh(geo('caja', 3, 1.2, .1), [mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), new THREE.MeshBasicMaterial({ map: tC }), mat('#1b1b22')]); tb.position.y = 2.6; le.add(tb); le.position.set(tx + 4, 0, tz + 15); S.add(le); }
+      const le = new THREE.Group(); for (const sx of [-1, 1]) malla(geo('caja', .14, 2.6, .14), '#2b2b33', sx * 1.3, 1.3, 0, le); const tb = new THREE.Mesh(geo('caja', 3, 1.2, .1), [mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), mat('#1b1b22'), new THREE.MeshBasicMaterial({ map: tC }), mat('#1b1b22')]); tb.position.y = 2.6; le.add(tb); le.position.set(tx + 4, 0, tz + 15); tokioG.add(le); }
     const SPOTS = [{ k: 'tk1', n: 'el torii', x: TK[0], z: TK[1] + 9.5, r: Math.PI }, { k: 'tk2', n: 'los cerezos', x: TK[0] + 8.5, z: TK[1] + 7, r: Math.PI * .75 }, { k: 'tk3', n: 'la Torre de Tokio', x: TK[0] - 6, z: TK[1] - 6, r: -Math.PI * .25 }];
-    for (const sp of SPOTS) { const m = new THREE.Group(); malla(geo('cil', .05, .05, 1.2, 6), '#2b2b33', 0, .6, 0, m); const t = new THREE.Mesh(geo('plano', .7, .7), new THREE.MeshBasicMaterial({ map: texTexto(['📸'], { w: 128, h: 128, tam: 90 }), transparent: true, side: THREE.DoubleSide })); t.position.y = 1.5; m.add(t); m.userData.t = t; m.position.set(sp.x + 1.6, 0, sp.z); S.add(m); sp.m = m; }
+    for (const sp of SPOTS) { const m = new THREE.Group(); malla(geo('cil', .05, .05, 1.2, 6), '#2b2b33', 0, .6, 0, m); const t = new THREE.Mesh(geo('plano', .7, .7), new THREE.MeshBasicMaterial({ map: texTexto(['📸'], { w: 128, h: 128, tam: 90 }), transparent: true, side: THREE.DoubleSide })); t.position.y = 1.5; m.add(t); m.userData.t = t; m.position.set(sp.x + 1.6, 0, sp.z); tokioG.add(m); sp.m = m; }
     M.animar((t) => { for (const sp of SPOTS) sp.m.userData.t.rotation.y = t; });
+    // El avión de la luna de miel: blanco con franja rosa, ventanitas, escalerita para subir
+    function avionModelo() {
+      const g = new THREE.Group(), B = mat('#f7f7fb', { brillo: 80 }), R = '#ff6fa6';
+      const fu = malla(geo('cil', 1.25, 1.25, 12, 24), B, 0, 2.4, 0, g); fu.rotation.z = Math.PI / 2;
+      const na = malla(geo('esf', 1.25, 20, 14), B, 6, 2.4, 0, g); na.scale.set(1.6, 1, 1); malla(geo('cono', 1.25, 3, 20), B, -7.5, 2.6, 0, g).rotation.z = Math.PI / 2;
+      for (const sz of [-1, 1]) { const f = malla(geo('caja', 12.5, .28, .05), R, 0, 2.05, sz * 1.23, g); f.rotation.y = 0; for (let k = 0; k < 11; k++) malla(geo('caja', .34, .4, .05), '#2b3550', -4.2 + k * .85, 2.75, sz * 1.24, g); }
+      malla(geo('caja', .45, .7, .05), '#2b3550', 6.6, 3.0, 1.05, g).rotation.y = -.5; malla(geo('caja', .45, .7, .05), '#2b3550', 6.6, 3.0, -1.05, g).rotation.y = .5;
+      malla(geo('caja', 3.2, .22, 15), B, -.3, 1.95, 0, g); for (const sz of [-1, 1]) { const m = malla(geo('cil', .5, .45, 1.8, 14), '#c9ced8', .6, 1.45, sz * 3.6, g); m.rotation.z = Math.PI / 2; malla(geo('cil', .38, .38, .05, 14), '#22264a', 1.52, 1.45, sz * 3.6, g).rotation.z = Math.PI / 2; }
+      malla(geo('caja', 1.6, .18, 5.2), B, -7.4, 2.9, 0, g); const ti = malla(geo('caja', 2.2, 2.6, .18), R, -7.6, 4.2, 0, g); ti.rotation.z = -.35;
+      const tC = texCanvas(512, 96, (c) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#d6336c'; c.font = '900 54px sans-serif'; c.textAlign = 'center'; c.fillText('Lalito 💞 Brittybee', 256, 66); });
+      const nom = new THREE.Mesh(geo('plano', 4.4, .82), new THREE.MeshBasicMaterial({ map: tC })); nom.position.set(-.5, 3.35, 1.21); g.add(nom);
+      const pu = malla(geo('caja', .9, 1.55, .06), '#e8e9f0', 3.6, 2.3, 1.25, g); g.userData.puerta = pu;
+      for (const [x, z] of [[5, 0], [-1.2, -2.4], [-1.2, 2.4]]) { malla(geo('cil', .08, .08, 1.3, 6), '#5a5f70', x, .65, z, g); malla(geo('cil', .32, .32, .25, 12), '#1b1b22', x, .3, z, g).rotation.x = Math.PI / 2; }
+      const es = new THREE.Group(); for (let k = 0; k < 9; k++) malla(geo('caja', 1.1, .1, .36), '#d9dce4', 0, .2 + k * .2, 3.95 - k * .28, es); for (const sx of [-.58, .58]) { const b = malla(geo('caja', .06, .06, 2.9), '#ff6fa6', sx, 1.45, 2.85, es); b.rotation.x = -.62; }
+      es.position.set(3.6, 0, 0); g.add(es); g.userData.escalera = es; return g; }
+    const pistaM = (largo) => { const g = new THREE.Group(); const p = new THREE.Mesh(geo('plano', largo, 10), mat('#4f535f')); p.rotation.x = -Math.PI / 2; p.position.y = .03; g.add(p); for (let k = 0; k < largo / 6; k++) malla(geo('caja', 3, .02, .3), '#ffffff', -largo / 2 + 3 + k * 6, .05, 0, g, false); for (const sz of [-1, 1]) malla(geo('caja', largo, .02, .2), '#ffd34d', 0, .05, sz * 4.7, g, false); return g; };
+    // Aeropuerto del pueblo (se ve solo cuando toman el avión) y la pista de Tokio
+    const AERO = [45, -47], aeroG = new THREE.Group(); S.add(aeroG); aeroG.visible = false;
+    { const pi = pistaM(70); pi.position.set(AERO[0], 0, AERO[1]); aeroG.add(pi); const sue = new THREE.Mesh(geo('plano', 80, 26), mat('#e9eef2')); sue.rotation.x = -Math.PI / 2; sue.position.set(AERO[0], .015, AERO[1]); aeroG.add(sue);
+      const te = new THREE.Group(); malla(geo('caja', 12, 4, 5), '#eef4fb', 0, 2, 0, te); malla(geo('caja', 11.6, 2.4, .1), mat('#9cc9ef', { op: .7 }), 0, 2.1, 2.52, te); malla(geo('caja', 12.6, .3, 5.6), '#ff6fa6', 0, 4.1, 0, te);
+      const tT = texCanvas(512, 96, (c) => { c.fillStyle = '#ff6fa6'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#fff'; c.font = '900 52px sans-serif'; c.textAlign = 'center'; c.fillText('✈️ Aeropuerto', 256, 66); }); const tt = new THREE.Mesh(geo('plano', 6, 1.1), new THREE.MeshBasicMaterial({ map: tT })); tt.position.set(0, 4.9, 2.6); te.add(tt);
+      te.position.set(AERO[0] - 22, 0, AERO[1] - 9); aeroG.add(te); }
+    const avionCasa = avionModelo(); avionCasa.position.set(AERO[0] - 28, 0, AERO[1]); aeroG.add(avionCasa);
+    const TKP = [TK[0], TK[1] + 25];   // la pista de Tokio, a la orilla de la ciudad
+    { const pi = pistaM(56); pi.position.set(TKP[0], 0, TKP[1]); tokioG.add(pi); const sue = new THREE.Mesh(geo('plano', 60, 12), mat('#e9eef2')); sue.rotation.x = -Math.PI / 2; sue.position.set(TKP[0], .015, TKP[1]); tokioG.add(sue); }
+    const avionTk = avionModelo(); avionTk.position.set(TKP[0] - 20, 0, TKP[1]); tokioG.add(avionTk);
+    // No se puede entrar ni salir caminando de Tokio (solo en avión)
+    { const [tx, tz] = TK, R2 = 20.2; bloquear(tx - R2, tz - R2, tx + R2, tz - R2 + .3, 0); bloquear(tx - R2, tz + R2 - .3, tx + R2, tz + R2, 0); bloquear(tx - R2, tz - R2, tx - R2 + .3, tz + R2, 0); bloquear(tx + R2 - .3, tz - R2, tx + R2, tz + R2, 0); }
+    M.animar(() => { const v = enTokio() || !!(escena && escena.tipo === 'vuelo' && escena.verTk); tokioG.visible = v; aeroG.visible = !!(escena && escena.tipo === 'vuelo' && escena.verAero); salonG.visible = !!(escena && escena.tipo === 'baile'); });
     // Los cuadros de la casa muestran las fotos de Tokio cuando ya se las tomaron
     function pintarCuadros() { const f = st()._fotosTk || {}, l = SPOTS.map(s => s.k).filter(k => f[k]); CUADROS.forEach((g, i) => ponerRetrato(g, l.length ? l[i % l.length] : 'pareja', '')); }
 
+    const salonG = new THREE.Group(); S.add(salonG); salonG.visible = false;
     /* ---------- El salón de fiestas: pista de baile, mesas con velas y un reflector ---------- */
     { const [sx, sz] = SALON;
       const tP = texCanvas(256, 256, (c) => { for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 ? '#2b2b33' : '#f4f1ea'; c.fillRect(i * 32, j * 32, 32, 32); } });
-      const pista = new THREE.Mesh(geo('plano', 8, 8), new THREE.MeshLambertMaterial({ map: tP })); pista.rotation.x = -Math.PI / 2; pista.position.set(sx, .03, sz); S.add(pista);
-      const piso = new THREE.Mesh(geo('plano', 24, 20), new THREE.MeshLambertMaterial({ map: tMadera('#6e4426', '#5e3a20', [6, 5]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(sx, .02, sz); S.add(piso);
-      for (const [x, z, w, d] of [[0, -10, 24, .3], [0, 10, 24, .3], [-12, 0, .3, 20], [12, 0, .3, 20]]) malla(geo('caja', w, 4.5, d), '#3b2a3a', sx + x, 2.25, sz + z, S);
+      const pista = new THREE.Mesh(geo('plano', 8, 8), new THREE.MeshLambertMaterial({ map: tP })); pista.rotation.x = -Math.PI / 2; pista.position.set(sx, .03, sz); salonG.add(pista);
+      const piso = new THREE.Mesh(geo('plano', 24, 20), new THREE.MeshLambertMaterial({ map: tMadera('#6e4426', '#5e3a20', [6, 5]) })); piso.rotation.x = -Math.PI / 2; piso.position.set(sx, .02, sz); salonG.add(piso);
+      for (const [x, z, w, d] of [[0, -10, 24, .3], [0, 10, 24, .3], [-12, 0, .3, 20], [12, 0, .3, 20]]) malla(geo('caja', w, 4.5, d), '#3b2a3a', sx + x, 2.25, sz + z, salonG);
       for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = sx + Math.cos(a) * 7.5, z = sz + Math.sin(a) * 6.5, m = new THREE.Group(); malla(geo('cil', .9, .9, .06, 20), '#ffffff', 0, .8, 0, m); malla(geo('cil', .9, .8, .78, 20, 1, true), mat('#ffffff', { doble: true }), 0, .4, 0, m);
-        malla(geo('cil', .05, .05, .3, 8), '#fff4d6', 0, .98, 0, m); malla(geo('cono', .035, .08, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), 0, 1.18, 0, m); for (let i = 0; i < 5; i++) malla(geo('esf', .08, 6, 5), i % 2 ? '#ffffff' : '#ffb3c7', Math.cos(i) * .25, .9, Math.sin(i) * .25, m); m.position.set(x, 0, z); S.add(m); }
+        malla(geo('cil', .05, .05, .3, 8), '#fff4d6', 0, .98, 0, m); malla(geo('cono', .035, .08, 6), new THREE.MeshBasicMaterial({ color: 0xffc14d }), 0, 1.18, 0, m); for (let i = 0; i < 5; i++) malla(geo('esf', .08, 6, 5), i % 2 ? '#ffffff' : '#ffb3c7', Math.cos(i) * .25, .9, Math.sin(i) * .25, m); m.position.set(x, 0, z); salonG.add(m); }
       const tR = texCanvas(1024, 256, (c) => { c.clearRect(0, 0, 1024, 256); c.textAlign = 'center'; c.fillStyle = '#fff6dd'; c.shadowColor = '#ff8fb8'; c.shadowBlur = 30; c.font = 'italic 600 120px "Brush Script MT", "Segoe Script", cursive'; c.fillText('Recién casados 💕', 512, 160); });
-      const rc = new THREE.Mesh(geo('plano', 6, 1.5), new THREE.MeshBasicMaterial({ map: tR, transparent: true })); rc.position.set(sx, 3, sz - 9.8); S.add(rc); }
+      const rc = new THREE.Mesh(geo('plano', 6, 1.5), new THREE.MeshBasicMaterial({ map: tR, transparent: true })); rc.position.set(sx, 3, sz - 9.8); salonG.add(rc); }
     const reflector = new THREE.SpotLight(0xfff1d6, 0, 18, .32, .45, 1); reflector.position.set(SALON[0], 9, SALON[1]); reflector.target.position.set(SALON[0], 0, SALON[1]); S.add(reflector); S.add(reflector.target);
     const conoLuz = new THREE.Mesh(new THREE.ConeGeometry(2.6, 9, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); conoLuz.position.set(SALON[0], 4.5, SALON[1]); conoLuz.visible = false; S.add(conoLuz);
     let cancion = null;
@@ -2835,6 +2867,8 @@ const VIDA = (() => {
       if (tipo === 'boda') { const z1 = IZ - IGL.d / 2; pone(L, IGL.x - .65, z1 + 4.6, Math.PI); pone(B, IGL.x + .2, z1 + IGL.d - 3, Math.PI); foco = [IGL.x, 1.5, z1 + 6]; M.cam.dist = 9; M.cam.yaw = 0; M.cam.pitch = .3; M.sonar('campana'); }
       if (tipo === 'baile' || tipo === 'baileCasa') { const c = tipo === 'baile' ? [SALON[0], SALON[1]] : [yo.raiz.position.x, yo.raiz.position.z]; escena.c = c; pone(L, c[0], c[1] + .3, Math.PI); pone(B, c[0], c[1] - .3, 0); foco = [c[0], 1.3, c[1]]; M.cam.dist = tipo === 'baile' ? 5 : 4.2; M.cam.pitch = .25; musicaBaile(true); M.aviso(tipo === 'baile' ? '💃 Su primer baile como esposos… 🎶 Stand By Me' : '💃 Bailando nuestra canción 🎶', 4000);
         if (tipo === 'baile') { ropaBoda = true; vestidoBoda = true; vestir('brittani'); vestir('lalito'); reflector.intensity = 7; conoLuz.visible = true; } }
+      if (tipo === 'vuelo') { escena.dest = k; escena.dep = k === 'tokio' ? avionCasa : avionTk; escena.arr = k === 'tokio' ? avionTk : avionCasa; escena.verAero = k === 'tokio'; escena.verTk = k !== 'tokio'; escena.fase = 'sube';
+        const P = escena.dep.position; foco = [P.x + 1, 2, P.z]; M.cam.dist = 15; M.cam.yaw = .5; M.cam.pitch = .22; M.aviso(k === 'tokio' ? '✈️ ¡Rumbo a Tokio! Suban al avión 💞' : '✈️ De regreso a casa…', 3000); }
       if (tipo === 'foto') { const sp = SPOTS.find(s => s.k === k); pone(L, sp.x - Math.cos(sp.r) * .62, sp.z + Math.sin(sp.r) * .62, sp.r); pone(B, sp.x + Math.cos(sp.r) * .62, sp.z - Math.sin(sp.r) * .62, sp.r); foco = [sp.x, 1.6, sp.z]; M.cam.dist = 5; M.cam.yaw = sp.r; M.cam.pitch = .15; }
     }
     function terminarEscena() {
@@ -2846,6 +2880,9 @@ const VIDA = (() => {
       if (e.tipo === 'boda') { ropaBoda = true; if (!e.remoto) pasoPro(2); for (const r of FAM) r.userData.p.brazoI.rotation.set(0, 0, 0); M.aviso('💒 ¡Recién casados! Ahora… su primer baile 💃', 3000); setTimeout(() => iniciarEscena('baile', true), 1800); }
       if (e.tipo === 'baile' || e.tipo === 'baileCasa') { musicaBaile(false); if (e.tipo === 'baile') { ropaBoda = false; vestidoBoda = null; } reflector.intensity = 0; conoLuz.visible = false; for (const av of [e.L, e.B]) { av.p.brazoI.rotation.set(0, 0, 0); av.p.brazoD.rotation.set(0, 0, 0); }
         if (e.tipo === 'baile') { pone(yo, IGL.x + (M.PERFIL === 'lalito' ? -.8 : .8), IZ + IGL.d / 2 + 3, 0); M.aviso('💞 ¡Qué hermosa boda! Mañana se van de luna de miel a Tokio ✈️', 4500); } }
+      if (e.tipo === 'vuelo') { for (const av of [e.L, e.B]) { av.raiz.visible = true; av.raiz.position.y = 0; } e.dep.userData.escalera.visible = true; e.dep.position.set(e.dep.userData.p0.x, 0, e.dep.userData.p0.z); e.dep.rotation.set(0, 0, 0);
+        if (e.dest === 'tokio') { pone(yo, TK[0] + (M.PERFIL === 'lalito' ? 3.4 : 4.6), TK[1] + 13, Math.PI); M.aviso('🗼 ¡Bienvenidos a Tokio! Busquen los 📸 para tomarse sus fotos de luna de miel', 4500); }
+        else { pone(yo, M.PERFIL === 'lalito' ? 0 : 1.2, 16.5, Math.PI); if (e.ini && pro().p === 3 && proListo()) pasoPro(4); M.aviso(pro().p >= 3 ? '🏡 ¡De regreso en casa! Ahora sí: vayan al refugio a adoptar a su perrito 🐶' : '🏡 ¡De regreso en casa!', 4500); } M.sonar('campana'); }
       if (e.tipo === 'foto') { if (!e.remoto) { const f = Object.assign({}, st()._fotosTk || {}, { [e.k]: 1 }); delete f.t; delete f.por; datos.poner('_fotosTk', f); if (SPOTS.every(s => f[s.k]) && pro().p === 2) pasoPro(3); } M.aviso(`📸 ¡Foto guardada! Ya está en los cuadros de la casa 🖼️`, 3200); }
     }
     const beso = (L, B, u) => {   // se abrazan, se acercan y se besan
@@ -2887,6 +2924,20 @@ const VIDA = (() => {
         M.cam.yaw = t * .12;
         if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💕' : (e.tipo === 'baile' ? '🌸' : '✨'), V3(cx + (Math.random() - .5), 2.5, cz + (Math.random() - .5)), 1, .5);
         if (t > 60) terminarEscena();
+      } else if (e.tipo === 'vuelo') {
+        const esc = (av, A, u, baja) => { const p = A.position, k = baja ? 1 - u : u; av.raiz.visible = true; pone(av, p.x + 3.6, p.z + 4.6 - 3 * k, baja ? 0 : Math.PI); av.raiz.position.y = 1.9 * k; av.base = 'camina'; };
+        if (!e.dep.userData.p0) e.dep.userData.p0 = e.dep.position.clone(); if (!e.arr.userData.p0) e.arr.userData.p0 = e.arr.position.clone();
+        if (e.fase === 'sube') {
+          esc(L, e.dep, Math.min(1, t / 2.6), false); esc(B, e.dep, Math.min(1, Math.max(0, (t - .6) / 2.6)), false);
+          if (t > 3.4) { L.raiz.visible = B.raiz.visible = false; e.dep.userData.escalera.visible = false; e.fase = 'vuela'; e.t1 = t; M.sonar('listo'); }
+        } else if (e.fase === 'vuela') {
+          L.raiz.visible = B.raiz.visible = false; const u = t - e.t1, d = 1.6 * u * u, A = e.dep, p0 = A.userData.p0; A.position.set(p0.x + d, Math.max(0, (d - 20) * .32), p0.z); A.rotation.z = Math.min(.22, Math.max(0, (d - 20) * .02));
+          foco = [A.position.x - 2, A.position.y + 2, A.position.z]; M.cam.yaw = .5 + u * .08;
+          if (u > 5.2) { e.fase = 'cambio'; fundidoViaje(e.dest === 'tokio' ? 'Rumbo a Tokio 🇯🇵💞' : 'De regreso a casa 🏡', () => { e.verAero = e.dest !== 'tokio'; e.verTk = e.dest === 'tokio'; A.position.copy(p0); A.rotation.set(0, 0, 0); A.userData.escalera.visible = true; const P = e.arr.position; foco = [P.x + 3, 1.6, P.z + 2]; M.cam.yaw = .3; M.cam.dist = 11; e.fase = 'baja'; e.t2 = M.reloj - e.t0 + .4; }); }
+        } else if (e.fase === 'baja') {
+          const u = t - e.t2; esc(B, e.arr, Math.min(1, Math.max(0, u / 2.6)), true); esc(L, e.arr, Math.min(1, Math.max(0, (u - .6) / 2.6)), true);
+          if (u > 3.6) { if (e.dest === 'casa') { e.fase = 'fin'; fundidoViaje('🏡 ¡Ya en casa!', () => terminarEscena()); } else terminarEscena(); }
+        } else if (e.fase === 'cambio') { L.raiz.visible = B.raiz.visible = false; }
       } else if (e.tipo === 'foto') {
         for (const [av, s] of [[L, 1], [B, -1]]) { av.base = null; av.p.brazoD.rotation.set(s > 0 ? 0 : -2.6, 0, s > 0 ? -.95 : -.3); av.p.brazoI.rotation.set(s > 0 ? -2.6 : 0, 0, s > 0 ? .3 : .95); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, s * -.15); }
         if (t > 1.4) una(e, 'f', () => { const fl = document.createElement('div'); fl.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:99;opacity:1;transition:opacity .6s;pointer-events:none'; document.body.appendChild(fl); setTimeout(() => fl.style.opacity = '0', 60); setTimeout(() => fl.remove(), 800); M.sonar('poner'); });
@@ -2894,15 +2945,17 @@ const VIDA = (() => {
       }
     });
     // El viaje en avión (los dos viajan juntos)
+    // El viaje en avión (los dos viajan juntos): suben por la escalerita, despega, y en el destino bajan
     function viajar(dest, remoto) {
-      if (!remoto) M.presencia({ vida: { acc: 'viajeV', dest } });
-      if (trabajando(M.PERFIL)) return; if (manejando) bajarAuto(); if (copi) bajarCopiloto(); manosLibres(); parar(yo);
+      if (escena) return; if (!remoto) M.presencia({ vida: { acc: 'viajeV', dest } });
+      if (trabajando(M.PERFIL)) return; if (manejando) bajarAuto(); if (copi) bajarCopiloto();
+      iniciarEscena('vuelo', true, dest); if (escena) escena.ini = !remoto;
+    }
+    function fundidoViaje(txt, enMedio) {
       const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:98;background:linear-gradient(#8fd0ff,#ffe3ef);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 26px var(--font,sans-serif);color:#22264a;opacity:0;transition:opacity .5s';
-      ov.innerHTML = `<div style="font-size:72px;animation:avion 2.6s linear">✈️</div><div>${dest === 'tokio' ? 'Rumbo a Tokio 🇯🇵💞' : 'De regreso a casa 🏡'}</div><style>@keyframes avion{from{transform:translateX(-60vw) rotate(-8deg)}to{transform:translateX(60vw) rotate(8deg)}}</style>`;
+      ov.innerHTML = `<div style="font-size:72px;animation:avion 2.2s linear">✈️</div><div>${txt}</div><style>@keyframes avion{from{transform:translateX(-60vw) rotate(-8deg)}to{transform:translateX(60vw) rotate(8deg)}}</style>`;
       document.body.appendChild(ov); requestAnimationFrame(() => ov.style.opacity = '1');
-      setTimeout(() => { if (dest === 'tokio') pone(yo, TK[0] + (M.PERFIL === 'lalito' ? 3.4 : 4.6), TK[1] + 13, Math.PI); else { pone(yo, M.PERFIL === 'lalito' ? 0 : 1.2, 16.5, Math.PI); if (!remoto && pro().p === 3 && proListo()) pasoPro(4); } }, 1300);
-      setTimeout(() => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 600); M.sonar('campana');
-        M.aviso(dest === 'tokio' ? '🗼 ¡Bienvenidos a Tokio! Busquen los 📸 para tomarse sus fotos de luna de miel' : (pro().p >= 3 ? '🏡 ¡De regreso en casa! Ahora sí: vayan al refugio a adoptar a su perrito 🐶' : '🏡 ¡De regreso en casa!'), 4500); }, 2800);
+      setTimeout(() => enMedio && enMedio(), 700); setTimeout(() => { ov.style.opacity = '0'; setTimeout(() => ov.remove(), 600); }, 2000);
     }
     // ¿El otro ya está listo? Las bodas y pedidas las pueden empezar los dos
     setTimeout(() => M.animar(() => { if (!escena || escena.tipo !== 'baile') return; S.background.set(0x07060b); S.fog.color.set(0x07060b); M.sol.intensity = 0; M.hemi.intensity = .05; M.amb.intensity = .04; }), 0);   // el salón queda oscuro y solo los ilumina el reflector
