@@ -1103,7 +1103,7 @@ const VIDA = (() => {
     const fam = {};
     /* ================= LAS BEBÉS: de recién nacidas no caminan, se cargan en brazos; después gatean ================= */
     const tapeteJ = [];
-    const MOISES = [-6.4, 6.5], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
+    const MOISES = [-5.3, 6.4], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
     const LARGO_B = .86, LADO_B = .22;      // medidas de la bebé acostada
     // El moisés de la sala: canasta ovalada de mimbre sobre patas cruzadas, colchoncito, capota y cobijita
     let moisesG = null;
@@ -1120,7 +1120,7 @@ const VIDA = (() => {
       const cobija = malla(geo('caja', .5, .05, .34), '#ffb0cd', 0, .6, .3, g); cobija.rotation.x = .05;
       malla(geo('esf', .05, 8, 6), '#ff6fa6', .22, .8, .52, g); malla(geo('esf', .05, 8, 6), '#ff6fa6', -.22, .8, .52, g);
       moisesG = g;
-      poner(g, MOISES[0], MOISES[1], 0, 1, [.7, 1.1]);
+      poner(g, MOISES[0], MOISES[1], 0, 1);   // solo estorba el paso cuando ya hay bebé (ver abajo)
       const tp = new THREE.Mesh(geo('circ', 1.05, 28), mat('#c9e8ff')); tp.rotation.x = -Math.PI / 2; tp.position.set(TAPETE[0], .06, TAPETE[1]); S.add(tp); tapeteJ.push(tp);
       for (let i = 0; i < 6; i++) { const e = new THREE.Mesh(geo('circ', .2, 5), mat(['#ffd34d', '#ff8fb8', '#7fd6a8'][i % 3])); e.rotation.x = -Math.PI / 2; e.rotation.z = i; e.position.set(TAPETE[0] + Math.cos(i * 1.05) * .68, .065, TAPETE[1] + Math.sin(i * 1.05) * .68); S.add(e); tapeteJ.push(e); }
     }
@@ -1326,7 +1326,7 @@ const VIDA = (() => {
         const mov = gateo(a, cx, cz, t); postura(a, mov ? 'gatea' : 'sentada', mov ? t : t);
       }
       for (const a of Object.values(fam)) if (a.manta && (a.tipo !== 'bebe' || !a.bb || a.bb.m !== 'piso' || !reciente(a))) a.manta.visible = false;
-      { for (const [id, k] of Object.entries(SILLA_NINA)) { const b = !!(fam[id] && anios(id) < 4); SILLAS_C[k].alta.visible = b; SILLAS_C[k].normal.visible = !b; } const g = hayGateo(); for (const o of tapeteJ) o.visible = g; if (moisesG) moisesG.visible = Object.values(fam).some(x => x.tipo === 'bebe'); }
+      { for (const [id, k] of Object.entries(SILLA_NINA)) { const b = !!(fam[id] && anios(id) < 4); SILLAS_C[k].alta.visible = b; SILLAS_C[k].normal.visible = !b; } const g = hayGateo(); for (const o of tapeteJ) o.visible = g; if (moisesG) { const v = Object.values(fam).some(x => x.tipo === 'bebe'); moisesG.visible = v; if (v !== moisesG.userData.bloq) { moisesG.userData.bloq = v; const r = [MOISES[0] - .35, MOISES[1] - .55, MOISES[0] + .35, MOISES[1] + .55]; if (v) bloquear(...r, .2); else despejar(r[0] - .2, r[1] - .2, r[2] + .2, r[3] + .2); } } }
       // Quien carga a la bebé la sostiene con los dos brazos
       for (const q of [yo, el]) {
         if (!bebeCargada(q)) continue; const p = q.p, w = q.arrulla > M.reloj ? Math.sin(t * 4) : 0;
