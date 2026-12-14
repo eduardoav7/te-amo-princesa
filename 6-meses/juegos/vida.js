@@ -1777,7 +1777,7 @@ const VIDA = (() => {
       pararRadio(); radio.key = id + R.est + R.pista + R.inicio; const desde = Math.max(0, (Date.now() - (R.inicio || Date.now())) / 1000);
       const yoMando = () => { const a = AUTOS[id]; return manejando === a || (copi === a && !a.conductor); };
       const acabo = () => { if (radio.key === id + R.est + R.pista + R.inicio && yoMando()) siguientePista(id); };
-      const n = (R.pista || 0) % WRAPPED.length, au = new Audio('../wrapped/canciones/' + (n + 1) + '.mp3'); au.volume = .9;
+      const n = (R.pista || 0) % WRAPPED.length, au = new Audio('musica/' + (n + 1) + '.mp3');   // la canción completa au.volume = .9;
       au.addEventListener('loadedmetadata', () => { if (desde < au.duration - 1) au.currentTime = desde; }, { once: true });
       au.onended = acabo; au.play().catch(() => M.aviso('🎵 Toca el botón 🎵 para escuchar la música', 2500));
       radio.parar = () => { au.pause(); au.src = ''; };
