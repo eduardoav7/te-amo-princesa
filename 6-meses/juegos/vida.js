@@ -2971,7 +2971,7 @@ const VIDA = (() => {
         for (const [av, s2] of [[L, -1], [B, 1]]) { const ox = -dz * s2 * .38, oz = dx * s2 * .38; av.raiz.position.set(x - dx * .9 + ox, .95, z - dz * .9 + oz); av.raiz.rotation.y = ang; av.base = 'sentada'; av.p.g.position.y = -.1; }
         L.p.brazoD.rotation.set(-.4, 0, -.4); B.p.brazoI.rotation.set(-.4, 0, .4); foco = [x, 1.4, z];
         if (Math.floor(t * 2) !== Math.floor((t - .02) * 2)) M.particulas(e.k === 'salon' ? '🎉' : '✨', V3(x, 2.6, z), 2, .6);
-        if (t > (e.k === 'salon' ? 8 : 11) && !e.hecho.fin) { e.hecho.fin = 1; if (e.k === 'salon') fundidoTexto('⏰', '6 horas después…', () => { terminarEscena(); iniciarEscena('baile', true); }); else fundidoTexto('🏡', 'Ya en casa… a descansar 💤', () => { terminarEscena(); iniciarEscena('dormir', true); }); }
+        if (t > (e.k === 'salon' ? 8 : 5.2) && !e.hecho.fin) { e.hecho.fin = 1; if (e.k === 'salon') fundidoTexto('⏰', '6 horas después…', () => { terminarEscena(); iniciarEscena('baile', true); }); else fundidoTexto('🏡', 'Ya en casa… a descansar 💤', () => { terminarEscena(); iniciarEscena('dormir', true); }); }
       } else if (e.tipo === 'dormir') {
         for (const [av, lz] of [[L, -.72], [B, .72]]) { av.raiz.rotation.order = 'YXZ'; av.raiz.rotation.set(-Math.PI / 2, Math.PI / 2, 0); av.raiz.position.set(CAMA_P[0] + .4, 1.05, CAMA_P[1] + lz); av.base = null; av.p.g.position.y = 0; }
         if (Math.floor(t * 1.2) !== Math.floor((t - .02) * 1.2)) M.particulas(Math.random() < .5 ? '💤' : '💕', V3(CAMA_P[0] - .6, 2, CAMA_P[1]), 1, .5);
