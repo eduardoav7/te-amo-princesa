@@ -6,7 +6,7 @@ const VIDA = (() => {
   const H = 3600000;
   const ALTO = 3.8, CASA = { x1: -11, x2: 11, z1: -9, z2: 9 };
   // La planta alta se arma aparte (lejos, en el bosque) y se llega por la escalera
-  const UX = 112, UZ = -48, U = (x, z) => [UX + x, UZ + z];
+  const UX = -160, UZ = -36, U = (x, z) => [UX + x, UZ + z];
   const CALLE_Z = 52, CAMINO_X = 7, GLORIETA = [7, 22];       // la carretera queda lejos; un camino privado entre árboles llega a la casa
   const PUERTA = [-4.9, 10.4];
   /* ---------- Reloj del juego (igual para los dos) ----------
@@ -541,7 +541,6 @@ const VIDA = (() => {
     const panda = new THREE.Group(), pandaP = {};
     { const B = '#ffffff', N = '#1d1d22';
       const pasto = new THREE.Mesh(geo('circ', 5.5, 28), mat('#e9f2ea')); pasto.rotation.x = -Math.PI / 2; pasto.position.set(PANDA[0], .025, PANDA[1]); S.add(pasto);
-      for (let k = 0; k < 9; k++) { const x = PANDA[0] + 2.6 + k * 1.2, z = PANDA[1] + (k % 2 ? .5 : -.5); const pz = malla(geo('cil', .38, .42, .06, 9), '#9a948c', x, .03, z, S); pz.rotation.y = k; }
       const cuerpo = malla(geo('esf', .75, 20, 16), B, 0, .78, 0, panda); cuerpo.scale.set(1, 1.05, .9);
       const panza = malla(geo('esf', .5, 16, 12), '#f4f4f0', 0, .72, .38, panda); panza.scale.set(1, 1.1, .5);
       malla(geo('cil', .78, .78, .42, 20), N, 0, 1.15, 0, panda).scale.set(1, 1, .9);   // banda negra de los hombros
@@ -778,6 +777,7 @@ const VIDA = (() => {
 
     /* ---------- PLANTA ALTA (se llega por la escalera) ----------
        Recámara principal con baño propio, el cuarto de las niñas con sus 3 camitas, un baño completo y la sala de cine */
+    const nAntesPlanta = S.children.length;
     const W = (x) => UX + x, Zu = (z) => UZ + z;
     muro(W(-11), Zu(-9), W(11), Zu(-9), [{ a: 3, b: 6, tipo: 'ventana', cortina: '#ff8fb8' }, { a: 10, b: 11.6, tipo: 'ventana', y1: 2, y2: 3 }], crema, mFachada, -1);
     muro(W(-11), Zu(9), W(11), Zu(9), [{ a: 3, b: 6, tipo: 'ventana', cortina: '#7fb2ec', lado: -.25 }, { a: 11.5, b: 14.5, tipo: 'ventana', cortina: '#e0263d', lado: -.25 }, { a: 18, b: 20.2, tipo: 'ventana', y1: 1.8, y2: 3, lado: -.25 }], crema, mFachada, 1);
@@ -864,6 +864,13 @@ const VIDA = (() => {
     toalla(W(5.2), 1.9, Zu(7.6), Math.PI / 2, '#ffffff');
     { const pl = MN.nochebuena ? MN.nochebuena() : null; if (pl) { pl.position.set(W(10.4), 0, Zu(8.4)); S.add(pl); } }
     const arriba = (x, z) => x > UX - 12 && x < UX + 12 && z > UZ - 10 && z < UZ + 10;
+    // La planta alta vive fuera del mundo (como Tokio): solo se dibuja cuando estás arriba
+    const plantaG = new THREE.Group(); for (const o of S.children.slice(nAntesPlanta)) plantaG.add(o); S.add(plantaG);
+    { const sue = new THREE.Mesh(geo('plano', 110, 110), mat('#f4f8ff')); sue.rotation.x = -Math.PI / 2; sue.position.set(UX, -.02, UZ); sue.receiveShadow = true; plantaG.add(sue);   // nieve y pinos que se ven por las ventanas
+      const rP = azar(77); for (let k = 0; k < 46; k++) { const a = k / 46 * Math.PI * 2 + rP() * .1, r = 17 + rP() * 22, x = UX + Math.cos(a) * r, z = UZ + Math.sin(a) * r, e = .9 + rP() * .7, t = new THREE.Group();
+        malla(geo('cil', .25, .32, 1.4, 6), '#6e4426', 0, .7, 0, t); for (const [y, sc] of [[2.3, 1], [3.6, .78], [4.8, .56]]) { malla(geo('cono', 1.9 * sc, 2.4 * sc, 8), '#2e6b45', 0, y, 0, t); malla(geo('cono', 1.3 * sc, .8 * sc, 8), '#f4f8ff', 0, y + .75 * sc, 0, t); }
+        t.position.set(x, 0, z); t.scale.setScalar(e); t.rotation.y = rP() * 6; plantaG.add(t); } }
+    M.animar(() => { const p = yo && yo.raiz.position, c = M.cam && M.cam.target; const cerca = (q) => q && Math.abs(q.x - UX) < 40 && Math.abs(q.z - UZ) < 40; plantaG.visible = !!(cerca(p) || cerca(c)); });
 
     /* ---------- LA COCHERA (los carros se guardan adentro) ---------- */
     const COCH = { x1: CASA.x2, x2: 23.5, z1: CASA.z1, z2: CASA.z2 };
@@ -885,7 +892,10 @@ const VIDA = (() => {
       { const bici = new THREE.Group(); for (const x of [-.55, .55]) malla(geo('toro', .32, .04, 8, 20), '#2b2b33', x, .36, 0, bici); barra(bici, [-.55, .36, 0], [0, .7, 0], .05, mat('#ff6fa6')); barra(bici, [0, .7, 0], [.55, .36, 0], .05, mat('#ff6fa6')); barra(bici, [.45, .9, 0], [.55, .36, 0], .05, mat('#ff6fa6')); malla(geo('caja', .25, .06, .1), '#2b2b33', -.05, .8, 0, bici); malla(geo('caja', .06, .05, .45), '#2b2b33', .45, .92, 0, bici); poner(bici, 22.8, -3.5, Math.PI / 2, 1.1, [.4, 1.3]); }
     }
     // Camino de adoquín desde la cochera hasta la glorieta de la entrada (sin nieve y sin nada que estorbe)
-    { const pts = [[COCH.x1 + .9, COCH.z2 + .1], [COCH.x2 - .4, COCH.z2 + .1], [COCH.x2 - .4, 12.6], [15.6, 19.4], [11.3, 16.6], [COCH.x1 + .9, 12.4]];
+    { const pts = [[COCH.x1 + .9, COCH.z2 + .1], [COCH.x2 - .4, COCH.z2 + .1], [COCH.x2 - .4, 12.6]];
+      { const [gx, gz] = GLORIETA, th = Math.atan2(COCH.z2 - gz, (COCH.x1 + COCH.x2) / 2 - gx), ab = .4;   // termina justo en la orilla de la glorieta, siguiendo su curva
+        for (let i = 0; i <= 14; i++) { const a = th + ab - i * 2 * ab / 14; pts.push([gx + Math.cos(a) * 8.1, gz + Math.sin(a) * 8.1]); } }
+      pts.push([COCH.x1 + .9, 12.4]);
       const sh = new THREE.Shape(); pts.forEach(([x, z], i) => i ? sh.lineTo(x, -z) : sh.moveTo(x, -z));
       const tAd = texCanvas(128, 128, (x) => { x.fillStyle = '#8f8a84'; x.fillRect(0, 0, 128, 128); for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { x.fillStyle = ['#b7b1a8', '#a9a39a', '#c2bcb3'][(r + c) % 3]; x.fillRect(c * 32 + (r % 2) * 16 - 16 + 2, r * 16 + 2, 28, 12); } });
       tAd.wrapS = tAd.wrapT = THREE.RepeatWrapping; tAd.repeat.set(.35, .35);
@@ -2790,7 +2800,7 @@ const VIDA = (() => {
       malla(geo('caja', 2.4, 1.2, 2.4), '#ffffff', 0, 10.5, 0, g); malla(geo('caja', 1.6, .8, 1.6), '#ffffff', 0, 15.2, 0, g); malla(geo('cil', .08, .2, 4, 6), '#ff5a1f', 0, 21.8, 0, g); g.scale.setScalar(esc); return g; }
     function pagoda(esc = 1) { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const w = 3.4 - k * .45; malla(geo('caja', w * .7, 1.1, w * .7), '#d7263d', 0, .55 + k * 1.4, 0, g); malla(geo('cono', w * .95, .55, 4), '#2b2b33', 0, 1.35 + k * 1.4, 0, g).rotation.y = Math.PI / 4; } malla(geo('cil', .05, .08, 1.6, 6), '#ffd34d', 0, 7.8, 0, g); g.scale.setScalar(esc); return g; }
     // Más allá de la orilla del mundo no se camina; solo Tokio (y se llega en avión)
-    bloquear(-200, -60, -101, 80, 0); despejar(TK[0] - 19.8, TK[1] - 19.8, TK[0] + 19.8, TK[1] + 19.8);
+    bloquear(-200, -20, -101, 80, 0); bloquear(-200, -60, UX - 11.6, -20, 0); bloquear(UX + 11.6, -60, -101, -20, 0); bloquear(UX - 11.6, -60, UX + 11.6, UZ - 9.6, 0); bloquear(UX - 11.6, UZ + 9.6, UX + 11.6, -20, 0); despejar(TK[0] - 19.8, TK[1] - 19.8, TK[0] + 19.8, TK[1] + 19.8);
     const tokioG = new THREE.Group(); S.add(tokioG);
     { const base = new THREE.Mesh(geo('plano', 130, 120), mat('#f1ebe0')); base.rotation.x = -Math.PI / 2; base.position.set(TK[0], .005, TK[1] + 5); tokioG.add(base); }   // Tokio solo se ve cuando están allá (se llega en avión)
     { const [tx, tz] = TK;
@@ -3168,6 +3178,7 @@ const VIDA = (() => {
     function dibujarDeco(id, it) {
       if (decoObjs.has(id)) { const o = decoObjs.get(id); S.remove(o); decoObjs.delete(id); if (o.userData.capas) sup.arbol = sup.arbol.filter(c => !o.userData.capas.includes(c)); }
       if (!it || it.borrado || !DECO_ID[it.k]) return;
+      if (it.p && Math.abs(it.p[0] - 112) < 12 && Math.abs(it.p[2] + 48) < 10) { it = Object.assign({}, it, { p: [it.p[0] - 112 + UX, it.p[1], it.p[2] + 48 + UZ] }); datos.poner(id, it); }   // la planta alta se mudó
       const d = DECO_ID[it.k], o = d.id === 'arbol' ? MN.arbolGrande() : null;
       const obj = o ? o.g : d.crear();
       if (o) { obj.userData.capas = o.capas; o.capas.forEach(c => { c.userData.arbolId = id; }); sup.arbol.push(...o.capas); }
