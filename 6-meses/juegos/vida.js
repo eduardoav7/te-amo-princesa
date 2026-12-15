@@ -1423,7 +1423,7 @@ const VIDA = (() => {
 
     /* ================= ESTADO COMPARTIDO ================= */
     let sel = null;
-    const datos = M.compartido('vida8', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
+    const datos = M.compartido('vida9', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
     // Reloj compartido: cada 5 s quien está jugando guarda el tiempo; si nadie juega, no avanza (máximo 15 s de brinco)
     const J_INICIO = EPOCA + 13 * CICLO + DIA_MS / 14;   // empieza el lunes a las 8:00 am
