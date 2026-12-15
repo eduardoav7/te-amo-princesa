@@ -2832,6 +2832,68 @@ const VIDA = (() => {
     const TKP = [TK[0], TK[1] + 25];   // la pista de Tokio, a la orilla de la ciudad
     { const pi = pistaM(56); pi.position.set(TKP[0], 0, TKP[1]); tokioG.add(pi); const sue = new THREE.Mesh(geo('plano', 60, 12), mat('#e9eef2')); sue.rotation.x = -Math.PI / 2; sue.position.set(TKP[0], .015, TKP[1]); tokioG.add(sue); }
     const avionTk = avionModelo(); avionTk.position.set(TKP[0] - 20, 0, TKP[1]); tokioG.add(avionTk);
+    /* ---------- Más detalles de Tokio: templo, estanque con koi, puestos, ciudad con neón y pétalos ---------- */
+    { const [tx, tz] = TK, G = tokioG, A = (o, x, z, r = 0) => { o.position.set(tx + x, 0, tz + z); o.rotation.y = r; G.add(o); return o; };
+      // caminito de piedra desde la llegada hasta el templo
+      for (let k = 0; k < 16; k++) { const pz = 17 - k * 2.1; const p = new THREE.Mesh(geo('caja', 2.6, .04, 1.7), mat(k % 2 ? '#d9d2c4' : '#cfc6b6')); p.position.set(tx + (pz > 8 ? 2 : 0), .03, tz + pz); G.add(p); }
+      // pasto bajo los cerezos
+      for (const [x, z, r] of [[8, 4, 2.4], [11, 8, 2], [-8, 5, 2.2], [-12, 9, 2.6], [5, 13, 2], [-5, 14, 2.2], [12, -2, 2], [-13, -3, 2.2], [2, -6, 2.4]]) { const c = new THREE.Mesh(geo('circ', r, 24), mat('#a8d08d')); c.rotation.x = -Math.PI / 2; c.position.set(tx + x, .025, tz + z); G.add(c); }
+      // Kaminarimon: la puerta con el farol rojo gigante
+      { const g = new THREE.Group(); for (const sx of [-1, 1]) { malla(geo('caja', .5, 4, .5), '#b3122e', sx * 2.6, 2, 0, g); malla(geo('caja', .7, .3, .7), '#1b1b22', sx * 2.6, .15, 0, g); }
+        malla(geo('caja', 6.6, .4, 2.2), '#b3122e', 0, 4.1, 0, g); const t1 = malla(geo('cono', 4.6, 1.4, 4), '#2b2b33', 0, 5, 0, g); t1.rotation.y = Math.PI / 4; t1.scale.set(1, 1, .55);
+        const fa = malla(geo('esf', .95, 20, 14), new THREE.MeshLambertMaterial({ color: 0xd7263d, emissive: 0x4a0a0a }), 0, 2.6, 0, g); fa.scale.set(1, 1.3, 1); for (const y of [1.45, 3.75]) malla(geo('cil', .7, .7, .14, 16), '#1b1b22', 0, y, 0, g);
+        const tF = texCanvas(256, 256, (c) => { c.fillStyle = '#d7263d'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#1b1b22'; c.font = '900 120px serif'; c.textAlign = 'center'; c.fillText('雷門', 128, 170); });
+        const lt = new THREE.Mesh(geo('plano', 1.1, 1.1), new THREE.MeshBasicMaterial({ map: tF })); lt.position.set(0, 2.6, .99); g.add(lt);
+        A(g, 0, -1); for (const sx of [-1, 1]) bloquear(tx + sx * 2.6 - .3, tz - 1.3, tx + sx * 2.6 + .3, tz - .7, .1); }
+      // el templo
+      { const g = new THREE.Group(); malla(geo('caja', 12, .5, 7), '#d9d2c4', 0, .25, 0, g); for (let k = 0; k < 3; k++) malla(geo('caja', 4, .18, .5), '#cfc6b6', 0, .09 + k * .18, 3.7 + (2 - k) * .45, g);
+        malla(geo('caja', 10, 3.2, 5), '#b3122e', 0, 2.1, 0, g); malla(geo('caja', 10.2, .3, 5.2), '#f0e6d2', 0, 3.8, 0, g);
+        for (let k = 0; k < 6; k++) malla(geo('cil', .2, .2, 3.2, 10), '#8f0f24', -4.5 + k * 1.8, 2.1, 2.6, g);
+        malla(geo('caja', 2.6, 2.2, .1), '#ffd34d', 0, 1.6, 2.55, g);
+        for (const [y, w, d] of [[4.6, 13, 8], [6.4, 8, 5]]) { const t = malla(geo('cono', w * .72, 1.8, 4), '#2b2b33', 0, y, 0, g); t.rotation.y = Math.PI / 4; t.scale.set(1, 1, d / w); malla(geo('caja', w * .55, .9, d * .55), '#b3122e', 0, y - .4, 0, g); }
+        malla(geo('caja', 8.5, .2, .2), '#ffd34d', 0, 7.35, 0, g);
+        A(g, 0, -16.5); bloquear(tx - 6, tz - 20, tx + 6, tz - 13, .1); }
+      // estanque con peces koi y puente rojo
+      const koi = [];
+      { const [px, pz] = [-12.5, 1]; const ag = new THREE.Mesh(geo('circ', 3.2, 32), new THREE.MeshPhongMaterial({ color: 0x5fb3d9, transparent: true, opacity: .85, shininess: 120 })); ag.rotation.x = -Math.PI / 2; ag.position.set(tx + px, .06, tz + pz); G.add(ag);
+        for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2; const pi = malla(geo('esf', .35 + (k % 3) * .08, 8, 6), '#9a948c', tx + px + Math.cos(a) * 3.35, .1, tz + pz + Math.sin(a) * 3.35, G); pi.scale.set(1, .55, 1); }
+        for (let k = 0; k < 5; k++) { const h = malla(geo('circ', .32, 14), '#3f9a4a', tx + px + Math.cos(k * 1.7) * 1.8, .07, tz + pz + Math.sin(k * 1.7) * 1.9, G); h.rotation.x = -Math.PI / 2; if (k % 2) malla(geo('esf', .08, 8, 6), '#ffb3cf', tx + px + Math.cos(k * 1.7) * 1.8, .14, tz + pz + Math.sin(k * 1.7) * 1.9, G); }
+        for (let k = 0; k < 6; k++) { const f = new THREE.Group(); const c = malla(geo('esf', .16, 10, 8), k % 3 ? '#ff7b2e' : '#ffffff', 0, 0, 0, f); c.scale.set(.6, .45, 1.6); malla(geo('esf', .07, 8, 6), k % 2 ? '#ffffff' : '#ff7b2e', 0, .05, .08, f); const co = malla(geo('cono', .1, .18, 6), '#ff9a5a', 0, 0, -.3, f); co.rotation.x = -Math.PI / 2; f.position.y = .04; G.add(f); koi.push({ f, r: .8 + (k % 3) * .7, v: .4 + k * .07, o: k, c: [tx + px, tz + pz] }); }
+        const pu = new THREE.Group(); for (let k = 0; k < 9; k++) { const u = k / 8, y = Math.sin(u * Math.PI) * .7; malla(geo('caja', 1.5, .1, .8), '#b3122e', 0, .3 + y, -3.6 + u * 7.2, pu); }
+        for (const sx of [-.75, .75]) for (let k = 0; k < 7; k++) { const u = k / 6, y = Math.sin(u * Math.PI) * .7; malla(geo('cil', .04, .04, .7, 6), '#b3122e', sx, .65 + y, -3.3 + u * 6.6, pu); }
+        A(pu, px, pz); bloquear(tx + px - 3.4, tz + pz - 3.4, tx + px - .9, tz + pz + 3.4, 0); bloquear(tx + px + .9, tz + pz - 3.4, tx + px + 3.4, tz + pz + 3.4, 0); }
+      M.animar((t) => { if (!G.visible) return; for (const k of koi) { const a = t * k.v + k.o * 1.1; k.f.position.x = k.c[0] + Math.cos(a) * k.r; k.f.position.z = k.c[1] + Math.sin(a) * k.r; k.f.rotation.y = -a; } });
+      // faroles de piedra a los lados del caminito
+      const toro = () => { const g = new THREE.Group(); malla(geo('caja', .6, .2, .6), '#a9a39a', 0, .1, 0, g); malla(geo('cil', .12, .16, .9, 8), '#a9a39a', 0, .65, 0, g); malla(geo('caja', .55, .45, .55), '#b8b2a8', 0, 1.3, 0, g); malla(geo('caja', .35, .3, .58), new THREE.MeshBasicMaterial({ color: 0xffd98a }), 0, 1.3, 0, g); const t = malla(geo('cono', .55, .35, 4), '#9a948c', 0, 1.7, 0, g); t.rotation.y = Math.PI / 4; malla(geo('esf', .08, 8, 6), '#9a948c', 0, 1.9, 0, g); return g; };
+      for (const [x, z] of [[-1.3, 9], [5.3, 9], [-1.6, 16], [5.6, 16], [-3.8, -4], [3.8, -4], [-3.8, -10], [3.8, -10]]) { A(toro(), x, z); bloquear(tx + x - .3, tz + z - .3, tx + x + .3, tz + z + .3, .05); }
+      // guirnalda de faroles de papel sobre el caminito
+      for (const z of [11, 14]) { const cu = malla(geo('cil', .02, .02, 6, 4), '#2b2b33', tx + 2, 3.2, tz + z, G); cu.rotation.z = Math.PI / 2; for (let k = 0; k < 6; k++) { const f = malla(geo('esf', .22, 10, 8), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xffffff : 0xe0263d, emissive: k % 2 ? 0x555544 : 0x551010 }), tx + 2 - 2.5 + k, 2.85, tz + z, G); f.scale.set(1, 1.3, 1); } for (const sx of [-1, 1]) malla(geo('cil', .06, .06, 3.3, 6), '#2b2b33', tx + 2 + sx * 3, 1.65, tz + z, G); }
+      // puesto de ramen con cortinitas
+      { const g = new THREE.Group(); malla(geo('caja', 3.4, 1.1, 1.4), '#8a5a32', 0, .55, 0, g); malla(geo('caja', 3.6, .1, 1.6), '#6e4426', 0, 1.15, 0, g); for (const sx of [-1.6, 1.6]) malla(geo('caja', .12, 2.4, .12), '#6e4426', sx, 1.2, -.6, g);
+        malla(geo('caja', 3.8, .14, 2), '#b3122e', 0, 2.45, -.1, g).rotation.x = .2; for (let k = 0; k < 5; k++) malla(geo('caja', .62, .6, .03), '#22264a', -1.3 + k * .65, 2.05, .45, g);
+        const tR = texCanvas(256, 64, (c) => { c.fillStyle = '#22264a'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#fff'; c.font = '900 44px serif'; c.textAlign = 'center'; c.fillText('ラーメン', 128, 48); }); const r = new THREE.Mesh(geo('plano', 2.4, .6), new THREE.MeshBasicMaterial({ map: tR })); r.position.set(0, 2.05, .48); g.add(r);
+        for (let k = 0; k < 3; k++) { const b = malla(geo('cil', .2, .14, .16, 12), '#ffffff', -1 + k, 1.28, .2, g); malla(geo('cil', .18, .18, .02, 12), '#f2c46d', -1 + k, 1.36, .2, g); }
+        for (const x of [-1, 0, 1]) malla(geo('cil', .25, .25, .6, 10), '#b3122e', x, .3, 1.2, g);
+        A(g, 14.5, 12.5, -Math.PI / 2 + .3); bloquear(tx + 13.6, tz + 10.6, tx + 15.4, tz + 14.4, .1); }
+      // máquinas expendedoras
+      for (const [k, c] of [[0, '#e0263d'], [1, '#3f6fd8'], [2, '#ffffff']]) { const g = new THREE.Group(); malla(geo('caja', 1, 1.9, .8), c, 0, .95, 0, g); malla(geo('caja', .8, .9, .05), mat('#cfe9ff', { op: .8 }), 0, 1.25, .41, g); for (let i = 0; i < 8; i++) malla(geo('cil', .06, .06, .18, 8), ['#ff5a1f', '#2fbf71', '#ffd34d', '#c98bff'][i % 4], -.27 + (i % 4) * .18, .95 + Math.floor(i / 4) * .4, .32, g); malla(geo('caja', .7, .12, .05), '#2b2b33', 0, .35, .41, g); A(g, 18.3, -1 + k * 1.1, -Math.PI / 2); }
+      bloquear(tx + 17.8, tz - 1.6, tx + 18.8, tz + 2.8, .05);
+      // sombrillas japonesas con banca
+      for (const [x, z, c] of [[-15, 14, '#e0263d'], [-9.5, 15.5, '#ff6fa6']]) { const g = new THREE.Group(); malla(geo('caja', 2, .12, .7), '#b3122e', 0, .5, 0, g); for (const sx of [-.85, .85]) malla(geo('caja', .1, .5, .6), '#6e4426', sx, .25, 0, g); malla(geo('caja', 2.1, .04, .75), '#ffffff', 0, .58, 0, g);
+        malla(geo('cil', .04, .04, 2.6, 6), '#6e4426', .9, 1.3, -.4, g); const s = malla(geo('cono', 1.4, .6, 16, 1, true), mat(c, { doble: true }), .9, 2.6, -.4, g); A(g, x, z, .3); bloquear(tx + x - 1.1, tz + z - .4, tx + x + 1.1, tz + z + .4, .05); }
+      // la ciudad alrededor: edificios con ventanitas y letreros de neón
+      const tV = texCanvas(128, 256, (c) => { c.fillStyle = '#3b4a6b'; c.fillRect(0, 0, 128, 256); for (let y = 8; y < 256; y += 18) for (let x = 8; x < 128; x += 20) { c.fillStyle = Math.random() < .55 ? '#ffe3a0' : '#24304a'; c.fillRect(x, y, 12, 10); } });
+      const NEON = ['東京', 'カラオケ', 'すし', 'さくら', 'ラブ💕', 'ゲーム', 'カフェ'];
+      for (let k = 0; k < 22; k++) { const a = -Math.PI * .15 + k / 21 * Math.PI * 1.3, r = 34 + (k % 3) * 6, x = Math.cos(a + Math.PI / 2) * r, z = -Math.sin(a + Math.PI / 2) * r * .9 - 6; if (z > 12) continue;
+        const h = 10 + ((k * 7) % 5) * 5, w = 5 + (k % 3) * 1.5, e = new THREE.Mesh(geo('caja', w, h, w), [new THREE.MeshLambertMaterial({ map: tV }), new THREE.MeshLambertMaterial({ map: tV }), mat('#2b3550'), mat('#2b3550'), new THREE.MeshLambertMaterial({ map: tV }), new THREE.MeshLambertMaterial({ map: tV })]);
+        e.position.set(tx + x, h / 2, tz + z); G.add(e);
+        const tN = texCanvas(256, 96, (c) => { c.fillStyle = '#1b1430'; c.fillRect(0, 0, 256, 96); c.shadowColor = ['#ff4fa3', '#4fd1ff', '#ffd34d'][k % 3]; c.shadowBlur = 18; c.fillStyle = ['#ffb3d9', '#b3ecff', '#fff1a8'][k % 3]; c.font = '900 56px sans-serif'; c.textAlign = 'center'; c.fillText(NEON[k % NEON.length], 128, 66); });
+        const n = new THREE.Mesh(geo('plano', w * .8, w * .3), new THREE.MeshBasicMaterial({ map: tN })); const ang = Math.atan2(-x, -z); n.position.set(tx + x + Math.sin(ang) * (w / 2 + .05), h * .7, tz + z + Math.cos(ang) * (w / 2 + .05)); n.rotation.y = ang; G.add(n); }
+      // pétalos de cerezo que caen
+      const petalos = []; const mp = new THREE.MeshBasicMaterial({ color: 0xffb3cf, side: THREE.DoubleSide });
+      for (let k = 0; k < 90; k++) { const p = new THREE.Mesh(geo('plano', .12, .09), mp); p.userData = { x: (Math.random() - .5) * 36, z: (Math.random() - .5) * 36, y: Math.random() * 7, v: .4 + Math.random() * .5, s: Math.random() * 6 }; G.add(p); petalos.push(p); }
+      M.animar((t, dt) => { if (!G.visible) return; for (const p of petalos) { const u = p.userData; u.y -= u.v * Math.min(dt, .05); if (u.y < 0) { u.y = 6 + Math.random() * 2; u.x = (Math.random() - .5) * 36; u.z = (Math.random() - .5) * 36; } p.position.set(tx + u.x + Math.sin(t * .8 + u.s) * .6, u.y, tz + u.z + Math.cos(t * .6 + u.s) * .4); p.rotation.set(t * 1.3 + u.s, t + u.s, 0); } });
+    }
     // No se puede entrar ni salir caminando de Tokio (solo en avión)
     M.animar(() => { const v = enTokio() || !!(escena && escena.tipo === 'vuelo' && escena.verTk); tokioG.visible = v; aeroG.visible = !!(escena && escena.tipo === 'vuelo' && escena.verAero); salonG.visible = !!(escena && escena.tipo === 'baile'); });
     // Los cuadros de la casa muestran las fotos de Tokio cuando ya se las tomaron
