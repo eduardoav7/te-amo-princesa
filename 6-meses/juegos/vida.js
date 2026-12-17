@@ -58,8 +58,8 @@ const VIDA = (() => {
     perro: [['comer', '🦴', 'Darle de comer', 'croquetas'], ['bano', '🚽', 'Sacarlo al baño'], ['banarM', '🛁', 'Bañarlo'], ['cepillar', '🪮', 'Cepillarlo'], ['jugar', '🎾', 'Sacarlo a pasear'], ['truco', '🎓', 'Enseñarle un truco'], ['hacerTruco', '⭐', 'Pedirle un truco']],
   };
   const SUBE = { bano: { bano: 100, feliz: 5 }, banarM: { limpio: 100, feliz: 10 }, cepillar: { feliz: 40, limpio: 20 }, hacerTruco: { feliz: 30 }, comer: { hambre: 100, feliz: 10 }, banar: { limpio: 100, feliz: 5 }, dormir: { sueno: 100 }, jugar: { feliz: 100 }, panal: { panal: 100, feliz: 10 } };
-  const INV0 = { platos: 3, ingredientes: 2, leche: 4, panales: 6, croquetas: 4, pescados: 1, dinero: 400 };
-  const INV_E = { platos: '🍽️', ingredientes: '🥫', leche: '🍼', panales: '🧷', croquetas: '🦴', pescados: '🐟', dinero: '💵' };
+  const INV0 = { platos: 3, ingredientes: 2, leche: 4, panales: 6, croquetas: 4, pescados: 1, dinero: 400, donar: 0 };
+  const INV_E = { platos: '🍽️', ingredientes: '🥫', leche: '🍼', panales: '🧷', croquetas: '🦴', pescados: '🐟', dinero: '💵', donar: '🥡' };
   const INV_N = { platos: 'platos de comida', ingredientes: 'despensa', leche: 'leche', panales: 'pañales', croquetas: 'croquetas', pescados: 'pescados' };
   /* ---------- Los perritos y gatitos del refugio ---------- */
   const PERROS = [
@@ -163,6 +163,7 @@ const VIDA = (() => {
     { id: 'super', x: 104, sur: true, n: 'Súper 🛒', c: '#e3f6e8', t: '#2fa36b', venta: [['ingredientes', 3, 45, 'Despensa (3 comidas)'], ['leche', 4, 30, 'Leche para biberón'], ['panales', 8, 35, 'Paquete de pañales']] },
     { id: 'refugio', x: 134, sur: true, n: 'Refugio de mascotas 🐾', c: '#ffe7cc', t: '#d9822b', venta: [['croquetas', 6, 30, 'Bolsa de croquetas']] },
     { id: 'jugueteria', x: 162, sur: true, n: 'Juguetería 🧸', c: '#e9ddff', t: '#8a5cd6', venta: [['juguete', 1, 40, 'Juguete nuevo (todas felices)']] },
+    { id: 'albergue', x: 70, sur: true, n: 'Refugio Casa Esperanza 🍲', c: '#fff3dc', t: '#2f8a55' },
     { id: 'ropa', x: 190, sur: true, n: 'Boutique 👗', c: '#ffe3ef', t: '#ff6fa6' },
     { id: 'hospital', x: 180, n: 'Hospital 🏥', c: '#ffffff', t: '#e23d52' },
     { id: 'oficina', x: 204, n: 'Robótica Lalito 🤖', c: '#dfe6ee', t: '#ff8a1f' },
@@ -465,6 +466,7 @@ const VIDA = (() => {
       pinos.push([x, z, .9 + rnd() * .8, rnd() * 6]);
     }
     for (let k = 0; k < 40; k++) { const x = 30 + rnd() * 190, z = CALLE_Z + 16 + rnd() * 14; if (libreDeArbol(x, z)) pinos.push([x, z, .9 + rnd() * .7, rnd() * 6]); }
+    for (let i = pinos.length - 1; i >= 0; i--) { const [x, z] = pinos[i]; if (x > 54 && x < 87 && z > CALLE_Z - 30 && z < CALLE_Z) pinos.splice(i, 1); }   // el refugio Casa Esperanza
     const instanciar = (g, color, partes) => { const im = new THREE.InstancedMesh(g, mat(color), pinos.length * partes.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(); let n = 0; for (const [x, z, s, r] of pinos) for (const [y, sc] of partes) { q.setFromAxisAngle(V3(0, 1, 0), r); e.set(sc * s, sc * s, sc * s); m4.compose(V3(x, y * s, z), q, e); im.setMatrixAt(n++, m4); } im.castShadow = true; im.receiveShadow = true; S.add(im); };
     instanciar(geo('cil', .25, .32, 1.4, 6), '#6e4426', [[.7, 1]]);
     instanciar(geo('cono', 1.9, 2.4, 8), '#2e6b45', [[2.3, 1], [3.6, .78], [4.8, .56]]);
@@ -1053,6 +1055,15 @@ const VIDA = (() => {
     const enCharola = new THREE.Group(); enCharola.position.y = .05; charola.add(enCharola);
     const tazon = new THREE.Group(); malla(geo('esf', .34, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mH('#ffffff', { doble: true, brillo: 60 }), 0, .34, 0, tazon); tazon.position.set(1, 1.42, .1); tazon.visible = false; fogon.add(tazon);
     const enTazon = new THREE.Group(); enTazon.position.y = .2; tazon.add(enTazon);
+    // Licuadora para las aguas frescas
+    const licuadora = new THREE.Group(); { const gris = mat('#e9ebef', { brillo: 60 }); malla(geo('cil', .2, .24, .3, 18), gris, 0, .15, 0, licuadora); malla(geo('caja', .14, .05, .02), '#3b3f4a', 0, .18, .23, licuadora);
+      for (let i = 0; i < 3; i++) malla(geo('cil', .018, .018, .02, 8), ['#e0263d', '#ffd34d', '#2fa36b'][i], (i - 1) * .05, .18, .245, licuadora).rotation.x = Math.PI / 2;
+      malla(geo('cil', .19, .15, .62, 18, true), mH('#dff0ff', { op: .28, brillo: 120, doble: true }), 0, .62, 0, licuadora); malla(geo('cil', .2, .2, .05, 18), '#3b3f4a', 0, .95, 0, licuadora);
+      malla(geo('toro', .1, .025, 6, 12, Math.PI), '#3b3f4a', .2, .62, 0, licuadora).rotation.z = -Math.PI / 2; }
+    const licLiq = malla(geo('cil', .17, .14, 1, 18), mat('#9b1b3a', { op: .85 }), 0, .32, 0, licuadora); const licAspa = new THREE.Group(); licAspa.position.y = .34; licuadora.add(licAspa); for (let i = 0; i < 4; i++) { const a = malla(geo('caja', .16, .01, .03), '#c9ced8', 0, 0, 0, licAspa); a.rotation.y = i * Math.PI / 2; a.rotation.x = i % 2 ? .4 : -.4; }
+    const enLic = new THREE.Group(); enLic.position.y = .36; licuadora.add(enLic);
+    licuadora.position.set(1, 1.42, .1); licuadora.visible = false; fogon.add(licuadora); let licGira = 0, licCocido = 0;
+    M.animar((t, dt) => { if (!licuadora.visible) return; if (licGira > 0) { licGira -= dt; licAspa.rotation.y += dt * 40; enLic.rotation.y += dt * 25; enLic.children.forEach((c, i) => { c.position.y = Math.abs(Math.sin(t * 14 + i)) * .2; }); licuadora.position.x = 1 + Math.sin(t * 60) * .006; } else licuadora.position.x = 1; });
     const llamas = []; for (const p of [PUNTO_SARTEN, PUNTO_OLLA]) { const l = new THREE.Group(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; malla(geo('cono', .035, .1, 5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x4da3ff : 0x2a6cff, transparent: true, opacity: .85 }), Math.cos(a) * .15, .03, Math.sin(a) * .15, l, false); } l.position.set(p[0], p[1] - .01, p[2]); l.visible = false; fogon.add(l); llamas.push(l); }
     M.animar((t) => { for (const l of llamas) if (l.visible) l.children.forEach((c, i) => { c.scale.y = .7 + Math.abs(Math.sin(t * 9 + i)) * .6; }); });
     // Un pedacito de comida en 3D según el ingrediente
@@ -1093,20 +1104,37 @@ const VIDA = (() => {
       }
       return g;
     }
-    const COLOR_CALDO = { ponche: '#c76a3a', romeritos: '#4a2416', bacalao: '#d1452c', tamales: '#efe2b8', pozole: '#c0392b', chocolate: '#6b3a22', bunuelos: '#e8c06a', guisado: '#b5562b' };
+    /* Las comidas que se pueden preparar en la casa (las escogieron ellos) */
+    const ER = Object.fromEntries(ESCENAS.RECETAS.map(r => [r.id, r]));
+    const RECETAS_V = [
+      { id: 'espagueti', n: 'Espagueti verde con milanesa', e: '🍝', ing: [['🍝', 'Espagueti'], ['🟢', 'Salsa verde'], ['🥛', 'Crema'], ['🧀', 'Queso'], ['🥩', 'Milanesa'], ['🥚', 'Huevo'], ['🍞', 'Pan molido']], paso: 'Cocer y empanizar', olla: true },
+      { id: 'pizza', n: 'Pizza', e: '🍕', ing: [['🫓', 'Masa'], ['🍅', 'Salsa de tomate'], ['🧀', 'Queso'], ['🔴', 'Pepperoni'], ['🫑', 'Pimiento'], ['🍄', 'Champiñones']], paso: 'Hornear', horno: true },
+      { id: 'hamburguesas', n: 'Hamburguesas', e: '🍔', ing: [['🥩', 'Carne'], ['🧀', 'Queso'], ['🥬', 'Lechuga'], ['🍅', 'Jitomate'], ['🧅', 'Cebolla'], ['🍞', 'Pan']], paso: 'Asar', sarten: true },
+      { id: 'banderillas', n: 'Banderillas', e: '🌭', ing: [['🌭', 'Salchichas'], ['🌾', 'Harina'], ['🥚', 'Huevo'], ['🥛', 'Leche'], ['🧀', 'Queso']], paso: 'Freír', sarten: true },
+      { id: 'quesadillas', n: 'Quesadillas', e: '🧀', ing: [['🫓', 'Tortillas'], ['🧀', 'Queso Oaxaca'], ['🍄', 'Champiñones'], ['🟢', 'Salsa verde']], paso: 'Dorar en el comal', sarten: true },
+      { id: 'chocolatePan', n: 'Chocolate caliente con pan', e: '☕', ing: [['🥛', 'Leche'], ['🍫', 'Chocolate de mesa'], ['🪵', 'Canela'], ['🥯', 'Conchas']], paso: 'Batir con el molinillo', olla: true },
+      ER.galletas, ER.ensalada, ER.pozole, Object.assign({}, ER.bunuelos, { sarten: true }), ER.ponche,
+      { id: 'atole', n: 'Atole de cajeta con tamales', e: '🫔', ing: [['🥛', 'Leche'], ['🌽', 'Maicena'], ['🍮', 'Cajeta'], ['🪵', 'Canela'], ['🫔', 'Tamales']], paso: 'Menear para que no se pegue', olla: true },
+      { id: 'aguaJamaica', n: 'Agua de jamaica', e: '🌺', ing: [['🌺', 'Flor de jamaica'], ['💧', 'Agua'], ['🍬', 'Azúcar'], ['🧊', 'Hielo']], paso: 'Licuar', licuadora: '#9b1b3a' },
+      { id: 'aguaLimon', n: 'Agua de limón', e: '🍋', ing: [['🍋', 'Limones'], ['💧', 'Agua'], ['🍬', 'Azúcar'], ['🧊', 'Hielo']], paso: 'Licuar', licuadora: '#c9e86a' },
+      { id: 'aguaHorchata', n: 'Agua de horchata', e: '🥛', ing: [['🍚', 'Arroz'], ['🥛', 'Leche'], ['🪵', 'Canela'], ['🍬', 'Azúcar'], ['🧊', 'Hielo']], paso: 'Licuar', licuadora: '#f3ead8' },
+      { id: 'tacosChorizo', n: 'Tacos de chorizo', e: '🌮', ing: [['🔴', 'Chorizo'], ['🥔', 'Papitas'], ['🫓', 'Tortillas'], ['🧅', 'Cebolla'], ['🌿', 'Cilantro'], ['🍋', 'Limón']], paso: 'Freír en el comal', sarten: true },
+    ];
+    const COLOR_CALDO = { espagueti: '#e9e3c8', chocolatePan: '#6b3a22', atole: '#c98a4a',  ponche: '#c76a3a', romeritos: '#4a2416', bacalao: '#d1452c', tamales: '#efe2b8', pozole: '#c0392b', chocolate: '#6b3a22', bunuelos: '#e8c06a', guisado: '#b5562b' };
     let fogonTimer = null;
     // estado: { rec: 'sarten'|'olla'|'charola'|'tazon', items: [emojis], caldo, cocido: 0..1, fuego }
     function pintarFogon(e) {
       clearTimeout(fogonTimer);
       for (const gr of [enSarten, enOlla, enCharola, enTazon]) gr.clear();
-      sarten.visible = charola.visible = tazon.visible = cazuela.visible = false; llamas.forEach(l => l.visible = false);
+      sarten.visible = charola.visible = tazon.visible = cazuela.visible = licuadora.visible = false; enLic.clear(); llamas.forEach(l => l.visible = false);
       if (!e) return;
-      const destino = { sarten: enSarten, olla: enOlla, charola: enCharola, tazon: enTazon }[e.rec];
+      const destino = { sarten: enSarten, olla: enOlla, charola: enCharola, tazon: enTazon, licuadora: enLic }[e.rec];
+      if (e.rec === 'licuadora') { licuadora.visible = true; const n = e.items.length; licLiq.visible = n > 0; licLiq.material = mat(e.caldo || '#9b1b3a', { op: .85 }); const h = Math.min(.5, .1 + n * .1); licLiq.scale.y = h; licLiq.position.y = .32 + h / 2; enLic.position.y = .34; if ((e.cocido || 0) > licCocido) licGira = 1.4; licCocido = e.cocido || 0; }
       if (e.rec === 'sarten') { sarten.visible = true; if (e.fuego) llamas[0].visible = true; }
       if (e.rec === 'olla') { cazuela.visible = true; liquido.material = mat(e.caldo || '#c0632b', { brillo: 80 }); liquido.position.y = .1 + .12 * Math.min(1, (e.items.length + 1) / 6); enOlla.position.y = liquido.position.y + .01; if (e.fuego) llamas[1].visible = true; }
       if (e.rec === 'charola') charola.visible = true;
       if (e.rec === 'tazon') { tazon.visible = true; if (e.caldo) { const c = malla(geo('cil', .28, .28, .02, 18), e.caldo, 0, 0, 0, enTazon); } }
-      e.items.forEach((em, i) => { const p = pieza(em, i, e.cocido || 0); const k = e.rec === 'olla' ? .8 : 1; p.scale.setScalar(k * (e.rec === 'charola' ? 1.2 : 1)); if (e.items.length > 1) { const a = i * 2.39, rad = (e.rec === 'olla' ? .2 : .13) * Math.sqrt(i / e.items.length); p.position.x += Math.cos(a) * rad; p.position.z += Math.sin(a) * rad; } destino.add(p); });
+      e.items.forEach((em, i) => { if (e.rec === 'licuadora' && ['💧', '🥛', '🧊'].includes(em) && i > 0) return; const p = pieza(em, i, e.cocido || 0); const k = e.rec === 'olla' ? .8 : e.rec === 'licuadora' ? .55 : 1; p.scale.setScalar(k * (e.rec === 'charola' ? 1.2 : 1)); if (e.items.length > 1) { const a = i * 2.39, rad = (e.rec === 'olla' ? .2 : .13) * Math.sqrt(i / e.items.length); p.position.x += Math.cos(a) * rad; p.position.z += Math.sin(a) * rad; } destino.add(p); });
     }
     // Comida rápida: se ve en la sartén o la olla mientras se cocina
     /* Animación de cocinar: los ingredientes caen volando, el fuego crece, la sartén avienta la comida,
@@ -1157,9 +1185,9 @@ const VIDA = (() => {
     // Lo que se ve en la estufa con la receta navideña (para los dos)
     function fogonReceta() {
       const c = st()._cocina; if (!c || c.borrado) { if (!fogonTimer && !coc) pintarFogon(null); return; }
-      const r = ESCENAS.RECETAS.find(x => x.id === c.r); if (!r) return;
-      const rec = r.id === 'bunuelos' ? 'sarten' : r.horno ? 'charola' : r.olla ? 'olla' : 'tazon';
-      pintarFogon({ rec, items: r.ing.slice(0, c.paso).map(x => x[0]).filter(x => !['💧', '🥛'].includes(x) || rec !== 'olla'), caldo: COLOR_CALDO[r.id] || (r.id === 'ensalada' ? '#fbe8f0' : null), fuego: rec === 'sarten' || rec === 'olla', cocido: c.toques / 5 });
+      const r = RECETAS_V.find(x => x.id === c.r); if (!r) return;
+      const rec = r.sarten ? 'sarten' : r.licuadora ? 'licuadora' : r.horno ? 'charola' : r.olla ? 'olla' : 'tazon';
+      pintarFogon({ rec, items: r.ing.slice(0, c.paso).map(x => x[0]).filter(x => !['💧', '🥛'].includes(x) || rec !== 'olla'), caldo: r.licuadora || COLOR_CALDO[r.id] || (r.id === 'ensalada' ? '#fbe8f0' : null), fuego: rec === 'sarten' || rec === 'olla', cocido: c.toques / 5 });
       fogonTimer = null;
     }
 
@@ -2473,9 +2501,8 @@ const VIDA = (() => {
       if (atrasado('trastes')) { M.aviso('🧽 ¡Ya no hay trastes limpios! Laven los trastes primero (llevan más de 3 días)', 3800); return; }
       const v = inv();
       abrirTienda({ n: 'Cocina 🍳', venta: [], cocina: true, opciones: [
-        ['pescado', '🐟', 'Pescado frito', `1 🐟 → 3 🍽️ (tienes ${v.pescados})`, () => gastar({ pescados: -1, platos: 3 })],
-        ['despensa', '🥫', 'Guisado casero', `1 🥫 → 3 🍽️ (tienes ${v.ingredientes})`, () => gastar({ ingredientes: -1, platos: 3 })],
-        ...RECETAS.filter(r => r.id !== 'bacalao').map(r => [r.id, r.e, r.n + ' (juntos)', `2 🥫 → 4 🍽️ y cena en la mesa`, () => { $('tienda').hidden = true; empezarReceta(r); return 'receta'; }]),
+        ...RECETAS.map(r => [r.id, r.e, r.n, `2 🥫 → 4 🍽️ y se sirve en la mesa`, () => { $('tienda').hidden = true; empezarReceta(r); return 'receta'; }]),
+        ['pescado', '🐟', 'Comida para el refugio', `1 🐟 → 4 🥡 para donar en el refugio Casa Esperanza (tienes ${v.pescados} 🐟)`, () => gastar({ pescados: -1, donar: 4 })],
       ] });
     }
     // --- Tiendas ---
@@ -2489,7 +2516,7 @@ const VIDA = (() => {
         if (t.cocina) {
           const res = t.opciones[i][4](); if (res === 'receta') return;
           if (!res) { M.aviso('No tienes ingredientes para eso 😅'); M.sonar('error'); return; }
-          p.hidden = true; manosLibres(); ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 7); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(tipoC, 6); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); setTimeout(() => { ocupado = null; M.sonar('listo'); datos.poner('_mesa', { r: tipoC === 'pescado' ? 'bacalao' : 'romeritos', t: Date.now() }); M.aviso('🍽️ ¡Ya está la comida! Ya la serví en la mesa', 2800); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 6600); });
+          p.hidden = true; manosLibres(); ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 7); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(tipoC, 6); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); setTimeout(() => { ocupado = null; M.sonar('listo'); M.aviso('🥡 ¡Listo! 4 comidas empacadas para el refugio Casa Esperanza. Llévenlas al pueblo para donarlas 💞', 4500); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 6600); });
           return;
         }
         const [k, cant, precio, n] = t.venta[i];
@@ -2689,6 +2716,67 @@ const VIDA = (() => {
     const tPiso2 = new THREE.Mesh(geo('plano', 4, 1.2), new THREE.MeshBasicMaterial({ map: texTexto(['🐶 Perritos', '🐱 Gatitos'], { w: 512, h: 160, tam: 50 }), transparent: true })); tPiso2.position.set(RX, 3.4, RZ - 8.3); S.add(tPiso2);
     M.animar((t) => { for (const [i, m] of mascotasRef.entries()) { const h = m.w.children[0]; h.rotation.z = Math.sin(t * 2 + i) * .05; if (h.userData.cabeza) h.userData.cabeza.rotation.y = Math.sin(t * 1.3 + i) * .4; } });
     function pintarRefugio() { for (const m of mascotasRef) { const l = st()['_look_' + m.tipo]; m.w.visible = !(l && l.id === m.look.id && etapa() > (m.tipo === 'perro' ? 0 : 1)); } }
+
+    /* ----- Refugio Casa Esperanza: aquí se dona la comida (personas que no tienen qué comer) ----- */
+    const AX = 70, AZ = CALLE_Z - 4.4 - 8;
+    const ALB = cuarto(AX, AZ, 22, 16, 4.2, new THREE.MeshLambertMaterial({ map: tMadera('#d9b98f', '#cfae82', [5, 4]) }), mat('#fff6e6'), undefined, { c: '#fff3dc', t: '#2f8a55', n: 'Refugio Casa Esperanza 🍲' });
+    lucesCuarto([[AX - 5, AZ - 2], [AX + 5, AZ - 2], [AX, AZ + 4]], 4.2, 0xffe2b8);
+    // Barra para recibir la comida, con la encargada
+    const barraA = new THREE.Group(); malla(geo('caja', 5, 1.1, .9), '#2f8a55', 0, .55, 0, barraA); malla(geo('caja', 5.2, .08, 1.1), '#f4ead2', 0, 1.14, 0, barraA);
+    for (let i = 0; i < 3; i++) { const o = malla(geo('cil', .28, .24, .35, 16), '#9aa0ad', -1.6 + i * 1.6, 1.36, 0, barraA); malla(geo('cil', .26, .26, .02, 16), ['#c0392b', '#e9c06a', '#6fa83c'][i], -1.6 + i * 1.6, 1.53, 0, barraA); }
+    const cartelA = new THREE.Mesh(geo('plano', 5, 1), new THREE.MeshBasicMaterial({ map: texTexto(['Aquí se recibe la comida 💞'], { w: 900, h: 160, tam: 64 }), transparent: true })); cartelA.position.set(0, 3.1, -.5); barraA.add(cartelA);
+    barraA.position.set(AX - 5.5, 0, AZ - 5.6); S.add(barraA); bloquear(AX - 8.1, AZ - 6.1, AX - 2.9, AZ - 5.1, .3);
+    npc(GENTE.cajero(), AX - 5.5, AZ - 6.6, 0, 'Doña Lupita');
+    // Pizarrón con cuántas comidas han donado
+    const pizA = new THREE.Mesh(geo('plano', 4, 2.2), new THREE.MeshBasicMaterial({ map: texTexto(['Comidas donadas', '0 💞'], { w: 760, h: 380, tam: 62 }) })); pizA.position.set(AX + 5.5, 2.4, AZ - 7.8); S.add(pizA);
+    malla(geo('caja', 4.3, 2.5, .08), '#7a4a28', AX + 5.5, 2.4, AZ - 7.88, S);
+    let donadosPint = -1; function pintarPizarron() { const n = (st()._donado || {}).n || 0; if (n === donadosPint) return; donadosPint = n; pizA.material.map = texTexto(['Comidas donadas', `${n} 💞`], { w: 760, h: 380, tam: 62 }); pizA.material.needsUpdate = true; }
+    // Mesas largas con bancas y la gente que viene a comer
+    const MESAS_A = [[AX - 3.5, AZ + 1.2], [AX + 4, AZ + 1.2]], COMENSALES = [], platosA = new THREE.Group(); S.add(platosA);
+    const LOOKS_A = [() => { const p = crearChico(); p.casco.visible = false; p.martillo.visible = false; recolorear(p.g, { '#7fb8e6': '#8a6d4c', '#2f5d95': '#3b3f4a', [PIEL]: '#d9a37a' }); bigote(p.cabeza, '#d9d9d9'); return p; },
+      () => { const p = crearChicaN({ top: 'sudaderaLila', abajo: 'jeans', zapatos: 'tenis', peinado: 'chongo' }); recolorear(p.g, { '#c3a6f2': '#c96a4a', '#b292e8': '#b35a3c', [PIEL]: '#c98d64' }); return p; },
+      () => { const p = crearChico(); p.casco.visible = false; p.martillo.visible = false; recolorear(p.g, { '#7fb8e6': '#4f7d5a', [PIEL]: '#f2d2b6' }); p.gorro = gorraDe(p.cabeza, '#c0392b'); return p; },
+      () => { const p = crearChicaN({ top: 'blusaBlanca', abajo: 'faldaTablas', zapatos: 'flats', peinado: 'trenzas' }); recolorear(p.g, { [PIEL]: '#a86c48', '#8f6fd6': '#2f5d95' }); return p; },
+      () => { const p = crearChico(); p.casco.visible = false; p.martillo.visible = false; recolorear(p.g, { '#7fb8e6': '#6b6f7a', '#2f5d95': '#5a3a22', [PIEL]: '#e8b896' }); gafas(p.cabeza); return p; },
+      () => { const p = crearChicaN({ top: 'sudaderaLila', abajo: 'jeans', zapatos: 'botas', peinado: 'suelto' }); recolorear(p.g, { '#c3a6f2': '#3f6fd8', '#b292e8': '#2f5ac0', [PIEL]: '#f2d2b6' }); return p; }];
+    const NOMBRES_A = ['Don Chuy', 'Rosita', 'Beto', 'Lucía', 'Don Ramón', 'Paty', 'Toño', 'Carmen'];
+    let k0 = 0;
+    for (const [mx, mz] of MESAS_A) {
+      malla(geo('caja', 5.2, .1, 1.3), '#a8763e', mx, 1.02, mz, S); for (const sx of [-2.3, 2.3]) for (const sz of [-.5, .5]) malla(geo('caja', .1, 1, .1), '#7a4a28', mx + sx, .5, mz + sz, S);
+      malla(geo('caja', 5.3, .02, 1.36), '#e9f5ec', mx, 1.08, mz, S);
+      for (const lado of [-1, 1]) { malla(geo('caja', 5, .1, .45), '#8a5a32', mx, .5, mz + lado * 1.05, S); for (const sx of [-2.2, 2.2]) malla(geo('caja', .1, .5, .35), '#6e4426', mx + sx, .25, mz + lado * 1.05, S); }
+      bloquear(mx - 2.7, mz - 1.4, mx + 2.7, mz + 1.4, .2);
+      for (const [dx, lado] of [[-1.5, -1], [1.2, -1], [-.6, 1], [1.8, 1]]) {
+        const p = LOOKS_A[k0 % LOOKS_A.length](); const r = new THREE.Group(); r.add(p.g); r.position.set(mx + dx, .5, mz + lado * 1.05); r.rotation.y = lado < 0 ? 0 : Math.PI; S.add(r);
+        p.g.position.y = -.22; p.piernaI.rotation.set(-1.5, 0, .1); p.piernaD.rotation.set(-1.5, 0, -.1); p.brazoI.rotation.set(-.5, 0, .2); p.brazoD.rotation.set(-.5, 0, -.2);
+        const l = M.etiqueta(NOMBRES_A[k0 % NOMBRES_A.length], !/o$|y$|n$|ú$/.test(NOMBRES_A[k0 % NOMBRES_A.length])); l.position.y = 2.3; l.scale.multiplyScalar(.6); r.add(l);
+        COMENSALES.push({ p, r, x: mx + dx, z: mz + lado * .45, lado, fase: k0 * 1.7 }); k0++;
+      }
+    }
+    // Cuando hay comida donada hoy: platos enfrente de cada quien, comen contentos; si no, esperan
+    let firmaA = '';
+    function pintarPlatosA() {
+      const d = st()._donado, hoy = d && d.d === DIA() ? Math.min(COMENSALES.length, d.hoy || 0) : 0; const f = String(hoy); if (f === firmaA) return; firmaA = f; platosA.clear();
+      COMENSALES.forEach((c, i) => { if (i >= hoy) return; const pl = MN.platillo('bacalao'); pl.scale.setScalar(.6); pl.position.set(c.x, 1.1, c.z); platosA.add(pl); });
+    }
+    M.animar((t) => {
+      if (Math.abs(yo.raiz.position.x - AX) > 30 || Math.abs(yo.raiz.position.z - AZ) > 25) return;
+      pintarPizarron(); pintarPlatosA(); const d = st()._donado, hoy = d && d.d === DIA() ? d.hoy || 0 : 0;
+      COMENSALES.forEach((c, i) => { const come = i < hoy, u = t * 2.2 + c.fase;
+        if (c.fiesta && performance.now() < c.fiesta) { c.p.brazoD.rotation.set(-2.8 + Math.sin(u * 4) * .3, 0, -.3); c.p.brazoI.rotation.set(-2.8 - Math.sin(u * 4) * .3, 0, .3); return; }
+        if (come) { const s = (Math.sin(u) + 1) / 2; c.p.brazoD.rotation.set(-.6 - s * 1.2, 0, -.25 - s * .3); c.p.brazoI.rotation.set(-.6, 0, .2); if (c.p.cabeza) c.p.cabeza.rotation.x = .1 - s * .15; }
+        else { c.p.brazoD.rotation.set(-.4, 0, -.15); c.p.brazoI.rotation.set(-.4, 0, .15); if (c.p.cabeza) c.p.cabeza.rotation.y = Math.sin(t * .5 + c.fase) * .4; } });
+    });
+    // Donar: se lleva la comida a las mesas, todos levantan los brazos de gusto
+    function donarComida(remoto) {
+      const n = inv().donar || 0; if (!remoto && n <= 0) return;
+      if (!remoto) { gastar({ donar: -n }); const d = st()._donado || {}, mismoDia = d.d === DIA(); datos.poner('_donado', { n: (d.n || 0) + n, d: DIA(), hoy: Math.min(COMENSALES.length, (mismoDia ? d.hoy || 0 : 0) + n * 2) }); M.presencia({ vida: { acc: 'donarV' } }); progreso('donar'); }
+      const av = remoto ? el : yo; llevarBandeja(av, { id: 'bacalao' }); M.sonar('campana');
+      if (!remoto) { ocupado = 'dona'; irA(yo, AX, AZ + 3.2, () => { yo.raiz.rotation.y = Math.PI; M.accion(yo, 'recoge', 1); setTimeout(() => { llevarBandeja(yo, null); if (ocupado === 'dona') ocupado = null; }, 900); }); setTimeout(() => { llevarBandeja(yo, null); if (ocupado === 'dona') ocupado = null; }, 12000); }
+      else setTimeout(() => llevarBandeja(el, null), 4000);
+      setTimeout(() => { const fin = performance.now() + 3000; COMENSALES.forEach(c => { c.fiesta = fin; M.particulas('💞', V3(c.r.position.x, 2.4, c.r.position.z), 3, .3); }); M.sonar('listo');
+        if (!remoto) M.aviso(`💞 ¡Gracias! Donaron ${n} comidas y hoy ${n * 2 > 1 ? 'varias personas comen' : 'alguien come'} gracias a ustedes 🍲`, 4500); for (const a of Object.values(fam)) if (a.p) cambiar(a.m.id, { feliz: 100 }); }, 2200);
+    }
 
     /* ----- El supermercado ----- */
     const SX = 104, SZ = CALLE_Z - 4.4 - 11.5, SW = 30, SD = 23, SALTO = 4.8;
@@ -3300,7 +3388,7 @@ const VIDA = (() => {
     pintarCuadros();
 
     /* ----- Entrar y salir (caminando, mundo abierto) ----- */
-    const INTERIOR = { refugio: { c: REF, n: 'Refugio de mascotas 🐾' }, super: { c: SUP, n: 'Súper 🛒' }, jugueteria: { c: JUG, n: 'Juguetería 🧸' }, ropa: { c: BOU, n: 'Boutique 👗' }, iglesia: { c: IGLE, n: 'Iglesia ⛪' } };
+    const INTERIOR = { albergue: { c: ALB, n: 'Refugio Casa Esperanza 🍲' }, refugio: { c: REF, n: 'Refugio de mascotas 🐾' }, super: { c: SUP, n: 'Súper 🛒' }, jugueteria: { c: JUG, n: 'Juguetería 🧸' }, ropa: { c: BOU, n: 'Boutique 👗' }, iglesia: { c: IGLE, n: 'Iglesia ⛪' } };
     CAJAS.push([cajaJ[0], cajaJ[1]]);
     let adentro = null, salidaAuto = null, carrito = [], carroEnMano = null;
     // Para pruebas: poner a alguien dentro de una tienda
@@ -3315,7 +3403,8 @@ const VIDA = (() => {
       adentro = ahora;
       if (!ahora) return;
       M.sonar('campana');
-      if (ahora === 'refugio') { pintarRefugio(); M.aviso('🐾 ¡Bienvenidos al refugio! Acércate a los animalitos para conocerlos', 3500); }
+      if (ahora === 'albergue') M.aviso((inv().donar || 0) > 0 ? '🍲 ¡Bienvenidos a Casa Esperanza! Lleven la comida a la barra con Doña Lupita' : '🍲 Casa Esperanza: aquí comen las personas que lo necesitan. Cocinen 🐟 en casa (Comida para el refugio) y tráiganla', 4200);
+      else if (ahora === 'refugio') { pintarRefugio(); M.aviso('🐾 ¡Bienvenidos al refugio! Acércate a los animalitos para conocerlos', 3500); }
       else if (ahora === 'super') M.aviso('🛒 ¡Bienvenidos al súper! Toma un carrito a la izquierda de la entrada', 3500);
       else if (ahora === 'jugueteria') { tomarCarrito(); M.aviso('🧸 ¡Bienvenidos a la juguetería! Escojan los juguetes y paguen en la caja', 3500); }
       else if (ahora === 'iglesia') M.aviso(bodaHoy() ? '💒 ¡Hoy es su boda! Sus familias ya los esperan 💞' : '⛪ La iglesia del pueblo', 3500);
@@ -3566,7 +3655,7 @@ const VIDA = (() => {
     }
 
     /* ----- Cocinar juntos: recetas navideñas ----- */
-    const RECETAS = ESCENAS.RECETAS;
+    const RECETAS = RECETAS_V;
     function empezarReceta(r) {
       if (!gastar({ ingredientes: -2 })) { M.aviso('Necesitan 2 🥫 de despensa. Cómprenla en el súper o la despensa navideña por internet', 3800); M.sonar('error'); return; }
       datos.poner('_cocina', { r: r.id, paso: 0, toques: 0, t: Date.now() }); M.sonar('listo'); setTimeout(modoCocina, 50);
@@ -3575,7 +3664,7 @@ const VIDA = (() => {
     }
     function pasoCocina() {
       const c = st()._cocina; if (!c || c.borrado) return; const r = RECETAS.find(x => x.id === c.r);
-      M.accion(yo, 'cocina', 1.2); herramienta(yo, { d: (RECETAS.find(x => x.id === c.r) || {}).id === 'bunuelos' ? 'espatula' : 'cuchara' }, 1.2); M.sonar('poner');
+      M.accion(yo, 'cocina', 1.2); herramienta(yo, { d: (RECETAS.find(x => x.id === c.r) || {}).sarten ? 'espatula' : 'cuchara' }, 1.2); M.sonar('poner');
       if (c.paso < r.ing.length) { M.particulas(r.ing[c.paso][0], encima(ESTUFA, 2.2), 4, .45); datos.poner('_cocina', Object.assign({}, c, { paso: c.paso + 1 })); }
       else if (c.toques < 5) { M.particulas('♨️', encima(ESTUFA, 2.2), 3, .4); datos.poner('_cocina', Object.assign({}, c, { toques: c.toques + 1 })); }
       else { progreso('receta'); datos.poner('_cocina', { borrado: true }); sumar('_basura', 1, 6); servir(r); gastar({ platos: 4 }); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 2 }); M.sonar('listo'); M.aviso(`${r.e} ¡${r.n} lista! Llevando los platos a la mesa…`, 3000); }
@@ -3594,7 +3683,7 @@ const VIDA = (() => {
         if (b.dataset.x === 'paso') pasoCocina();
       };
     }
-    function bandeja(r) { const g = new THREE.Group(); malla(geo('caja', .95, .04, .6), '#c98d3a', 0, 0, 0, g); for (const [x, z, id] of [[-.22, -.08, r.id], [.22, -.08, PLATOS_ELLA.includes(r.id) ? r.id : platoElla({ t: Date.now() })]]) { const pl = MN.platillo(id); pl.scale.setScalar(.5); pl.position.set(x, .03, z); g.add(pl); }
+    function bandeja(r) { const g = new THREE.Group(); malla(geo('caja', .95, .04, .6), '#c98d3a', 0, 0, 0, g); for (const [x, z, id] of [[-.22, -.08, r.id], [.22, -.08, platoElla({ r: r.id, t: Date.now() })]]) { const pl = MN.platillo(id); pl.scale.setScalar(.5); pl.position.set(x, .03, z); g.add(pl); }
       if (['n1', 'n2', 'n3'].some(id => fam[id] && anios(id) >= 1 && anios(id) < 3)) { const pa = papilla(); pa.scale.setScalar(.55); pa.position.set(0, .03, .18); g.add(pa); } return g; }
     function llevarBandeja(av, r) { if (av.p.bandeja) { av.raiz.remove(av.p.bandeja); av.p.bandeja = null; } if (r) { const b = bandeja(r); b.position.set(0, 1.02, .5); av.raiz.add(b); av.p.bandeja = b; } }
     M.animar(() => { for (const av of [yo, el]) if (av.p && av.p.bandeja) { av.p.brazoD.rotation.set(-1.35, 0, -.18); av.p.brazoI.rotation.set(-1.35, 0, .18); } });
@@ -3620,7 +3709,7 @@ const VIDA = (() => {
     let firmaMesa = '';
     // A Brittybee no le gusta el pescado: su plato siempre es uno de sus favoritos
     const TAU = Math.PI * 2, PLATOS_ELLA = ['enchiladas', 'espagueti', 'quesadillas', 'taquitos', 'chilaquiles'];
-    const platoElla = (m) => PLATOS_ELLA.includes(m.r) ? m.r : PLATOS_ELLA[Math.abs(Math.floor((m.t || 0) / 1000)) % PLATOS_ELLA.length];
+    const platoElla = (m) => m.r && m.r !== 'bacalao' && m.r !== 'romeritos' ? m.r : PLATOS_ELLA[Math.abs(Math.floor((m.t || 0) / 1000)) % PLATOS_ELLA.length];
     // En qué silla está sentado alguien (o null)
     const asientoDe = (av) => av && av.raiz.visible && (av.base === 'sentada' || av.base === 'comeSentada') ? SILLAS_C.find(c => Math.hypot(av.raiz.position.x - c.sx, av.raiz.position.z - c.sz) < .45) || null : null;
     const enCasaN = (id) => fam[id] && (!(st()[id] || {}).lugar || (st()[id] || {}).lugar === 'casa');
@@ -3826,7 +3915,7 @@ const VIDA = (() => {
     $('hInv').onclick = (e) => { e.stopPropagation(); $('hInv').classList.toggle('abierto'); M.sonar('pop'); };
     document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#bMenu,#bFamilia,#bDecorar,#bMisiones,#bCochera,#bBailar')) menuHud(false); if (!e.target.closest || !e.target.closest('#hInv')) $('hInv').classList.remove('abierto'); });
     // Trabajo de repartidor: llevar paquetes por el pueblo (con carro o caminando)
-    const DESTINOS = [['la casa azul', 52, CALLE_Z + 6.5], ['la casa rosa', 64, CALLE_Z + 6.5], ['la casa crema', 40, CALLE_Z + 6.5], ['el kínder', TIENDA.kinder.x, FRENTE_Z - 2], ['el hospital', TIENDA.hospital.x, FRENTE_Z - 2], ['el súper', SX, CALLE_Z - 2.6], ['la juguetería', JX, CALLE_Z - 2.6], ['la boutique', BX, CALLE_Z - 2.6], ['el refugio', RX, CALLE_Z - 2.6], ['la entrada del bosque', CAMINO_X, CALLE_Z - 2]];
+    const DESTINOS = [['la casa azul', 52, CALLE_Z + 6.5], ['la casa rosa', 64, CALLE_Z + 6.5], ['la casa crema', 40, CALLE_Z + 6.5], ['el kínder', TIENDA.kinder.x, FRENTE_Z - 2], ['el hospital', TIENDA.hospital.x, FRENTE_Z - 2], ['el súper', SX, CALLE_Z - 2.6], ['la juguetería', JX, CALLE_Z - 2.6], ['la boutique', BX, CALLE_Z - 2.6], ['el refugio', RX, CALLE_Z - 2.6], ['Casa Esperanza', AX, CALLE_Z - 2.6], ['la entrada del bosque', CAMINO_X, CALLE_Z - 2]];
     let reparto = null;
     const marca = new THREE.Group(); { const col = new THREE.Mesh(geo('cil', 1.6, 1.6, 40, 20, true), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false })); col.position.y = 20; marca.add(col); const anillo = new THREE.Mesh(geo('toro', 1.8, .12, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd34d })); anillo.rotation.x = Math.PI / 2; anillo.position.y = .2; marca.add(anillo); const caja = new THREE.Sprite(new THREE.SpriteMaterial({ map: texEmoji('📦', 96), transparent: true })); caja.scale.setScalar(1.6); caja.position.y = 3; marca.add(caja); marca.userData.caja = caja; }
     marca.visible = false; S.add(marca);
@@ -3903,6 +3992,9 @@ const VIDA = (() => {
       if (adentro) {
         const I = INTERIOR[adentro].c;
         if (adentro === 'ropa') { for (const [id, x, z, n] of PERCHAS) if (Math.hypot(p.x - x, p.z - z) < 2.6) op.push([n.split(' ')[0], n.replace(/^\S+ /, 'Ver ropa '), () => panelRopa(id)]); }
+        else if (adentro === 'albergue') {
+          if (Math.hypot(p.x - AX + 5.5, p.z - AZ + 4.6) < 2.6) op.push((inv().donar || 0) > 0 ? ['🥡', `Donar ${inv().donar} comidas`, () => donarComida()] : ['🐟', 'Todavía no traen comida', () => M.aviso('En casa, en la estufa, escojan 🐟 "Comida para el refugio" y tráiganla aquí', 3800)]);
+        }
         else if (adentro === 'refugio') {
           for (const m of mascotasRef) if (m.w.visible && Math.hypot(p.x - m.x, p.z - m.z) < 1.8) {
             const puede = (m.tipo === 'perro' && e === 0) || (m.tipo === 'gato' && e === 1);
@@ -4155,6 +4247,7 @@ const VIDA = (() => {
       else if (acc === 'bebeAcc' && fam[q]) visualBebe(fam[q], m.vida.k, el);
       else if (acc === 'trucoAnim' && fam[q]) animTruco(fam[q], m.vida.t, 1.6);
       else if (acc === 'herr') { M.accion(el, m.vida.pose || 'recoge', m.vida.seg || 2); herramienta(el, m.vida.h || {}, m.vida.seg || 2); }
+      else if (acc === 'donarV') donarComida(true);
       else if (acc === 'cocinarV') { herramienta(el, { d: m.vida.t === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(m.vida.t, 6); }
       else if (fam[q] && SUBE[acc]) hacer(q, acc, el);
     });
@@ -4231,7 +4324,7 @@ const VIDA = (() => {
       const obl = atrasado('trastes') ? '⚠️ Obligatorio: laven los trastes para poder comer 🧽' : atrasado('ropa') ? `⚠️ Obligatorio: lavar la ropa sucia (${DIA() - lavadoEl('ropa')} días) 🧺` : atrasado('basura') ? '⚠️ Obligatorio: sacar la basura al contenedor de la carretera 🗑️' : '';
       $('hMeta').classList.toggle('obligatorio', !!obl);
       $('hMeta').textContent = obl && !reparto ? obl : reparto ? `📦 Reparto: lleva el paquete a ${reparto.paradas[reparto.i][0]} (${reparto.i + 1}/3) · sigue la luz amarilla` : (metaPro() || HISTORIA[Math.min(e, HISTORIA.length - 1)].meta);
-      $('hInv').innerHTML = ['dinero', 'platos', 'ingredientes', 'pescados', 'leche', 'panales', 'croquetas'].map(k => `<span>${INV_E[k]}${k === 'dinero' ? '$' : ''}${v[k]}</span>`).join('') + `<span>🧹${limpieza()}%</span>`;
+      $('hInv').innerHTML = ['dinero', 'platos', 'ingredientes', 'pescados', 'leche', 'panales', 'croquetas', ...(v.donar ? ['donar'] : [])].map(k => `<span>${INV_E[k]}${k === 'dinero' ? '$' : ''}${v[k]}</span>`).join('') + `<span>🧹${limpieza()}%</span>`;
     }
     let tHud = 0; M.animar((t) => { if (t - tHud > .5) { tHud = t; pintarHud(); if (panelAbierto) pintarPanel(); } });
     // Las niñas crecen y vienen más bebés
@@ -4260,7 +4353,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { ropaNueva, set decoTocado(v) { decoTocado = v; pintarDecorar(); }, decoObjs,  llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { ropaNueva, donarComida, AXZ: () => [AX, AZ], RECETAS_V, empezarReceta, set decoTocado(v) { decoTocado = v; pintarDecorar(); }, decoObjs,  llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     // Si cambió lo que dura un día, se ajustan los relojes guardados para que sigan en el mismo día y la misma hora
     (function migrarCiclo() { try {
       const viejo = st()._ciclo ? st()._ciclo.c : 6 * 60000; if (viejo === CICLO) return; datos.poner('_ciclo', { c: CICLO });
