@@ -894,8 +894,8 @@ const VIDA = (() => {
     cuadroPared(W(-2.82), 2.05, Zu(6), Math.PI / 2, .9);
     poner(MN.tina(), W(9.55), Zu(7.4), 0, 2.2, [3, 2.8]);
     { const g = new THREE.Group(); malla(geo('caja', 1.7, .06, 1.7), '#dfe4ee', 0, .03, 0, g); for (const [x, z, w, d] of [[0, -.84, 1.7, .04], [-.84, 0, .04, 1.7]]) malla(geo('caja', w, 2.6, d), mat('#cfe6ff', { op: .35, brillo: 140 }), x, 1.33, z, g); malla(geo('cil', .2, .2, .04, 16), '#c9ced8', .5, 2.5, .6, g); malla(geo('cil', .02, .02, .4, 6), '#c9ced8', .62, 2.6, .72, g); g.scale.setScalar(.9); poner(g, W(7.42), Zu(8.05), -Math.PI / 2, 1, [1.55, 1.55]); }
-    { const g = new THREE.Group(); malla(geo('caja', 2.8, .9, .7), '#8a5a32', 0, .45, 0, g); malla(geo('caja', 2.9, .06, .8), '#f4efe6', 0, .93, 0, g); for (const x of [-.7, .7]) { malla(geo('cil', .26, .2, .12, 16, 1, true), mat('#ffffff', { doble: true }), x, .95, .05, g); malla(geo('cil', .02, .02, .25, 6), '#c9ced8', x, 1.1, -.25, g).rotation.x = .5; } malla(geo('caja', 2.6, 1.1, .05), mat('#cfe6ff', { brillo: 140 }), 0, 2, -.34, g); poner(g, W(10.55), Zu(4.6), -Math.PI / 2, 1, [.8, 2.9]); }
-    poner(nuevoWC(), W(7.6), Zu(3.75), 0, 1, [.9, .9]);
+    { const g = new THREE.Group(); malla(geo('caja', 1.4, .9, .7), '#8a5a32', 0, .45, 0, g); malla(geo('caja', 1.5, .06, .8), '#f4efe6', 0, .93, 0, g); for (const x of [0]) { malla(geo('cil', .26, .2, .12, 16, 1, true), mat('#ffffff', { doble: true }), x, .95, .05, g); malla(geo('cil', .02, .02, .25, 6), '#c9ced8', x, 1.1, -.25, g).rotation.x = .5; } malla(geo('caja', 1.3, 1.1, .05), mat('#cfe6ff', { brillo: 140 }), 0, 2, -.34, g); poner(g, W(10.55), Zu(5.45), -Math.PI / 2, 1, [.8, 1.5]); }
+    poner(nuevoWC(), W(10.45), Zu(3.8), -Math.PI / 2, 1, [.9, .9]);   // el inodoro donde estaba el otro lavamanos, frente a la entrada
     toalla(W(6.75), 1.9, Zu(6.4), Math.PI / 2, '#ffffff');
     { const pl = MN.nochebuena ? MN.nochebuena() : null; if (pl) { pl.position.set(W(10.4), 0, Zu(8.4)); S.add(pl); } }
     const arriba = (x, z) => x > UX - 12 && x < UX + 12 && z > UZ - 10 && z < UZ + 10;
@@ -1227,7 +1227,7 @@ const VIDA = (() => {
       const fondo = malla(geo('cil', .28, .28, .03, 24), '#d6b67c', 0, .47, 0, g); fondo.scale.z = 1.6;
       const colchon = malla(geo('cil', .3, .3, .08, 24), '#ffffff', 0, .52, 0, g); colchon.scale.z = 1.6;
       const borde = malla(geo('toro', .36, .035, 8, 32), '#fff4f8', 0, .78, 0, g); borde.rotation.x = Math.PI / 2; borde.scale.set(1, 1.6, 1);
-      const capota = new THREE.Mesh(geo('esf', .4, 20, 12, 0, Math.PI, 0, Math.PI / 2), mat('#ffc6dc', { doble: true })); capota.position.set(0, .74, -.32); capota.rotation.y = Math.PI / 2; capota.scale.set(.95, .75, .92); g.add(capota);
+      const capota = new THREE.Mesh(geo('esf', .4, 20, 12, 0, Math.PI, 0, Math.PI / 2), mat('#ffc6dc', { doble: true })); capota.position.set(0, .74, -.3); capota.rotation.y = Math.PI; capota.scale.set(.95, .75, .92); g.add(capota);
       const almohada = malla(geo('esf', .14, 12, 8), '#ffffff', 0, .58, -.36, g); almohada.scale.set(1.4, .45, .9);
       const cobija = malla(geo('caja', .5, .05, .34), '#ffb0cd', 0, .6, .3, g); cobija.rotation.x = .05;
       malla(geo('esf', .05, 8, 6), '#ff6fa6', .22, .8, .52, g); malla(geo('esf', .05, 8, 6), '#ff6fa6', -.22, .8, .52, g);
@@ -1928,7 +1928,7 @@ const VIDA = (() => {
     function chocaHoja(x, z, px, pz, r = .32) { for (const d of PUERTAS) { if (d.k < .02 || !d.seg) continue; const dn = distSeg(x, z, d.seg); if (dn < r && (px === undefined || dn < distSeg(px, pz, d.seg))) return true; } return false; }
     function puertaCerrada(x, z, px, pz) { if (chocaHoja(x, z, px, pz)) return true; for (const d of PUERTAS) { if (d.k > .85) continue; const a = d.horiz ? Math.abs(z - d.z) : Math.abs(x - d.x), b = d.horiz ? Math.abs(x - d.x) : Math.abs(z - d.z); if (a < .38 && b < d.ancho / 2) return true; } return false; }
     const puertaCerca = (p, r = 1.7) => { let mejor = null, dm = r; for (const d of PUERTAS) { const dd = Math.hypot(p.x - d.x, p.z - d.z); if (dd < dm) { dm = dd; mejor = d; } } return mejor; };
-    const abrirPuerta = (d, si = true) => { if (!d || d.obj === (si ? 1 : 0)) return; d.obj = si ? 1 : 0; d.tLibre = 0; M.sonar('pop'); };
+    const abrirPuerta = (d, si = true, remoto) => { if (!d || d.obj === (si ? 1 : 0)) return; d.obj = si ? 1 : 0; d.tLibre = 0; M.sonar('pop'); if (!remoto) M.presencia({ vida: { acc: 'puertaV', i: PUERTAS.indexOf(d), si: si ? 1 : 0 } }); };
     M.animar((t, dt) => {
       for (const d of PUERTAS) {
         // Quien camina solito (la familia, o tú cuando vas con un botón) abre la puerta al llegar
@@ -3882,26 +3882,36 @@ const VIDA = (() => {
       return op;
     }
     // Si hay más de dos opciones, el segundo botón abre la lista completa
+    // Botones dinámicos: solo salen los de primera necesidad (puertas, escaleras, carros, entrar/salir…) cuando estás cerca;
+    // lo demás (limpiar, cocinar, bañarse…) vive en el botón "⋯", que abre una lista pegada a la derecha
+    const PRIMERA = /puerta|Subir al segundo|Bajar a la planta|Manejar|copiloto|Bajarme|Entrar a la casa|Regresar a casa|Levantarme|hospital|Esperando|Salir/i;
     const masOps = document.createElement('div'); masOps.id = 'masOps'; masOps.hidden = true;
-    masOps.style.cssText = 'position:absolute;right:226px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);display:grid;grid-template-columns:repeat(2,minmax(150px,190px));gap:6px;z-index:30;max-height:calc(100vh - 150px);overflow:auto;padding:8px;border-radius:18px;background:rgba(34,38,74,.35);backdrop-filter:blur(4px)';
+    masOps.style.cssText = 'position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);max-height:calc(100vh - 170px);width:min(270px,46vw);display:flex;flex-direction:column;gap:6px;z-index:30;overflow:auto;padding:8px;border-radius:18px;background:rgba(34,38,74,.4);backdrop-filter:blur(4px)';
     btnA.parentNode.appendChild(masOps);
+    const bDots = document.createElement('button'); bDots.id = 'ctxMas'; bDots.textContent = '⋯'; bDots.hidden = true;
+    bDots.style.cssText = 'position:absolute;right:18px;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 26px/1 var(--font);box-shadow:0 3px 0 var(--ink);z-index:7;padding:0';
+    btnA.parentNode.appendChild(bDots);
     let opsMas = [];
     function abrirMas() {
-      opsMas = ctx.filter(o => o !== ctxVista[0] || o[1] === 'Más opciones'); masOps.innerHTML = opsMas.map((o, i) => `<button class="ctx" data-i="${i}" style="position:static;min-width:0;max-width:none;font-size:13px;padding:8px 10px"><span style="font-size:22px">${o[0]}</span>${o[1]}</button>`).join(''); masOps.hidden = false;
+      masOps.innerHTML = opsMas.map((o, i) => `<button class="ctx" data-i="${i}" style="position:static;min-width:0;max-width:none;width:100%;font-size:14px;padding:8px 12px;flex:0 0 auto"><span style="font-size:22px">${o[0]}</span>${o[1]}</button>`).join('') + '<button class="ctx b" data-i="-1" style="position:static;min-width:0;max-width:none;width:100%;justify-content:center;font-size:14px;padding:6px 12px;flex:0 0 auto">✕ Cerrar</button>';
+      masOps.hidden = false; masOps.dataset.k = opsMas.map(o => o[1]).join('|'); btnA.hidden = btnB.hidden = bDots.hidden = true;
     }
     masOps.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); M.sonar('pop'); masOps.hidden = true; const o = opsMas[+b.dataset.i]; if (o) o[2](); pintarCtx(); };
+    bDots.onclick = (e) => { e.stopPropagation(); M.sonar('pop'); abrirMas(); };
     function pintarCtx() {
       ctx = contexto();
-      // Las opciones marcadas (ir a la cochera, bailar) solo salen dentro del menú de "Más opciones"
-      const vis = ctx.filter(o => !o[3]), hayOcultas = vis.length < ctx.length;
-      const vista = (vis.length > 2 || hayOcultas) ? (vis.length ? [vis[0], ['⋯', `Más`, abrirMas]] : [['⋯', `Más`, abrirMas]]) : ctx;
-      if (!masOps.hidden && vista.length === ctx.length && !hayOcultas) masOps.hidden = true;
+      const todasPrimera = !!ocupado || !!modo || manejando || copi;
+      const prim = ctx.filter(o => todasPrimera || PRIMERA.test(o[1])), resto = ctx.filter(o => !prim.includes(o));
+      const vista = prim.slice(0, 2); opsMas = prim.slice(2).concat(resto);
+      if (!masOps.hidden) { if (!opsMas.length) masOps.hidden = true; else { if (masOps.dataset.k !== opsMas.map(o => o[1]).join('|')) abrirMas(); return; } }
       for (const [i, b] of [[0, btnA], [1, btnB]]) { const o = vista[i]; b.hidden = !o; if (o) { const html = `<span>${o[0]}</span>${o[1]}`; if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; } } }
+      bDots.hidden = !opsMas.length; const base = document.body.classList.contains('manejando') ? 56 : 0;
+      bDots.style.bottom = `calc(env(safe-area-inset-bottom,0px) + ${base + (vista.length === 0 ? 104 : vista.length === 1 ? 172 : 240)}px)`;
       ctxVista = vista;
     }
     let ctxVista = [];
     btnA.onclick = () => { M.sonar('pop'); masOps.hidden = true; ctxVista[0] && ctxVista[0][2](); pintarCtx(); };
-    btnB.onclick = () => { M.sonar('pop'); if (!masOps.hidden) { masOps.hidden = true; return; } ctxVista[1] && ctxVista[1][2](); pintarCtx(); };
+    btnB.onclick = () => { M.sonar('pop'); masOps.hidden = true; ctxVista[1] && ctxVista[1][2](); pintarCtx(); };
     let tCtx = 0; M.animar((t) => { if (t - tCtx > .25) { tCtx = t; pintarCtx(); } });
     function accionKinder(que, ids) {
       const idA = idDe(manejando);
@@ -4018,6 +4028,7 @@ const VIDA = (() => {
       else if (acc === 'subirK') subirNinas(q, auto);
       else if (acc === 'parto') nacimiento(q, false);
       else if (acc === 'bajar') for (const id of q || []) { const a = fam[id]; if (a && a.tipo !== 'bebe') { a.enViaje = false; a.raiz.visible = true; a.raiz.position.set(AUTOS[auto].x - 2.4, 0, AUTOS[auto].z); irA(a, a.m.casa[0], a.m.casa[1]); } }
+      else if (acc === 'puertaV') abrirPuerta(PUERTAS[m.vida.i], !!m.vida.si, true);
       else if (acc === 'escenaV') iniciarEscena(m.vida.tipo, true, m.vida.k);
       else if (acc === 'viajeV') viajar(m.vida.dest, true);
       else if (acc === 'bolsaV') { llevarBolsa(el, !!m.vida.on); if (!m.vida.on) { tapaContAb = 1; setTimeout(() => { tapaContAb = 0; }, 1200); } }
