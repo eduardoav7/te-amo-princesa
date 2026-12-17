@@ -39,6 +39,14 @@ const MN = (() => {
     if (o.regalo) { const r = grupo(g, 0, .95, .45); malla(geo('caja', .28, .22, .22), mat(o.regalo, { brillo: 80 }), 0, 0, 0, r); malla(geo('cil', .06, .1, .1, 10), mat('#ffd34d', { brillo: 90 }), 0, .15, 0, r); }
     if (o.borrego) { const b = cuadrupedo({ c: '#ffffff', cab: '#3b3240', lana: true, esc: .4 }); b.position.set(0, 1.1, .1); b.rotation.y = Math.PI / 2; g.add(b); }
     if (o.rodillas) { g.children.forEach(ch => { }); tun.scale.y = .7; tun.position.y = .4; }
+    // Detalles: orilla bordada, cuello, sandalias, manos juntas al rezar y tonos más suaves (como figuras de barro pintadas)
+    { const cl = new THREE.Color(o.tunica || '#d9c7a3'), orilla = '#' + cl.clone().lerp(new THREE.Color('#ffe9a8'), .55).getHexString();
+      const yb = o.rodillas ? .02 : .03; const h = malla(geo('toro', o.rodillas ? .4 : .41, .035, 8, 28), orilla, 0, yb + .02, 0, g); h.rotation.x = Math.PI / 2;
+      const cu = malla(geo('toro', .21, .03, 8, 20), o.manto ? '#' + new THREE.Color(o.manto).lerp(new THREE.Color('#ffe9a8'), .5).getHexString() : orilla, 0, o.rodillas ? .78 : 1.13, 0, g); cu.rotation.x = Math.PI / 2;
+      if (o.manto) { const bo = malla(geo('toro', .46, .025, 6, 28, Math.PI * 1.6), '#e8c35a', 0, .08, 0, g); bo.rotation.set(Math.PI / 2, 0, Math.PI * .7); }
+      if (!o.alas) for (const sx of [-1, 1]) { const sa = malla(geo('esf', .09, 10, 8), '#7a4a2a', sx * .12, .03, .36, g); sa.scale.set(1, .45, 1.5); }
+      if (o.rodillas) g.children.filter(ch => ch.isGroup && Math.abs(ch.position.x) === .25).forEach(b => { b.rotation.set(-1.25, 0, Math.sign(b.position.x) * -.5); b.position.y = .78; }); }
+    g.traverse(m => { if (m.isMesh) m.castShadow = true; });
     g.scale.setScalar(s);
     return g;
   }
@@ -48,6 +56,8 @@ const MN = (() => {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = malla(geo('caja', .08, .7, .08), madera, sx * .45, .3, sz * .22, g); p.rotation.x = sz * .25; }
     malla(geo('caja', 1, .25, .5), madera, 0, .55, 0, g);
     for (let i = 0; i < 14; i++) { const h = malla(geo('cil', .012, .012, .5, 4), '#e8c35a', (Math.random() - .5) * .9, .7, (Math.random() - .5) * .4, g, false); h.rotation.z = Math.PI / 2 + (Math.random() - .5); h.rotation.y = Math.random() * 3; }
+    malla(geo('caja', .9, .08, .42), '#e8c35a', 0, .7, 0, g); const cob = malla(geo('caja', .55, .06, .36), '#ffffff', .12, .78, 0, g); malla(geo('caja', .55, .065, .04), '#7fb2ec', .12, .78, .17, g); malla(geo('caja', .55, .065, .04), '#7fb2ec', .12, .78, -.17, g);
+    const luz = malla(geo('esf', .32, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: .18 }), 0, .85, 0, g, false);
     const b = grupo(g, 0, .78, 0); b.rotation.z = Math.PI / 2;
     const cuerpo = malla(geo('esf', 1, 16, 12), '#fffaf0', 0, -.12, 0, b); cuerpo.scale.set(.17, .3, .15);
     const cab = cabeza(b, .1, .32); cab.rotation.z = -Math.PI / 2; cab.position.set(0, .12, 0);
