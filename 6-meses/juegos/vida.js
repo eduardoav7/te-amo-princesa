@@ -819,12 +819,12 @@ const VIDA = (() => {
     muro(W(-11), Zu(0), W(11), Zu(0), [{ a: 5, b: 7, tipo: 'puerta', hoja: 1.2, color: '#ffd1e6' }, { a: 9.6, b: 11.4, tipo: 'puerta', hoja: 1.2, color: '#a8763e' }, { a: 15, b: 17, tipo: 'puerta', hoja: 1.2, color: '#3b2a4a' }], crema);
     muro(W(-2), Zu(-9), W(-2), Zu(0), [], rosa, banoG, 1);
     muro(W(3), Zu(-9), W(3), Zu(0), [], banoG, cineM, 1);
-    muro(W(-2), Zu(3), W(11), Zu(3), [{ a: 3, b: 5, tipo: 'puerta', hoja: 1.2, color: '#a8763e' }], crema);
-    muro(W(-2), Zu(3), W(-2), Zu(9), [], crema, azulado, 1);
+    muro(W(-3), Zu(3), W(11), Zu(3), [{ a: 4, b: 6, tipo: 'puerta', hoja: 1.2, color: '#a8763e' }], crema);
+    muro(W(-3), Zu(3), W(-3), Zu(9), [], crema, azulado, 1);
     muro(W(6.6), Zu(3), W(6.6), Zu(9), [{ a: .6, b: 2.4, tipo: 'puerta', hoja: -1.2, color: '#ffffff' }], azulado, banoV, 1);   // recámara más amplia
     piso(W(-11), Zu(-9), W(-2), Zu(0), tMadera('#e3c3a0', '#d8b691', [3, 3])); piso(W(-2), Zu(-9), W(3), Zu(0), tAzulejo('#ffffff', '#ddd3c2', [3, 5]));
     piso(W(3), Zu(-9), W(11), Zu(0), tPapel('#5a1f2e', '#4d1a27', [4, 4], 'puntos')); piso(W(-11), Zu(0), W(11), Zu(3), tMadera('#b98557', '#ad7a4e', [6, 1]));
-    { const tD = tMadera('#b98557', '#ad7a4e', [3, 2]); piso(W(-11), Zu(3), W(-2), Zu(7.05), tD); piso(W(-11), Zu(7.05), W(-9.2), Zu(8.75), tD); piso(W(-3.2), Zu(7.05), W(-2), Zu(8.75), tD); piso(W(-11), Zu(8.75), W(-2), Zu(9), tD); } piso(W(-2), Zu(3), W(6.6), Zu(9), tMadera('#c99566', '#bd8a5c', [3, 2])); piso(W(6.6), Zu(3), W(11), Zu(9), tAzulejo('#eaf4ee', '#cfe2d6', [4, 4]));
+    { const tD = tMadera('#b98557', '#ad7a4e', [3, 2]); piso(W(-11), Zu(3), W(-3), Zu(7.05), tD); piso(W(-11), Zu(7.05), W(-9.2), Zu(8.75), tD); piso(W(-3.2), Zu(7.05), W(-3), Zu(8.75), tD); piso(W(-11), Zu(8.75), W(-3), Zu(9), tD); } piso(W(-3), Zu(3), W(6.6), Zu(9), tMadera('#c99566', '#bd8a5c', [3, 2])); piso(W(6.6), Zu(3), W(11), Zu(9), tAzulejo('#eaf4ee', '#cfe2d6', [4, 4]));
     { const t2 = new THREE.Mesh(geo('plano', 22, 18), new THREE.MeshLambertMaterial({ map: tMadera('#d9b98a', '#cfae7e', [4, 3]) })); t2.rotation.x = Math.PI / 2; t2.position.set(UX, ALTO, UZ); S.add(t2);
       const t3 = malla(geo('caja', 23, .4, 19), '#5b3a22', UX, ALTO + .2, UZ, S, false);
       for (const z of [-5, -1.5, 3, 6.5]) malla(geo('caja', 22, .26, .3), '#6e4426', UX, ALTO - .13, Zu(z), S, false); }
@@ -884,14 +884,14 @@ const VIDA = (() => {
     BANCAS.push({ x: -8.6, z: 7.6, ry: Math.PI, y: .02 }, { x: -10.1, z: 4.4, ry: Math.PI / 2, y: .02 });
     for (const z of [-5.2, -2.7]) for (const dx of [-.8, .8]) BANCAS.push({ x: W(7.7 + dx), z: Zu(z) - .12, ry: Math.PI, y: .08, cine: true });
     // Recámara principal (cama matrimonial) y su baño grande
-    const CAMA_P = [W(.15), Zu(6)];
+    const CAMA_P = [W(-.85), Zu(6)];
     poner(crearObjeto('cama'), CAMA_P[0], CAMA_P[1], Math.PI / 2, 1.55, [4.3, 3.1]);
-    for (const z of [3.9, 8.1]) { const b = new THREE.Group(); malla(geo('caja', .8, .9, .7), '#8a5a32', 0, .45, 0, b); const l = crearObjeto('lampara'); l.scale.setScalar(.45); l.position.y = .9; b.add(l); poner(b, W(-1.45), Zu(z), 0, 1, [.8, .7]); }
+    for (const z of [3.9, 8.1]) { const b = new THREE.Group(); malla(geo('caja', .8, .9, .7), '#8a5a32', 0, .45, 0, b); const l = crearObjeto('lampara'); l.scale.setScalar(.45); l.position.y = .9; b.add(l); poner(b, W(-2.45), Zu(z), 0, 1, [.8, .7]); }
     // La cunita de la recámara: las bebés de 0 a 1 año duermen con sus papás
-    const CUNA_P = [W(4.9), Zu(4.05)]; { const cp = MN.cuna(); poner(cp, CUNA_P[0], CUNA_P[1], 0, 1.25, [1.9, 1.1]); var cunaPG = cp; }
+    const CUNA_P = [W(3.7), Zu(8.15)]; /* junto a la ventana, lejos de la puerta del baño */ { const cp = MN.cuna(); poner(cp, CUNA_P[0], CUNA_P[1], 0, 1.25, [1.9, 1.1]); var cunaPG = cp; }
     poner(crearObjeto('librero'), W(6.05), Zu(7.6), -Math.PI / 2, .9, [.6, 1.5]);
-    { const al = crearObjeto('alfombra'); al.traverse(o => { if (o.isMesh) o.material = mat('#cfe0f5'); }); poner(al, W(2.9), Zu(6), 0, 1.1); }
-    cuadroPared(W(-1.82), 2.05, Zu(6), Math.PI / 2, .9);
+    { const al = crearObjeto('alfombra'); al.traverse(o => { if (o.isMesh) o.material = mat('#cfe0f5'); }); poner(al, W(2.4), Zu(6), 0, 1.2); }
+    cuadroPared(W(-2.82), 2.05, Zu(6), Math.PI / 2, .9);
     poner(MN.tina(), W(9.55), Zu(7.4), 0, 2.2, [3, 2.8]);
     { const g = new THREE.Group(); malla(geo('caja', 1.7, .06, 1.7), '#dfe4ee', 0, .03, 0, g); for (const [x, z, w, d] of [[0, -.84, 1.7, .04], [-.84, 0, .04, 1.7]]) malla(geo('caja', w, 2.6, d), mat('#cfe6ff', { op: .35, brillo: 140 }), x, 1.33, z, g); malla(geo('cil', .2, .2, .04, 16), '#c9ced8', .5, 2.5, .6, g); malla(geo('cil', .02, .02, .4, 6), '#c9ced8', .62, 2.6, .72, g); g.scale.setScalar(.9); poner(g, W(7.42), Zu(8.05), -Math.PI / 2, 1, [1.55, 1.55]); }
     { const g = new THREE.Group(); malla(geo('caja', 2.8, .9, .7), '#8a5a32', 0, .45, 0, g); malla(geo('caja', 2.9, .06, .8), '#f4efe6', 0, .93, 0, g); for (const x of [-.7, .7]) { malla(geo('cil', .26, .2, .12, 16, 1, true), mat('#ffffff', { doble: true }), x, .95, .05, g); malla(geo('cil', .02, .02, .25, 6), '#c9ced8', x, 1.1, -.25, g).rotation.x = .5; } malla(geo('caja', 2.6, 1.1, .05), mat('#cfe6ff', { brillo: 140 }), 0, 2, -.34, g); poner(g, W(10.55), Zu(4.6), -Math.PI / 2, 1, [.8, 2.9]); }
@@ -1093,37 +1093,6 @@ const VIDA = (() => {
       boutique: () => { const p = crearChicaN({ top: 'blusaBlanca', abajo: 'faldaTablas', zapatos: 'flats', acc: 'diadema', peinado: 'suelto' }); recolorear(p.g, { '#8f6fd6': '#1b1b22', [PIEL]: '#f8e0cf' }); gafas(p.cabeza, '#c0263d'); return p; },
     };
 
-    /* ---------- Gente del pueblo: caminan por la banqueta y cruzan por los pasos peatonales ---------- */
-    {
-      const rP = azar(4242), pick = (arr) => arr[Math.floor(rP() * arr.length)];
-      const PIELES = ['#f6d3b8', '#e9b894', '#d29a72', '#b97a52', '#8d5a3a', '#f8e0cf'], ROPAS = ['#e0263d', '#3f6fd8', '#2fa36b', '#ffd34d', '#8a5cd6', '#ff8fb8', '#2a2a33', '#ffffff', '#ff8a1f', '#5ec8d8'], PANT = ['#2f5d95', '#2a2a33', '#6b4b3a', '#4a5568', '#1f3b6b'];
-      const zB = CALLE_Z + 3.55, zN = CALLE_Z - 3.6, gente = [];
-      const persona = () => { let p;
-        if (rP() < .5) { p = crearChico(); p.casco.visible = false; p.martillo.visible = false; recolorear(p.g, { '#7fb8e6': pick(ROPAS), '#2f5d95': pick(PANT), [PIEL]: pick(PIELES), '#ffffff': pick(ROPAS) }); if (rP() < .5) M.gorroNavidad(p.cabeza); }
-        else { p = crearChicaN({ top: pick(['sudaderaLila', 'blusaBlanca', 'sueterNav']), abajo: pick(['jeans', 'faldaTablas']), zapatos: pick(['tenis', 'flats', 'botas']), peinado: pick(['chongo', 'coleta', 'suelto']), acc: rP() < .3 ? 'gorroNav' : undefined }); recolorear(p.g, { [PIEL]: pick(PIELES) }); }
-        p.g.scale.multiplyScalar(.92 + rP() * .14); p.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.add(p.g); return p; };
-      for (let i = 0; i < 18; i++) {
-        const p = persona(), cruza = i % 3 === 0, xc = pick(CRUCES), x1 = 30 + rP() * 80, x2 = x1 + 40 + rP() * 90;
-        const ruta = cruza ? [[xc - 8, zB], [xc, zB], [xc, zN], [xc + 4, zN], [xc, zN], [xc, zB]] : [[x1, zB + (rP() - .5) * .5], [Math.min(216, x2), zB + (rP() - .5) * .5]];
-        gente.push({ p, ruta, k: 0, u: rP(), v: 1.1 + rP() * .7, espera: 0, x: ruta[0][0], z: ruta[0][1], fase: rP() * 6 });
-      }
-      // Platicando afuera de las tiendas
-      for (const [x, z, r] of [[96, CALLE_Z + 4.6, .8], [97.2, CALLE_Z + 4.5, -2.2], [150, CALLE_Z + 4.6, .5], [151.1, CALLE_Z + 4.4, -2.5], [186, CALLE_Z + 4.7, 1], [58, CALLE_Z + 4.4, 2.8]]) { const p = persona(); p.g.position.set(x, 0, z); p.g.rotation.y = r; gente.push({ p, quieto: true, fase: rP() * 6 }); }
-      M.animar((t, dt) => {
-        const yp = yo && yo.raiz.position; if (!yp || Math.abs(yp.z - CALLE_Z) > 60) return;   // solo cuando estás por el pueblo
-        for (const g of gente) { const P = g.p;
-          if (g.quieto) { if (P.brazoD) P.brazoD.rotation.x = -.4 + Math.sin(t * 2 + g.fase) * .35; if (P.cabeza) P.cabeza.rotation.y = Math.sin(t * .7 + g.fase) * .3; continue; }
-          if (g.espera > 0) { g.espera -= dt; for (const l of [P.piernaI, P.piernaD, P.brazoI, P.brazoD]) if (l) l.rotation.x *= .8; continue; }
-          const [tx, tz] = g.ruta[(g.k + 1) % g.ruta.length], dx = tx - g.x, dz = tz - g.z, d = Math.hypot(dx, dz);
-          if (d < .08) { g.k = (g.k + 1) % g.ruta.length; if (g.ruta.length === 2 || g.k === 1 || g.k === 4) g.espera = .6 + Math.random() * 1.4; continue; }
-          const st = Math.min(d, g.v * dt); g.x += dx / d * st; g.z += dz / d * st;
-          P.g.position.set(g.x, 0, g.z); const ry = Math.atan2(dx, dz); let dr = ry - P.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); P.g.rotation.y += dr * Math.min(1, dt * 8);
-          const w = Math.sin(t * 7 * g.v + g.fase) * .55; if (P.piernaI) P.piernaI.rotation.x = w; if (P.piernaD) P.piernaD.rotation.x = -w; if (P.brazoI) P.brazoI.rotation.x = -w * .7; if (P.brazoD) P.brazoD.rotation.x = w * .7;
-        }
-      });
-      for (const g of gente) if (!g.quieto) g.p.g.position.set(g.x, 0, g.z);
-    }
-
     /* ================= LOS CARROS ================= */
     function carroFamiliar() {
       const g = new THREE.Group(), c = mat('#8a8f99', { brillo: 90 }), v = mat('#a9c4e6', { brillo: 140, op: .26 });
@@ -1246,7 +1215,7 @@ const VIDA = (() => {
     const fam = {};
     /* ================= LAS BEBÉS: de recién nacidas no caminan, se cargan en brazos; después gatean ================= */
     const tapeteJ = [];
-    const MOISES = [-5.3, 6.4], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
+    const MOISES = [-2.8, 4.6], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
     const LARGO_B = .86, LADO_B = .22;      // medidas de la bebé acostada
     // El moisés de la sala: canasta ovalada de mimbre sobre patas cruzadas, colchoncito, capota y cobijita
     let moisesG = null;
@@ -1297,14 +1266,14 @@ const VIDA = (() => {
     const cunaDe = (a) => anios(a.m.id) < 1 ? 'cunaP' : 'cuna';   // de 0 a 1 año duerme en la recámara de sus papás
     const LUGAR_B = {   // centro del cuerpo, altura del colchón y hacia dónde queda la cabeza
       moises: () => [MOISES[0], .55, MOISES[1] + .02, 0],
-      cuna: () => [CUNA[0], .95, CUNA[1] - .15, Math.PI / 2],
-      cunaP: () => [CUNA_P[0], .95, CUNA_P[1] - .15, Math.PI / 2],
+      cuna: () => [CUNA[0] + .32, .95, CUNA[1] - .05, Math.PI / 2],
+      cunaP: () => [CUNA_P[0] + .32, .95, CUNA_P[1] - .05, Math.PI / 2],
       cambiador: () => [CAMBIADOR[0] + .06, 1.0, CAMBIADOR[1] + .05, 0],
       sillaAlta: (a) => { const c = SILLAS_C[SILLA_NINA[a ? a.m.id : 'n1']]; return [c.ax, 1.35, c.az, c.r]; },
       tina: () => [TINA[0], .85, TINA[1], 0],
     };
     // Dónde pararse para alcanzar a la bebé
-    const ACERCA_B = { moises: () => [MOISES[0] + .9, MOISES[1] + .2, -Math.PI / 2], cuna: () => [CUNA[0], CUNA[1] + 1.15, Math.PI], cunaP: () => [CUNA_P[0], CUNA_P[1] + 1.15, Math.PI], cambiador: () => [CAMBIADOR[0] + .95, CAMBIADOR[1] + .1, -Math.PI / 2], sillaAlta: (a) => { const c = SILLAS_C[SILLA_NINA[a ? a.m.id : 'n1']]; return [c.x - Math.sin(c.r) * 1.05, c.z - Math.cos(c.r) * 1.05, c.r]; }, tina: () => [TINA[0], TINA[1] + 1.5, Math.PI] };
+    const ACERCA_B = { moises: () => [MOISES[0] + .9, MOISES[1] + .2, -Math.PI / 2], cuna: () => [CUNA[0], CUNA[1] + 1.15, Math.PI], cunaP: () => [CUNA_P[0], CUNA_P[1] - 1.15, 0], cambiador: () => [CAMBIADOR[0] + .95, CAMBIADOR[1] + .1, -Math.PI / 2], sillaAlta: (a) => { const c = SILLAS_C[SILLA_NINA[a ? a.m.id : 'n1']]; return [c.x - Math.sin(c.r) * 1.05, c.z - Math.cos(c.r) * 1.05, c.r]; }, tina: () => [TINA[0], TINA[1] + 1.5, Math.PI] };
     const libreCerca = (x, z) => { if (puntoLibre(x, z)) return [x, z]; const c = cercano(x, z); return c ? [GX0 + (c[0] + .5) * CEL, GZ0 + (c[1] + .5) * CEL] : [x, z]; };
     const otroPerfil = () => M.PERFIL === 'lalito' ? 'brittani' : 'lalito';
     const avDe = (pf) => pf === M.PERFIL ? yo : el;
@@ -3835,7 +3804,6 @@ const VIDA = (() => {
           else op.unshift(['👰', 'Caminar al altar', () => iniciarEscena('boda')]); }
         return op;
       }
-      if (!reparto && Math.hypot(p.x - TIENDA.oficina.x, p.z - FRENTE_Z + 1) < 5) op.push(['📦', 'Trabajo de repartidor (+$160)', iniciarReparto]);
       for (const [id, a] of Object.entries(AUTOS)) if (Math.hypot(p.x - a.x, p.z - a.z) < 4.2) {
         const nom = id === 'familiar' ? 'familiar' : 'deportivo';
         for (const pm of ['perro', 'gato']) { const m = fam[pm]; if (m && m.raiz.visible && !m.enAuto && (st()[pm] || {}).lugar !== 'carro:' + id && Math.hypot(p.x - m.raiz.position.x, p.z - m.raiz.position.z) < 5) op.push([pm === 'perro' ? '🐶' : '🐱', `Subir a ${nombre(pm)} al ${nom}`, () => { cambiar(pm, { feliz: 100 }, { lugar: 'carro:' + id }); M.sonar('pop'); M.aviso(id === 'deportivo' ? `💞 ${nombre(pm)} va en las piernas de quien vaya de copiloto` : `🐾 ${nombre(pm)} ya va en el carro`, 2600); }]); }
@@ -3912,7 +3880,7 @@ const VIDA = (() => {
       ctx = contexto();
       // Las opciones marcadas (ir a la cochera, bailar) solo salen dentro del menú de "Más opciones"
       const vis = ctx.filter(o => !o[3]), hayOcultas = vis.length < ctx.length;
-      const vista = (vis.length > 2 || hayOcultas) ? (vis.length ? [vis[0], ['⋯', `Más opciones (${ctx.length - 1})`, abrirMas]] : [['⋯', `Más opciones (${ctx.length})`, abrirMas]]) : ctx;
+      const vista = (vis.length > 2 || hayOcultas) ? (vis.length ? [vis[0], ['⋯', `Más`, abrirMas]] : [['⋯', `Más`, abrirMas]]) : ctx;
       if (!masOps.hidden && vista.length === ctx.length && !hayOcultas) masOps.hidden = true;
       for (const [i, b] of [[0, btnA], [1, btnB]]) { const o = vista[i]; b.hidden = !o; if (o) { const html = `<span>${o[0]}</span>${o[1]}`; if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; } } }
       ctxVista = vista;
