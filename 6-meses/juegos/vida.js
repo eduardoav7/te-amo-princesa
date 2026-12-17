@@ -3298,6 +3298,60 @@ const VIDA = (() => {
       for (const [av, s] of [[L, 1], [B, -1]]) { av.p.brazoD.rotation.set(-1.45 * u, 0, -.25 * u); av.p.brazoI.rotation.set(-1.45 * u, 0, .25 * u); av.p.cuerpo.rotation.set(.07 * u, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(.12 * u, 0, s * .22 * u); }
       B.p.g.position.y = .04 * u; };
     const una = (e, id, f) => { if (!e.hecho[id]) { e.hecho[id] = 1; f(); } };
+    /* ================= JUGAR CON TU PAREJA: besitos, abrazos, cargarla y llevarla a acostar ================= */
+    let pareja = null;          // animación de los dos: { a: 'beso'|'abrazo', t0 }
+    let cargando = false;       // yo la/lo cargo
+    let cargadaPor = false;     // a mí me cargan
+    const ellaEs = () => otroPerfil() === 'brittani', la = () => ellaEs() ? 'la' : 'lo';
+    const cercaPareja = () => M.enLinea() && M.otro && M.otro.escena === 'vida' && el.raiz.visible && !el.enViaje && !manejando && !copi && Math.abs(el.raiz.position.y - yo.raiz.position.y) < .5 && Math.hypot(el.raiz.position.x - yo.raiz.position.x, el.raiz.position.z - yo.raiz.position.z) < 2.4;
+    const LyB = () => M.PERFIL === 'lalito' ? { L: yo, B: el } : { L: el, B: yo };
+    function mimo(a, remoto) {
+      if (pareja) return; if (!remoto) { parar(yo); M.presencia({ vida: { acc: 'pareja', a } }); }
+      pareja = { a, t0: performance.now() }; const { L, B } = LyB(); const mid = V3((L.raiz.position.x + B.raiz.position.x) / 2, 2.3, (L.raiz.position.z + B.raiz.position.z) / 2);
+      M.sonar(a === 'beso' ? 'listo' : 'pop'); setTimeout(() => M.particulas(a === 'beso' ? '💋' : '🤗', mid, 4, .35), 700); setTimeout(() => M.particulas('💕', mid, 10, .5), 1300);
+      if (!remoto) { const frases = a === 'beso' ? ['😘 Muak', '💋 Un besito', '😚 Te amo'] : ['🤗 Abracito', '💞 Un abrazo apapachador']; M.aviso(frases[Math.floor(Math.random() * frases.length)], 1800); }
+    }
+    function cargarPareja(remoto) {
+      if (!remoto) { if (!cercaPareja()) return; parar(yo); M.presencia({ vida: { acc: 'pareja', a: 'cargar' } }); cargando = true; M.accion(yo, 'recoge', .6); M.sonar('pop'); M.particulas('💞', yo.raiz.position.clone().setY(2), 6, .4); M.aviso(`💞 ¡Ya ${la()} cargas! Camina para llevar${la()} a donde quieras`, 3000); }
+      else { cargadaPor = true; parar(yo); ocupado = 'cargada'; M.aviso(`💞 ¡${M.NOMBRES[otroPerfil()]} te está cargando!`, 2600); }
+    }
+    function bajarPareja(remoto) {
+      if (!remoto) M.presencia({ vida: { acc: 'pareja', a: 'bajar' } });
+      yo.carga = el.carga = false;
+      if (cargando) { cargando = false; const r = yo.raiz.rotation.y; el.raiz.rotation.order = 'XYZ'; el.raiz.rotation.set(0, r + Math.PI, 0); el.raiz.position.set(yo.raiz.position.x + Math.sin(r) * .9, yo.raiz.position.y, yo.raiz.position.z + Math.cos(r) * .9); el.p.g.position.y = 0; }
+      if (cargadaPor) { cargadaPor = false; if (ocupado === 'cargada') ocupado = null; const r = el.raiz.rotation.y; yo.raiz.rotation.order = 'XYZ'; yo.raiz.rotation.set(0, r + Math.PI, 0); yo.raiz.position.set(el.raiz.position.x + Math.sin(r) * .9, el.raiz.position.y, el.raiz.position.z + Math.cos(r) * .9); yo.p.g.position.y = 0; yo.base = null; }
+    }
+    // Llevarla a acostar: se oscurece y aparecen en el cuarto; ella queda acostadita en la cama
+    function llevarAcostar(remoto) {
+      if (!remoto) M.presencia({ vida: { acc: 'pareja', a: 'acostar' } });
+      fundido.style.opacity = 1;
+      setTimeout(() => {
+        yo.carga = el.carga = false;
+        if (cargando) { cargando = false; parar(yo); yo.raiz.rotation.order = 'XYZ'; yo.raiz.rotation.set(0, -Math.PI / 2, 0); yo.raiz.position.set(CAMA_P[0] + 2.2, 0, CAMA_P[1] + (M.PERFIL === 'lalito' ? -.7 : .7)); M.cam.target.set(CAMA_P[0] + 1, 1.5, CAMA_P[1]); }
+        if (cargadaPor) { cargadaPor = false; if (ocupado === 'cargada') ocupado = null; yo.base = null; yo.p.g.position.y = 0;
+          sentado = { x: CAMA_P[0] + 1.1, z: CAMA_P[1], ry: Math.PI / 2, cama: true }; ocupado = 'sentado'; const lz = M.PERFIL === 'lalito' ? -.72 : .72;
+          yo.raiz.rotation.order = 'YXZ'; yo.raiz.rotation.set(-Math.PI / 2, Math.PI / 2, 0); yo.raiz.position.set(CAMA_P[0] + .4, 1.05, CAMA_P[1] + lz); M.cam.target.set(CAMA_P[0] + 1, 1.5, CAMA_P[1]); }
+        setTimeout(() => { fundido.style.opacity = 0; M.particulas('💤', V3(CAMA_P[0] - .4, 2.2, CAMA_P[1]), 4, .4); if (!remoto) M.aviso(`🛏️ Ya ${la()} acostaste 💤 Si quieres, acuéstate a su lado`, 3500); else M.aviso('🛏️ Te llevó a la camita 💤', 3000); }, 450);
+      }, 400);
+    }
+    // Poses (se registran al final para que ganen a las animaciones normales)
+    setTimeout(() => M.animar(() => {
+      // Cargar estilo princesa: quien carga lleva los brazos al frente; la otra persona va acostadita en sus brazos
+      const carga = cargando ? { C: yo, P: el } : cargadaPor ? { C: el, P: yo } : null;
+      if (carga) { const { C, P } = carga, r = C.raiz.rotation.y, f = V3(Math.sin(r), 0, Math.cos(r)), izq = V3(Math.cos(r), 0, -Math.sin(r));
+        C.p.brazoD.rotation.set(-1.25, 0, -.35); C.p.brazoI.rotation.set(-1.25, 0, .35);
+        C.carga = true; const cy = C.raiz.position.y + 1.02, centro = C.raiz.position.clone().addScaledVector(f, .55);
+        P.destino = null; P.raiz.rotation.order = 'YXZ'; P.raiz.rotation.set(-Math.PI / 2 + .25, r + Math.PI / 2, 0);
+        P.raiz.position.set(centro.x + izq.x * .95, cy, centro.z + izq.z * .95); P.p.g.position.y = 0; P.base = 'cargada';
+        P.p.piernaI.rotation.set(-1.1, 0, .05); P.p.piernaD.rotation.set(-1.25, 0, -.05); P.p.brazoD.rotation.set(-2.6, 0, -.4); P.p.brazoI.rotation.set(-.4, 0, .5); if (P.p.cabeza) P.p.cabeza.rotation.set(-.35, 0, -.25);
+        if (Math.random() < .015) M.particulas('💕', centro.clone().setY(cy + .9), 1, .3); }
+      // Besito y abrazo
+      if (pareja) { const u0 = (performance.now() - pareja.t0) / 1000, dur = pareja.a === 'beso' ? 3.2 : 3.6; if (u0 > dur) { pareja = null; for (const av of [yo, el]) { av.p.cuerpo.rotation.set(0, 0, 0); if (av.p.cabeza) av.p.cabeza.rotation.set(0, 0, 0); av.p.g.position.y = 0; } return; }
+        const u = Math.min(1, u0 / .6) * Math.min(1, (dur - u0) / .5), { L, B } = LyB(); yo.destino = null;
+        if (pareja.a === 'beso') beso(L, B, u);
+        else { beso(L, B, u * .7); for (const av of [L, B]) { av.p.brazoD.rotation.set(-1.5 * u, 0, -.9 * u); av.p.brazoI.rotation.set(-1.5 * u, 0, .9 * u); } L.p.cuerpo.rotation.z = Math.sin(u0 * 4) * .08 * u; B.p.cuerpo.rotation.z = -Math.sin(u0 * 4) * .08 * u; } }
+    }), 0);
+
     M.animar(() => {
       const e = escena; if (!e) return; const t = M.reloj - e.t0, { L, B } = e; yo.destino = null; if (el.raiz.parent !== S) S.add(el.raiz); el.raiz.visible = true; if (el.lab) el.lab.visible = false;
       if (e.tipo === 'pedida') {
@@ -3971,8 +4025,11 @@ const VIDA = (() => {
         if (sentado && sentado.mesa && asientoDe(yo) && st()._mesa && !st()._mesa.borrado) { const f = faltanMesa(); return [f.length ? ['⏳', `Esperando a ${M.NOMBRES[f[0]]}`, () => M.aviso(`🪑 Cuando ${M.NOMBRES[f[0]]} se siente, ya pueden comer`)] : ['🍽️', '¡A comer!', () => comerMesa()], ['🧍', 'Levantarme', levantarse]]; }
         return [['🧍', 'Levantarme', levantarse]];
       }
+      if (cargadaPor) return [['⬇️', 'Bájame', () => bajarPareja()]];
+      if (cargando) return [['🛏️', `Llevar${la()} a acostar`, () => llevarAcostar()], ['⬇️', `Bajar${la()}`, () => bajarPareja()]];
       if (trabajando(M.PERFIL) || ocupado || modo) return op;
       if (copi) return [['🚪', 'Bajarme del carro', bajarCopiloto]];
+      if (!pareja && cercaPareja() && !bebeCargada(yo) && !(el.base && el.base !== 'corre')) op.push(['💋', 'Darle un besito', () => mimo('beso')], ['🤗', `Abrazar${la()}`, () => mimo('abrazo')], ['💞', `Cargar${la()}`, () => cargarPareja()]);
       if (manejando) {
         const a = manejando, idA = idDe(a), cerca = (t) => Math.abs(a.x - TIENDA[t].x) < 12 && a.z > CALLE_Z - 6 && a.z < FRENTE_Z + 2;
         const van = pasajeros(idA);
@@ -4080,7 +4137,7 @@ const VIDA = (() => {
     // Si hay más de dos opciones, el segundo botón abre la lista completa
     // Botones dinámicos: solo salen los de primera necesidad (puertas, escaleras, carros, entrar/salir…) cuando estás cerca;
     // lo demás (limpiar, cocinar, bañarse…) vive en el botón "⋯", que abre una lista pegada a la derecha
-    const PRIMERA = /puerta|Subir al segundo|Bajar a la planta|Manejar|copiloto|Bajarme|Entrar a la casa|Regresar a casa|Levantarme|hospital|Esperando|Salir|moisés|cuna|cambiador|Acostarla|Dormirla|Cargar a|Sacar la basura/i;
+    const PRIMERA = /besito|Llevarla a acostar|Llevarlo a acostar|Bajarla|Bajarlo|Bájame|Cargarla|Cargarlo|puerta|Subir al segundo|Bajar a la planta|Manejar|copiloto|Bajarme|Entrar a la casa|Regresar a casa|Levantarme|hospital|Esperando|Salir|moisés|cuna|cambiador|Acostarla|Dormirla|Cargar a|Sacar la basura/i;
     const masOps = document.createElement('div'); masOps.id = 'masOps'; masOps.hidden = true;
     masOps.style.cssText = 'position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);max-height:calc(100vh - 170px);width:min(270px,46vw);display:flex;flex-direction:column;gap:6px;z-index:30;overflow:auto;padding:8px;border-radius:18px;background:rgba(34,38,74,.4);backdrop-filter:blur(4px)';
     btnA.parentNode.appendChild(masOps);
@@ -4248,6 +4305,7 @@ const VIDA = (() => {
       else if (acc === 'trucoAnim' && fam[q]) animTruco(fam[q], m.vida.t, 1.6);
       else if (acc === 'herr') { M.accion(el, m.vida.pose || 'recoge', m.vida.seg || 2); herramienta(el, m.vida.h || {}, m.vida.seg || 2); }
       else if (acc === 'donarV') donarComida(true);
+      else if (acc === 'pareja') { const a = m.vida.a; if (a === 'beso' || a === 'abrazo') mimo(a, true); else if (a === 'cargar') cargarPareja(true); else if (a === 'bajar') bajarPareja(true); else if (a === 'acostar') llevarAcostar(true); }
       else if (acc === 'cocinarV') { herramienta(el, { d: m.vida.t === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(m.vida.t, 6); }
       else if (fam[q] && SUBE[acc]) hacer(q, acc, el);
     });
@@ -4353,7 +4411,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { ropaNueva, donarComida, AXZ: () => [AX, AZ], RECETAS_V, empezarReceta, set decoTocado(v) { decoTocado = v; pintarDecorar(); }, decoObjs,  llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { ropaNueva, mimo, cargarPareja, bajarPareja, llevarAcostar, set cargando(v) { cargando = v; }, donarComida, AXZ: () => [AX, AZ], RECETAS_V, empezarReceta, set decoTocado(v) { decoTocado = v; pintarDecorar(); }, decoObjs,  llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     // Si cambió lo que dura un día, se ajustan los relojes guardados para que sigan en el mismo día y la misma hora
     (function migrarCiclo() { try {
       const viejo = st()._ciclo ? st()._ciclo.c : 6 * 60000; if (viejo === CICLO) return; datos.poner('_ciclo', { c: CICLO });
