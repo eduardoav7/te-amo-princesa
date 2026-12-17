@@ -1992,8 +1992,8 @@ const VIDA = (() => {
       for (const d of PUERTAS) {
         // Quien camina solito (la familia, o tú cuando vas con un botón) abre la puerta al llegar
         let cerca = false;
-        for (const a of M.avatares) { if (!a || !a.raiz || !a.raiz.visible) continue; const q = a.raiz.position, dd = Math.hypot(q.x - d.x, q.z - d.z); if (dd < 2.4) cerca = true; if (dd < 1.8 && (a.destino || (a === yo && yoMueve)) && d.obj === 0 && Math.abs(q.y - d.hoja.getWorldPosition(vB).y) < 1.5) abrirPuerta(d); }
-        if (d.obj === 1) { if (cerca) d.tLibre = 0; else if ((d.tLibre += dt) > 5) abrirPuerta(d, false); }
+        for (const a of M.avatares) { if (!a || !a.raiz || !a.raiz.visible) continue; const q = a.raiz.position, dd = Math.hypot(q.x - d.x, q.z - d.z); if (dd < 1.0) cerca = true; if (dd < 1.8 && (a.destino || (a === yo && yoMueve)) && d.obj === 0 && Math.abs(q.y - d.hoja.getWorldPosition(vB).y) < 1.5) abrirPuerta(d); }
+        if (d.obj === 1) { d.tLibre += dt; if (d.tLibre > 4 && !cerca) abrirPuerta(d, false); }   // se cierra sola a los 4 s (si nadie está parado en el marco)
         if (d.k !== d.obj) { const k0 = d.k, r0 = d.hoja.rotation.y; d.k += Math.sign(d.obj - d.k) * Math.min(Math.abs(d.obj - d.k), dt * 1.8); const e = d.k < .5 ? 2 * d.k * d.k : 1 - (-2 * d.k + 2) ** 2 / 2; d.hoja.rotation.y = d.ang * e;
           // Si alguien está donde va a pasar la hoja, la puerta se espera (no lo atraviesa)
           const sg = segHoja(d), hy = d.hoja.getWorldPosition(vB).y, hx = vB.x, hz = vB.z, R = d.ancho - .1;
@@ -3369,6 +3369,11 @@ const VIDA = (() => {
 
     /* ----- Modo decorar ----- */
     let modo = null, decoSel = null, decoCat = 'arbol', decoTocado = null, clickFamilia = null;
+    // Botón fijo para salir de decorar (siempre visible arriba a la derecha)
+    const bSalirDeco = document.createElement('button'); bSalirDeco.textContent = '✕ Salir de decorar'; bSalirDeco.hidden = true;
+    bSalirDeco.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;font:900 14px var(--font,system-ui);padding:9px 14px;border-radius:999px;border:3px solid #22264a;background:#fff;color:#d7263d;box-shadow:0 3px 0 #22264a;cursor:pointer';
+    bSalirDeco.onclick = (e) => { e.stopPropagation(); M.sonar('pop'); salirModo(); }; document.body.appendChild(bSalirDeco);
+    M.animar(() => { const v = modo === 'decorar'; if (bSalirDeco.hidden === v) bSalirDeco.hidden = !v; });
     function salirModo() { modo = null; decoSel = null; decoTocado = null; $('abajo').hidden = true; $('tabs').hidden = true; foco = null; ponerPrimera(false); if (clickFamilia) $('bandeja').onclick = clickFamilia; $('bandeja').dataset.h = ''; }
     function modoDecorar() {
       if (modo === 'decorar') { salirModo(); return; }
@@ -3377,6 +3382,7 @@ const VIDA = (() => {
       $('bandeja').onclick = (e) => {
         const b = e.target.closest('button'); if (!b) return; M.sonar('pop');
         if (b.dataset.x === 'salir') { salirModo(); return; }
+        if (b.dataset.x === 'listo') { decoTocado = null; pintarDecorar(); return; }
         if (b.dataset.x === 'vista') { ponerPrimera(!primera, M.cam.yaw, primera ? .42 : .3); return; }
         if (b.dataset.x === 'tienda') { tiendaLinea(); return; }
         if (b.dataset.x === 'girar' && decoTocado) { const it = Object.assign({}, st()[decoTocado]); it.r = +(((it.r || 0) + Math.PI / 4) % (Math.PI * 2)).toFixed(2); datos.poner(decoTocado, it); return; }
@@ -3389,7 +3395,7 @@ const VIDA = (() => {
       const v = decoInv(), b = $('bandeja'), t = $('tabs'); t.hidden = false;
       t.innerHTML = CATS_DECO.filter(c => c[0] !== 'actividades').map(([id, n]) => `<button data-c="${id}" class="${id === decoCat ? 'on' : ''}">${n}</button>`).join('');
       t.querySelectorAll('button').forEach(x => x.onclick = () => { decoCat = x.dataset.c; decoSel = null; pintarDecorar(); });
-      if (decoTocado) { const it = st()[decoTocado], d = DECO_ID[it.k]; $('pista').innerHTML = `<b>${d.e} ${d.n}</b> · ¿Qué hacemos con esto?`; b.innerHTML = `<button class="pieza" data-x="girar"><span class="e">↻</span><span class="n">Girar</span></button><button class="pieza" data-x="guardar"><span class="e">📦</span><span class="n">Guardarlo</span></button><button class="pieza" data-d=""><span class="e">✓</span><span class="n">Listo</span></button>`; return; }
+      if (decoTocado) { const it = st()[decoTocado], d = DECO_ID[it.k]; $('pista').innerHTML = `<b>${d.e} ${d.n}</b> · ¿Qué hacemos con esto?`; b.innerHTML = `<button class="pieza" data-x="girar"><span class="e">↻</span><span class="n">Girar</span></button><button class="pieza" data-x="guardar"><span class="e">📦</span><span class="n">Guardarlo</span></button><button class="pieza" data-x="listo"><span class="e">✓</span><span class="n">Listo</span></button><button class="pieza" data-x="salir"><span class="e">🚪</span><span class="n">Salir</span></button>`; return; }
       const lista = DECO.filter(d => d.cat === decoCat && !d.usar);
       $('pista').textContent = decoSel ? `Toca ${DECO_ID[decoSel].sobre.includes('arbol') ? 'el árbol' : DECO_ID[decoSel].sobre.includes('pared') && DECO_ID[decoSel].sobre.length === 1 ? 'una pared' : 'el piso'} donde lo quieres poner ${DECO_ID[decoSel].e}` : 'Escoge algo que compraste y tócalo en la casa · Toca algo ya puesto para moverlo';
       b.innerHTML = `<button class="pieza" data-x="salir"><span class="e">✓</span><span class="n">Terminar</span></button><button class="pieza" data-x="vista">${vistaBtn()}</button>` + lista.map(d => `<button class="pieza${decoSel === d.id ? ' on' : ''}" data-d="${d.id}" ${v[d.id] ? '' : 'style="opacity:.45"'}><span class="e">${d.e}</span><span class="n">${d.n} (${v[d.id] || 0})</span></button>`).join('') + `<button class="pieza" data-x="tienda"><span class="e">🛍️</span><span class="n">Comprar más</span></button>`;
@@ -3895,7 +3901,6 @@ const VIDA = (() => {
         if (pr.p >= 2 && p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2 && M.enLinea() && M.otro && M.otro.escena === 'vida' && el.raiz.visible && Math.hypot(p.x - el.raiz.position.x, p.z - el.raiz.position.z) < 4) menuExtra.bailar = () => iniciarEscena('baileCasa');
         if ((pr.p === 2 && proListo() || pr.p === 3) && !enTokio()) op.push(['✈️', 'Viajar a Tokio (luna de miel)', () => viajar('tokio')]);
         if (enTokio()) { const f = st()._fotosTk || {}; for (const sp of SPOTS) if (!f[sp.k] && Math.hypot(p.x - sp.x, p.z - sp.z) < 2.6) op.unshift(['📸', `Tomarnos una foto en ${sp.n}`, () => iniciarEscena('foto', false, sp.k)]); op.push(['🏠', 'Regresar a casa', () => viajar('casa')]); } }
-      { const d = puertaCerca(p); if (d) op.push(d.obj ? ['🚪', 'Cerrar la puerta', () => abrirPuerta(d, false)] : ['🚪', 'Abrir la puerta', () => abrirPuerta(d)]); }
       if (Math.hypot(p.x - ESC_ABAJO[0], p.z - ESC_ABAJO[1]) < 2.4) op.push(['⬆️', 'Subir al segundo piso', subirPiso]);
       if (Math.hypot(p.x - ESC_ARRIBA[0], p.z - ESC_ARRIBA[1]) < 2.4) op.push(['⬇️', 'Bajar a la planta baja', bajarPiso]);
       const ocupada = (b) => b.cine && el.raiz.parent && el.base === 'sentada' && Math.hypot(el.raiz.position.x - b.x, el.raiz.position.z - b.z) < .5;   // en el cine, un sillón por persona
