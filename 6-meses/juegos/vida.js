@@ -1109,14 +1109,54 @@ const VIDA = (() => {
       e.items.forEach((em, i) => { const p = pieza(em, i, e.cocido || 0); const k = e.rec === 'olla' ? .8 : 1; p.scale.setScalar(k * (e.rec === 'charola' ? 1.2 : 1)); if (e.items.length > 1) { const a = i * 2.39, rad = (e.rec === 'olla' ? .2 : .13) * Math.sqrt(i / e.items.length); p.position.x += Math.cos(a) * rad; p.position.z += Math.sin(a) * rad; } destino.add(p); });
     }
     // Comida rápida: se ve en la sartén o la olla mientras se cocina
+    /* Animación de cocinar: los ingredientes caen volando, el fuego crece, la sartén avienta la comida,
+       la olla burbujea y se menea, sale vapor y chispitas de aceite, y al final brilla cuando está lista */
+    const efx = new THREE.Group(); fogon.add(efx);
+    const matVapor = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5, depthWrite: false });
+    const llamasN = llamas.map((l, k) => { const g = new THREE.Group(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const m = malla(geo('cono', .045, .18, 5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffa23a : 0xffd45a, transparent: true, opacity: .8 }), Math.cos(a) * .13, .06, Math.sin(a) * .13, g, false); m.userData.f = i; } g.position.copy(l.position); g.visible = false; fogon.add(g); return g; });
+    let coc = null;
     function cocinarVisual(tipo, seg) {
-      const e = tipo === 'pescado' ? { rec: 'sarten', items: ['🐟'], fuego: true } : { rec: 'olla', items: ['🥔', '🍖', '🍅', '🧅'], caldo: COLOR_CALDO.guisado, fuego: true };
-      pintarFogon(e); let k = 0; const iv = setInterval(() => { if (++k > 5) { clearInterval(iv); return; } e.cocido = k / 5; pintarFogon(e); }, seg * 1000 / 5);
-      setTimeout(() => { clearInterval(iv); pintarFogon(Object.assign({}, e, { fuego: false, cocido: 1 })); fogonTimer = setTimeout(() => pintarFogon(null), 6000); }, seg * 1000);
+      const pez = tipo === 'pescado', items = pez ? ['🐟', '🧅', '🍋'] : ['🥔', '🍖', '🍅', '🧅', '🥕'];
+      const e = pez ? { rec: 'sarten', items: [], fuego: true } : { rec: 'olla', items: [], caldo: COLOR_CALDO.guisado, fuego: true };
+      efx.clear(); pintarFogon(e);
+      const P = pez ? PUNTO_SARTEN : PUNTO_OLLA, k = pez ? 0 : 1, fondo = pez ? .12 : .3;
+      coc = { t0: performance.now(), seg, e, items, P, k, pez, fondo, caidos: 0, vuelos: [], parts: [], tVap: 0, tAce: 0, tBur: 0, tTiro: 0, fin: false };
+      M.sonar('pop');
     }
+    const parti = (m, x, y, z, vx, vy, vz, vida, crece = 0) => { const o = malla(geo('esf', 1, 8, 6), m, x, y, z, efx, false); o.userData = { v: V3(vx, vy, vz), vida, t: 0, crece, s0: 1 }; coc.parts.push(o); return o; };
+    M.animar((t) => {
+      if (!coc) { llamasN.forEach(g => g.visible = false); return; }
+      const ahora = performance.now(), dt = Math.min(.1, (ahora - (coc.ult || ahora)) / 1000); coc.ult = ahora;
+      const c = coc, u = (ahora - c.t0) / 1000, f = u / c.seg, [px, py, pz] = c.P;
+      // 1) Los ingredientes llegan volando uno por uno (primer 35 % del tiempo)
+      const debe = Math.min(c.items.length, Math.floor(f / .35 * c.items.length + .001) + 1);
+      while (c.vuelos.length < debe && f < .4) { const em = c.items[c.vuelos.length], pz0 = pieza(em, c.vuelos.length, 0); pz0.position.set(px + .9 - Math.random() * .3, py + 1.2, pz + .5); efx.add(pz0); c.vuelos.push({ o: pz0, t: 0, em, x0: pz0.position.clone() }); }
+      for (const v of c.vuelos) { if (v.listo) continue; v.t += dt / .55; const a = Math.min(1, v.t); v.o.position.set(v.x0.x + (px - v.x0.x) * a, v.x0.y + (py + c.fondo - v.x0.y) * a + Math.sin(a * Math.PI) * .45, v.x0.z + (pz - v.x0.z) * a); v.o.rotation.x += dt * 9; v.o.rotation.z += dt * 6;
+        if (a >= 1) { v.listo = true; efx.remove(v.o); c.e.items.push(v.em); pintarFogon(c.e); M.sonar('pop');
+          for (let i = 0; i < 7; i++) { const an = Math.random() * 6.3; const g = parti(c.pez ? '#ffe9a0' : c.e.caldo, px, py + c.fondo + .05, pz, Math.cos(an) * .9, 1.4 + Math.random(), Math.sin(an) * .9, .5); g.scale.setScalar(.025); } } }
+      // 2) Fuego que crece y baila
+      const fuerza = Math.min(1, u / .6) * (c.fin ? Math.max(0, 1 - (u - c.seg) / .4) : 1); llamasN[c.k].visible = fuerza > .02;
+      llamasN[c.k].children.forEach(m => { const i = m.userData.f; m.scale.set(1, (.6 + Math.abs(Math.sin(t * 11 + i * 1.7)) * .9) * fuerza, 1); });
+      // 3) Sartén: la avienta y la comida da maromas · Olla: se menea, burbujea
+      if (c.pez) { c.tTiro += dt; const ciclo = 1.3, x = c.tTiro % ciclo; const salto = f > .4 && !c.fin && x < .45 ? Math.sin(x / .45 * Math.PI) : 0;
+        sarten.position.y = py + salto * .08; sarten.rotation.z = -salto * .25; enSarten.position.y = .09 + salto * .5; enSarten.rotation.x = salto * Math.PI * (x < .45 ? x / .45 : 0) * 2;
+        c.tAce += dt; if (f > .35 && !c.fin && c.tAce > .07) { c.tAce = 0; const an = Math.random() * 6.3, g = parti('#ffd86b', px + Math.cos(an) * .2, py + .12, pz + Math.sin(an) * .2, Math.cos(an) * .5, .9 + Math.random() * .7, Math.sin(an) * .5, .45); g.scale.setScalar(.018); } }
+      else { enOlla.rotation.y += dt * 1.6; cazuela.rotation.z = Math.sin(t * 7) * .015 * (c.fin ? 0 : 1);
+        c.tBur += dt; if (f > .3 && !c.fin && c.tBur > .09) { c.tBur = 0; const an = Math.random() * 6.3, r = Math.random() * .3, g = parti(new THREE.MeshBasicMaterial({ color: new THREE.Color(c.e.caldo).lerp(new THREE.Color('#ffffff'), .35), transparent: true, opacity: .9 }), px + Math.cos(an) * r, py + liquido.position.y + .01, pz + Math.sin(an) * r, 0, .12, 0, .5, .08); g.scale.setScalar(.03); } }
+      // 4) Vapor que sube y se hace grande
+      c.tVap += dt; if (f > .25 && c.tVap > .16 && u < c.seg + .8) { c.tVap = 0; const g = parti(matVapor.clone(), px + (Math.random() - .5) * .3, py + .35, pz + (Math.random() - .5) * .3, (Math.random() - .5) * .1, .55, (Math.random() - .5) * .1, 1.8, .25); g.scale.setScalar(.07); }
+      // Partículas: se mueven, caen o se desvanecen
+      for (let i = c.parts.length - 1; i >= 0; i--) { const o = c.parts[i], d = o.userData; d.t += dt; o.position.addScaledVector(d.v, dt); if (!d.crece) d.v.y -= 6 * dt; else { o.scale.addScalar(d.crece * dt); if (o.material.opacity !== undefined) o.material.opacity = .5 * Math.max(0, 1 - d.t / d.vida); }
+        if (d.t > d.vida) { efx.remove(o); c.parts.splice(i, 1); } }
+      // 5) Se va dorando y al final brilla
+      const ck = Math.min(1, Math.max(0, (f - .35) / .6)); if (Math.floor(ck * 5) !== c.ckP) { c.ckP = Math.floor(ck * 5); c.e.cocido = ck; pintarFogon(c.e); }
+      if (!c.fin && u >= c.seg) { c.fin = true; sarten.position.y = py; sarten.rotation.z = 0; enSarten.position.y = .09; enSarten.rotation.x = 0; cazuela.rotation.z = 0;
+        c.e.cocido = 1; c.e.fuego = false; pintarFogon(c.e); M.particulas('✨', fogon.localToWorld(V3(px, py + .5, pz)), 14, .45); M.particulas(c.pez ? '🐟' : '🍲', fogon.localToWorld(V3(px, py + .8, pz)), 3, .3); }
+      if (c.fin && u > c.seg + 2) { const fin = c.e; coc = null; efx.clear(); llamasN.forEach(g => g.visible = false); fogonTimer = setTimeout(() => pintarFogon(null), 6000); }
+    });
     // Lo que se ve en la estufa con la receta navideña (para los dos)
     function fogonReceta() {
-      const c = st()._cocina; if (!c || c.borrado) { if (!fogonTimer) pintarFogon(null); return; }
+      const c = st()._cocina; if (!c || c.borrado) { if (!fogonTimer && !coc) pintarFogon(null); return; }
       const r = ESCENAS.RECETAS.find(x => x.id === c.r); if (!r) return;
       const rec = r.id === 'bunuelos' ? 'sarten' : r.horno ? 'charola' : r.olla ? 'olla' : 'tazon';
       pintarFogon({ rec, items: r.ing.slice(0, c.paso).map(x => x[0]).filter(x => !['💧', '🥛'].includes(x) || rec !== 'olla'), caldo: COLOR_CALDO[r.id] || (r.id === 'ensalada' ? '#fbe8f0' : null), fuego: rec === 'sarten' || rec === 'olla', cocido: c.toques / 5 });
@@ -2449,7 +2489,7 @@ const VIDA = (() => {
         if (t.cocina) {
           const res = t.opciones[i][4](); if (res === 'receta') return;
           if (!res) { M.aviso('No tienes ingredientes para eso 😅'); M.sonar('error'); return; }
-          p.hidden = true; manosLibres(); ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 3); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 3); cocinarVisual(tipoC, 3); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); M.particulas('♨️', encima(ESTUFA, 2), 6, .4); setTimeout(() => { ocupado = null; M.sonar('listo'); datos.poner('_mesa', { r: tipoC === 'pescado' ? 'bacalao' : 'romeritos', t: Date.now() }); M.aviso('🍽️ ¡Ya está la comida! Ya la serví en la mesa', 2800); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 3000); });
+          p.hidden = true; manosLibres(); ocupado = 'cocina'; const tipoC = t.opciones[i][0]; irA(yo, ...frente(ESTUFA), () => { yo.raiz.rotation.y = MIRA; M.accion(yo, 'cocina', 7); herramienta(yo, { d: tipoC === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(tipoC, 6); M.presencia({ vida: { acc: 'cocinarV', t: tipoC } }); setTimeout(() => { ocupado = null; M.sonar('listo'); datos.poner('_mesa', { r: tipoC === 'pescado' ? 'bacalao' : 'romeritos', t: Date.now() }); M.aviso('🍽️ ¡Ya está la comida! Ya la serví en la mesa', 2800); datos.poner('_trastes', { n: ((st()._trastes || {}).n || 0) + 1 }); }, 6600); });
           return;
         }
         const [k, cant, precio, n] = t.venta[i];
@@ -4115,7 +4155,7 @@ const VIDA = (() => {
       else if (acc === 'bebeAcc' && fam[q]) visualBebe(fam[q], m.vida.k, el);
       else if (acc === 'trucoAnim' && fam[q]) animTruco(fam[q], m.vida.t, 1.6);
       else if (acc === 'herr') { M.accion(el, m.vida.pose || 'recoge', m.vida.seg || 2); herramienta(el, m.vida.h || {}, m.vida.seg || 2); }
-      else if (acc === 'cocinarV') { herramienta(el, { d: m.vida.t === 'pescado' ? 'espatula' : 'cuchara' }, 3); cocinarVisual(m.vida.t, 3); }
+      else if (acc === 'cocinarV') { herramienta(el, { d: m.vida.t === 'pescado' ? 'espatula' : 'cuchara' }, 7); cocinarVisual(m.vida.t, 6); }
       else if (fam[q] && SUBE[acc]) hacer(q, acc, el);
     });
     let ultPos = '', tPos = 0, tLat = 0;
