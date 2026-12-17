@@ -3369,11 +3369,6 @@ const VIDA = (() => {
 
     /* ----- Modo decorar ----- */
     let modo = null, decoSel = null, decoCat = 'arbol', decoTocado = null, clickFamilia = null;
-    // Botón fijo para salir de decorar (siempre visible arriba a la derecha)
-    const bSalirDeco = document.createElement('button'); bSalirDeco.textContent = '✕ Salir de decorar'; bSalirDeco.hidden = true;
-    bSalirDeco.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;font:900 14px var(--font,system-ui);padding:9px 14px;border-radius:999px;border:3px solid #22264a;background:#fff;color:#d7263d;box-shadow:0 3px 0 #22264a;cursor:pointer';
-    bSalirDeco.onclick = (e) => { e.stopPropagation(); M.sonar('pop'); salirModo(); }; document.body.appendChild(bSalirDeco);
-    M.animar(() => { const v = modo === 'decorar'; if (bSalirDeco.hidden === v) bSalirDeco.hidden = !v; });
     function salirModo() { modo = null; decoSel = null; decoTocado = null; $('abajo').hidden = true; $('tabs').hidden = true; foco = null; ponerPrimera(false); if (clickFamilia) $('bandeja').onclick = clickFamilia; $('bandeja').dataset.h = ''; }
     function modoDecorar() {
       if (modo === 'decorar') { salirModo(); return; }
@@ -3395,7 +3390,7 @@ const VIDA = (() => {
       const v = decoInv(), b = $('bandeja'), t = $('tabs'); t.hidden = false;
       t.innerHTML = CATS_DECO.filter(c => c[0] !== 'actividades').map(([id, n]) => `<button data-c="${id}" class="${id === decoCat ? 'on' : ''}">${n}</button>`).join('');
       t.querySelectorAll('button').forEach(x => x.onclick = () => { decoCat = x.dataset.c; decoSel = null; pintarDecorar(); });
-      if (decoTocado) { const it = st()[decoTocado], d = DECO_ID[it.k]; $('pista').innerHTML = `<b>${d.e} ${d.n}</b> · ¿Qué hacemos con esto?`; b.innerHTML = `<button class="pieza" data-x="girar"><span class="e">↻</span><span class="n">Girar</span></button><button class="pieza" data-x="guardar"><span class="e">📦</span><span class="n">Guardarlo</span></button><button class="pieza" data-x="listo"><span class="e">✓</span><span class="n">Listo</span></button><button class="pieza" data-x="salir"><span class="e">🚪</span><span class="n">Salir</span></button>`; return; }
+      if (decoTocado) { const it = st()[decoTocado], d = DECO_ID[it.k]; $('pista').innerHTML = `<b>${d.e} ${d.n}</b> · ¿Qué hacemos con esto?`; b.innerHTML = `<button class="pieza" data-x="girar"><span class="e">↻</span><span class="n">Girar</span></button><button class="pieza" data-x="guardar"><span class="e">📦</span><span class="n">Guardarlo</span></button><button class="pieza" data-x="listo"><span class="e">✓</span><span class="n">Listo</span></button>`; return; }
       const lista = DECO.filter(d => d.cat === decoCat && !d.usar);
       $('pista').textContent = decoSel ? `Toca ${DECO_ID[decoSel].sobre.includes('arbol') ? 'el árbol' : DECO_ID[decoSel].sobre.includes('pared') && DECO_ID[decoSel].sobre.length === 1 ? 'una pared' : 'el piso'} donde lo quieres poner ${DECO_ID[decoSel].e}` : 'Escoge algo que compraste y tócalo en la casa · Toca algo ya puesto para moverlo';
       b.innerHTML = `<button class="pieza" data-x="salir"><span class="e">✓</span><span class="n">Terminar</span></button><button class="pieza" data-x="vista">${vistaBtn()}</button>` + lista.map(d => `<button class="pieza${decoSel === d.id ? ' on' : ''}" data-d="${d.id}" ${v[d.id] ? '' : 'style="opacity:.45"'}><span class="e">${d.e}</span><span class="n">${d.n} (${v[d.id] || 0})</span></button>`).join('') + `<button class="pieza" data-x="tienda"><span class="e">🛍️</span><span class="n">Comprar más</span></button>`;
