@@ -3334,6 +3334,9 @@ const VIDA = (() => {
         setTimeout(() => { fundido.style.opacity = 0; M.particulas('💤', V3(CAMA_P[0] - .4, 2.2, CAMA_P[1]), 4, .4); if (!remoto) M.aviso(`🛏️ Ya ${la()} acostaste 💤 Si quieres, acuéstate a su lado`, 3500); else M.aviso('🛏️ Te llevó a la camita 💤', 3000); }, 450);
       }, 400);
     }
+    // Al acostarse se quitan el gorrito y al levantarse se lo vuelven a poner
+    M.animar(() => { for (const av of [yo, el]) { if (!av.p) continue; const g = av.p.gorro; if (g) { const acostado = av.raiz.rotation.x < -1.2 && av.base !== 'cargada' && !(av === yo && cargadaPor) && !(av === el && cargando); if (g.visible === acostado) g.visible = !acostado; }
+      if (av.p.casco && av.p.cabeza) { const pelo = !(g && g.visible) && av.raiz.rotation.x < -1.2; if (pelo && !av.p.peloSin) { const m = malla(geo('esf', .53, 26, 16, 0, Math.PI * 2, 0, Math.PI * .5), '#1b1820', 0, .47, 0, av.p.cabeza); m.rotation.x = -.45; av.p.peloSin = m; } if (av.p.peloSin && av.p.peloSin.visible !== pelo) av.p.peloSin.visible = pelo; } } });   // sin gorro se le ve su pelito
     // Poses (se registran al final para que ganen a las animaciones normales)
     setTimeout(() => M.animar(() => {
       // Cargar estilo princesa: quien carga lleva los brazos al frente; la otra persona va acostadita en sus brazos
