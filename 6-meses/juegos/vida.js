@@ -3727,10 +3727,16 @@ const VIDA = (() => {
       p.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const m = MISIONES.find(x => x.id === b.dataset.c), e2 = estMis(); if (e2.cobrado[m.id]) return; e2.cobrado = Object.assign({}, e2.cobrado, { [m.id]: true }); datos.poner('_mis_' + d, { prog: e2.prog, cobrado: e2.cobrado }); gastar({ dinero: m.pago }); M.sonar('listo'); M.particulas('💵', yo.raiz.position.clone().setY(2.4), 10, .5); panelMisiones(); });
     }
     $('bMisiones').onclick = () => { menuHud(false); M.sonar('pop'); panelMisiones(); };
+    // Ir a la cochera y Bailar: dentro del menú ☰ (debajo de Misiones), solo cuando se puede
+    const extraBtn = (id, txt, top, k) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.style.cssText = `position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + ${top}px);font:900 14px var(--font);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:7px 12px;box-shadow:0 3px 0 var(--ink);z-index:6;display:none`;
+      b.onclick = () => { menuHud(false); M.sonar('pop'); const f = menuExtra[k]; if (f) f(); }; $('bMisiones').parentNode.appendChild(b); return b; };
+    const bCoch = extraBtn('bCochera', '🚗 Ir a la cochera', 192, 'cochera'), bBaile = extraBtn('bBailar', '💃 Bailar nuestra canción', 192, 'bailar');
+    M.animar(() => { const abierto = document.body.classList.contains('menuHud') && !document.body.classList.contains('manejando'); let top = 192;
+      for (const [b, k] of [[bCoch, 'cochera'], [bBaile, 'bailar']]) { const v = abierto && !!menuExtra[k]; b.style.display = v ? 'block' : 'none'; if (v) { b.style.top = `calc(env(safe-area-inset-top,0px) + ${top}px)`; top += 46; } } });
     function menuHud(si) { document.body.classList.toggle('menuHud', si); }
     $('bMenu').onclick = (e) => { e.stopPropagation(); menuHud(!document.body.classList.contains('menuHud')); M.sonar('pop'); };
     $('hInv').onclick = (e) => { e.stopPropagation(); $('hInv').classList.toggle('abierto'); M.sonar('pop'); };
-    document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#bMenu,#bFamilia,#bDecorar,#bMisiones')) menuHud(false); if (!e.target.closest || !e.target.closest('#hInv')) $('hInv').classList.remove('abierto'); });
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('#bMenu,#bFamilia,#bDecorar,#bMisiones,#bCochera,#bBailar')) menuHud(false); if (!e.target.closest || !e.target.closest('#hInv')) $('hInv').classList.remove('abierto'); });
     // Trabajo de repartidor: llevar paquetes por el pueblo (con carro o caminando)
     const DESTINOS = [['la casa azul', 52, CALLE_Z + 6.5], ['la casa rosa', 64, CALLE_Z + 6.5], ['la casa crema', 40, CALLE_Z + 6.5], ['el kínder', TIENDA.kinder.x, FRENTE_Z - 2], ['el hospital', TIENDA.hospital.x, FRENTE_Z - 2], ['el súper', SX, CALLE_Z - 2.6], ['la juguetería', JX, CALLE_Z - 2.6], ['la boutique', BX, CALLE_Z - 2.6], ['el refugio', RX, CALLE_Z - 2.6], ['la entrada del bosque', CAMINO_X, CALLE_Z - 2]];
     let reparto = null;
@@ -3781,8 +3787,9 @@ const VIDA = (() => {
     /* ================= LO QUE PUEDES HACER AHORITA ================= */
     const btnA = $('ctxA'), btnB = $('ctxB');
     let ctx = [];
+    const menuExtra = { cochera: null, bailar: null };   // opciones que viven en el menú ☰
     function contexto() {
-      const c = reloj(), e = etapa(), op = [];
+      const c = reloj(), e = etapa(), op = []; menuExtra.cochera = menuExtra.bailar = null;
       if (ocupado === 'sentado') {
         if (sentado && sentado.mesa && asientoDe(yo) && st()._mesa && !st()._mesa.borrado) { const f = faltanMesa(); return [f.length ? ['⏳', `Esperando a ${M.NOMBRES[f[0]]}`, () => M.aviso(`🪑 Cuando ${M.NOMBRES[f[0]]} se siente, ya pueden comer`)] : ['🍽️', '¡A comer!', () => comerMesa()], ['🧍', 'Levantarme', levantarse]]; }
         return [['🧍', 'Levantarme', levantarse]];
@@ -3840,7 +3847,7 @@ const VIDA = (() => {
       { const pr = pro();
         if (pr.p === 0 && Math.hypot(p.x - PED[0], p.z - PED[1]) < 3.4) op.unshift(['💍', M.PERFIL === 'lalito' ? 'Pedirle matrimonio' : 'Ver la sorpresa 💕', () => iniciarEscena('pedida')]);
         if (adentro === 'iglesia' && bodaHoy()) op.unshift(['💒', '¡Que empiece la boda!', () => iniciarEscena('boda')]);
-        if (pr.p >= 2 && p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2 && M.enLinea() && M.otro && M.otro.escena === 'vida' && el.raiz.visible && Math.hypot(p.x - el.raiz.position.x, p.z - el.raiz.position.z) < 4) op.push(['💃', 'Bailar nuestra canción', () => iniciarEscena('baileCasa'), 1]);
+        if (pr.p >= 2 && p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2 && M.enLinea() && M.otro && M.otro.escena === 'vida' && el.raiz.visible && Math.hypot(p.x - el.raiz.position.x, p.z - el.raiz.position.z) < 4) menuExtra.bailar = () => iniciarEscena('baileCasa');
         if ((pr.p === 2 && proListo() || pr.p === 3) && !enTokio()) op.push(['✈️', 'Viajar a Tokio (luna de miel)', () => viajar('tokio')]);
         if (enTokio()) { const f = st()._fotosTk || {}; for (const sp of SPOTS) if (!f[sp.k] && Math.hypot(p.x - sp.x, p.z - sp.z) < 2.6) op.unshift(['📸', `Tomarnos una foto en ${sp.n}`, () => iniciarEscena('foto', false, sp.k)]); op.push(['🏠', 'Regresar a casa', () => viajar('casa')]); } }
       { const d = puertaCerca(p); if (d) op.push(d.obj ? ['🚪', 'Cerrar la puerta', () => abrirPuerta(d, false)] : ['🚪', 'Abrir la puerta', () => abrirPuerta(d)]); }
@@ -3888,7 +3895,7 @@ const VIDA = (() => {
       for (const [id, v] of tirados()) if (!tomadoPorOtro(v) && Math.hypot(p.x - v.x, p.z - v.z) < 2.2) { const T = TIPOS.find(x => x[0] === v.tipo) || ['pipi', '🧽', 'Limpiar el pipí']; op.push([T[1], T[2], () => quehacer(id)]); break; }
       // Dentro de la casa (planta baja) siempre se puede ir a la cochera; en la cochera, volver a la casa
       const enCasaYo = p.x > CASA.x1 && p.x < CASA.x2 && p.z > CASA.z1 && p.z < CASA.z2, enCochera = p.x > COCH.x1 && p.x < COCH.x2 && p.z > COCH.z1 && p.z < COCH.z2;
-      if (enCasaYo) op.push(['🚗', 'Ir a la cochera', () => irA(yo, 14.8, -4.4, () => { yo.raiz.rotation.y = 0; M.aviso('🚗 Ya estás en la cochera. Acércate a un carro para subirte', 2600); }), 1]);
+      if (enCasaYo) menuExtra.cochera = () => irA(yo, 14.8, -4.4, () => { yo.raiz.rotation.y = 0; M.aviso('🚗 Ya estás en la cochera. Acércate a un carro para subirte', 2600); });
       if (enCochera) op.push(['🏠', 'Entrar a la casa', () => irA(yo, 7, -5.6)]);
       return op;
     }
