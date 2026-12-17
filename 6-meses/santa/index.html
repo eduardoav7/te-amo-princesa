@@ -3,143 +3,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carta a Santa 🎅</title>
+<title>Carta a Santa ✨</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Caveat:wght@600;700&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Nunito:wght@700;800;900&display=swap">
 <style>
-:root { --rojo: #c8283c; --rojo2: #a81d30; --rosa: #f7d3d8; --rosa2: #f4b8c1; --ink: #2a2230; --font: 'Nunito', system-ui, sans-serif; --mano: 'Caveat', cursive; }
+:root { --oro: #c9a24b; --oro2: #e9cf8a; --vino: #8e1b2c; --rojo: #b3243a; --pino: #1d5a3c; --papel: #fdf6e7; --tinta: #3a2a2a; --mano: 'Dancing Script', cursive; --serif: 'Cormorant Garamond', Georgia, serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; }
-body { min-height: 100vh; font: 700 16px/1.4 var(--font); color: var(--ink); background: #f6dfe2; overflow-x: hidden; }
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; background:
-  radial-gradient(circle at 12% 18%, #fff 0 3px, transparent 4px), radial-gradient(circle at 78% 9%, #fff 0 2px, transparent 3px),
-  radial-gradient(circle at 88% 42%, #fff 0 3px, transparent 4px), radial-gradient(circle at 6% 66%, #fff 0 2px, transparent 3px),
-  radial-gradient(circle at 60% 85%, #fff 0 3px, transparent 4px), linear-gradient(180deg, #f9e4e7, #f1cdd3); }
-main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 12px 40px; }
-.arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-a.volver { color: var(--rojo2); font-weight: 900; text-decoration: none; }
-.pestanas { display: flex; gap: 6px; }
-.pestanas button { font: 900 13px var(--font); padding: 8px 12px; border-radius: 999px; border: 2.5px solid var(--rojo); background: #fff; color: var(--rojo); cursor: pointer; }
-.pestanas button.on { background: var(--rojo); color: #fff; }
-.copo { position: absolute; color: #fff; opacity: .85; pointer-events: none; font-size: 30px; }
+html, body { margin: 0; } html { background: #0a1230; }
+body { min-height: 100vh; color: var(--tinta); font: 600 17px/1.45 var(--serif); background: radial-gradient(120% 70% at 50% 0%, #22346e 0%, #121f4a 45%, #0a1230 100%) fixed; overflow-x: hidden; }
+#nieve { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.aurora { position: fixed; left: -20%; right: -20%; top: -10%; height: 55vh; z-index: 0; pointer-events: none; filter: blur(38px); opacity: .55;
+  background: radial-gradient(40% 50% at 30% 40%, #3fe3b0aa, transparent 70%), radial-gradient(35% 45% at 70% 30%, #ff8fd088, transparent 70%), radial-gradient(30% 40% at 50% 60%, #6fb5ff77, transparent 70%);
+  animation: aurora 16s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translateX(8%) skewX(-6deg) scaleY(1.15); opacity: .75; } }
+main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 50px; }
+a.volver { font: 800 15px 'Nunito', sans-serif; color: var(--oro2); text-decoration: none; }
 
-/* La carta: Santa arriba, la barba es la hoja */
-.carta { position: relative; margin-top: 10px; border-radius: 26px; overflow: hidden; background: var(--rosa); box-shadow: 0 10px 30px rgba(120, 30, 50, .25); padding-bottom: 0; }
-.cabeza { display: block; width: 78%; margin: 0 auto -8px; position: relative; z-index: 2; }
-.saco { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: var(--rojo); }
-.saco::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: rgba(0,0,0,.08); }
-.guante { position: absolute; bottom: -22px; width: 30%; aspect-ratio: 1.2; background: #231d22; border-radius: 50% 50% 0 0 / 70% 70% 0 0; z-index: 4; }
-.guante.i { left: -6%; transform: rotate(14deg); } .guante.d { right: -6%; transform: rotate(-14deg); }
-.guante::before { content: ''; position: absolute; top: 18%; width: 36%; height: 46%; background: #231d22; border-radius: 50%; }
-.guante.i::before { right: -12%; } .guante.d::before { left: -12%; }
-.barba { position: relative; z-index: 3; margin: 0 5% 0; padding: 6px 7% 70px; background: #fff; border-radius: 46% 46% 40% 40% / 14% 14% 22% 22%;
-  box-shadow: 0 0 0 10px #fff, inset 0 -18px 30px #fbeef0; }
-.barba::before, .barba::after { content: ''; position: absolute; top: 18%; width: 34px; height: 60px; border: 4px solid var(--rosa2); border-color: transparent var(--rosa2) transparent transparent; border-radius: 50%; }
-.barba::before { left: -6px; transform: scaleX(-1); } .barba::after { right: -6px; }
-h1 { margin: 0; text-align: center; font: 700 clamp(40px, 11vw, 52px)/1 'Mountains of Christmas', cursive; color: var(--ink); letter-spacing: .5px; }
-.renglon { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 4px; font: 800 17px var(--font); }
-.campo { font: 700 24px/1 var(--mano); color: #7a1a2b; border: 0; border-radius: 999px; background: var(--rosa); padding: 4px 12px; text-align: center; min-width: 0; outline: none; }
-.campo:focus { box-shadow: 0 0 0 2px var(--rosa2); }
-#nombre { width: 40%; } #edad { width: 64px; }
-h2 { margin: 14px 0 6px; text-align: center; font: 700 28px/1 var(--mano); color: var(--rojo2); }
-.porte { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
-.porte button { font: 700 22px/1 var(--mano); display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); padding: 6px 8px; cursor: pointer; }
-.porte button i { width: 22px; height: 22px; border-radius: 50%; background: var(--rosa); display: inline-grid; place-items: center; font-style: normal; font-size: 14px; color: #fff; transition: .2s; }
-.porte button.on i { background: var(--rojo); }
-.porte button.on i::after { content: '✓'; }
-h3 { margin: 16px 0 4px; text-align: center; font: 700 25px/1 var(--mano); }
+/* Cielo con luna y trineo */
+.cielo { position: relative; height: 150px; margin: 4px 0 -22px; }
+.luna { position: absolute; right: 10%; top: 4px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #fffbea, #f7e7b4 60%, #e9d38f); box-shadow: 0 0 40px 12px #fff3c455, 0 0 120px 30px #fff3c422; }
+.luna::before, .luna::after { content: ''; position: absolute; border-radius: 50%; background: #e6cf8f66; }
+.luna::before { width: 16px; height: 16px; left: 22px; top: 48px; } .luna::after { width: 10px; height: 10px; left: 54px; top: 26px; }
+.trineo { position: absolute; top: 30px; width: 170px; animation: trineo 14s linear infinite; }
+@keyframes trineo { 0% { left: -190px; transform: translateY(20px) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(-3deg); } 100% { left: 110%; transform: translateY(-20px) rotate(-8deg); } }
+.titulo { position: absolute; left: 0; bottom: 28px; color: #fff; }
+.titulo small { display: block; font: 800 11px 'Nunito', sans-serif; letter-spacing: 3px; color: var(--oro2); text-transform: uppercase; }
+.titulo b { font: 400 44px/1.1 'Pinyon Script', cursive; font-weight: 400; text-shadow: 0 2px 14px #000a; }
+
+/* La carta */
+.carta { position: relative; padding: 20px; background: var(--papel); border-radius: 4px;
+  background-image: radial-gradient(circle at 20% 10%, #fff 0, transparent 40%), radial-gradient(circle at 90% 90%, #f3e3c2 0, transparent 50%), repeating-linear-gradient(0deg, transparent 0 3px, #00000003 3px 4px);
+  box-shadow: 0 30px 60px #0008, 0 0 0 1px #e8d6ad; transform: rotate(-.6deg); }
+.marco { position: relative; border: 1.5px solid var(--oro); outline: 4px double var(--oro); outline-offset: 5px; padding: 30px 16px 26px; }
+.esq { position: absolute; width: 58px; height: 58px; }
+.esq.a { left: -16px; top: -18px; } .esq.b { right: -16px; top: -18px; transform: scaleX(-1); } .esq.c { left: -16px; bottom: -18px; transform: scaleY(-1); } .esq.d { right: -16px; bottom: -18px; transform: scale(-1, -1); }
+.timbre { position: absolute; right: 12px; top: 14px; width: 62px; height: 76px; padding: 4px; background: #fff; border: 4px dotted var(--papel); outline: 1px solid #e6d3a8; outline-offset: -4px; transform: rotate(6deg); box-shadow: 0 2px 4px #0002; }
+.timbre div { height: 100%; background: linear-gradient(#1d3f7a, #2b5aa8); display: grid; place-content: center; color: #fff; text-align: center; font: 900 7px/1.2 'Nunito', sans-serif; letter-spacing: .5px; }
+.timbre div span { font-size: 26px; display: block; }
+.matasellos { position: absolute; right: 50px; top: 56px; width: 74px; height: 74px; border: 2px solid #8e1b2c77; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #8e1b2c88; font: 900 7.5px/1.25 'Nunito', sans-serif; letter-spacing: 1px; transform: rotate(-14deg); pointer-events: none; }
+h1 { margin: 0 0 4px; padding-right: 76px; font: 400 54px/1.05 'Pinyon Script', cursive; color: var(--vino); }
+.fecha { margin: 0 0 14px; font-style: italic; color: #8a6d4c; font-size: 15px; }
+p.linea { margin: 10px 0; font-size: 19px; line-height: 1.9; }
+.campo { font: 700 25px/1.1 var(--mano); color: var(--rojo); border: 0; border-bottom: 1.5px dashed #c9a24b; background: none; outline: none; padding: 0 4px; text-align: center; min-width: 0; }
+.campo:focus { border-bottom-style: solid; }
+#nombre { width: 7.2em; } .nw { white-space: nowrap; } #edad { width: 2.4em; }
+.porte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+.porte button { font: 600 15px/1.15 var(--serif); font-style: italic; color: var(--tinta); background: #fff8; border: 1.5px solid #e3cf9f; border-radius: 14px; padding: 10px 4px 8px; cursor: pointer; transition: .25s; }
+.porte button span { display: block; font-size: 26px; font-style: normal; margin-bottom: 2px; filter: grayscale(.7); opacity: .7; transition: .25s; }
+.porte button.on { background: linear-gradient(#fff6dc, #f8e6b5); border-color: var(--oro); box-shadow: 0 4px 12px #c9a24b55; transform: translateY(-2px); color: var(--vino); }
+.porte button.on span { filter: none; opacity: 1; transform: scale(1.15); }
+.porte button:disabled { cursor: default; }
+.sep { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; color: var(--oro); }
+.sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--oro), transparent); }
+h2 { margin: 0 0 4px; text-align: center; font: 400 34px/1.1 'Pinyon Script', cursive; color: var(--pino); }
 .regalos { list-style: none; margin: 0; padding: 0; }
-.regalos li { display: grid; grid-template-columns: 26px 1fr auto; align-items: end; gap: 4px; }
-.regalos li b { font: 700 22px var(--mano); }
-.regalos input { font: 700 23px/1.2 var(--mano); color: #7a1a2b; border: 0; border-bottom: 2px solid #c9b7bd; background: none; padding: 4px 2px 2px; outline: none; min-width: 0; width: 100%; }
-.regalos input:focus { border-bottom-color: var(--rojo); }
-.regalos .txt { font: 700 23px/1.2 var(--mano); color: #7a1a2b; border-bottom: 2px solid #c9b7bd; padding: 4px 2px 2px; min-height: 33px; word-break: break-word; }
-.regalos .ap { font: 900 11px var(--font); border-radius: 999px; padding: 5px 8px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; margin-bottom: 3px; }
-.regalos .ap.yo { background: #1f7a45; border-color: #1f7a45; color: #fff; }
-.firma { margin-top: 18px; text-align: center; }
-.firma p { margin: 0; font: 800 15px var(--font); letter-spacing: 1px; }
-.firma input, .firma .txt { display: block; margin: 2px auto 0; width: 70%; font: 700 30px/1.1 var(--mano); color: #7a1a2b; text-align: center; border: 0; border-bottom: 2px solid #c9b7bd; background: none; outline: none; min-height: 36px; }
-.enviar { display: block; margin: 18px auto 0; font: 900 16px var(--font); background: var(--rojo); color: #fff; border: 0; border-radius: 999px; padding: 13px 22px; box-shadow: 0 4px 0 var(--rojo2); cursor: pointer; }
-.enviar:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--rojo2); }
-.sello { text-align: center; margin-top: 12px; font: 700 21px var(--mano); color: #1f7a45; }
-.nota { text-align: center; font-size: 13px; color: #8c4a57; margin: 12px 6px 0; }
-.estado { text-align: center; font-size: 11.5px; color: #a0707a; margin-top: 6px; }
-.quien { text-align: center; padding-top: 50px; }
-.quien button { font: 900 19px var(--font); width: 150px; margin: 8px; padding: 18px 10px; border-radius: 20px; border: 3px solid #fff; color: #fff; cursor: pointer; }
+.regalos li { display: grid; grid-template-columns: 32px 1fr auto; align-items: end; gap: 6px; padding: 4px 0; }
+.caja { width: 28px; height: 28px; margin-bottom: 5px; transition: .3s; opacity: .35; filter: grayscale(1); }
+.regalos li.lleno .caja { opacity: 1; filter: none; animation: brinco .45s; }
+@keyframes brinco { 40% { transform: scale(1.25) rotate(-8deg); } }
+.regalos input, .regalos .txt { font: 700 24px/1.2 var(--mano); color: var(--rojo); border: 0; border-bottom: 1px solid #dcc898; background: none; outline: none; padding: 4px 2px 3px; min-width: 0; width: 100%; min-height: 36px; word-break: break-word; }
+.regalos input::placeholder { color: #cdb995; font-weight: 600; }
+.regalos input:focus { border-bottom-color: var(--oro); }
+.ap { font: 900 11px 'Nunito', sans-serif; border-radius: 999px; padding: 6px 9px; border: 1.5px solid var(--pino); background: #fff; color: var(--pino); cursor: pointer; white-space: nowrap; margin-bottom: 4px; }
+.ap.yo { background: var(--pino); color: #fff; }
+.despedida { margin-top: 22px; text-align: right; }
+.despedida p { margin: 0; font-style: italic; font-size: 18px; }
+#firma, .firmaTxt { display: inline-block; width: 62%; margin-top: 2px; font: 700 34px/1.1 var(--mano); color: var(--rojo); text-align: right; border: 0; background: none; outline: none; }
+.botones { text-align: center; margin-top: 26px; }
+.sello { position: relative; width: 108px; height: 108px; border: 0; cursor: pointer; background: none; padding: 0; animation: latir 2.4s ease-in-out infinite; }
+@keyframes latir { 50% { transform: scale(1.05); } }
+.sello .cera { position: absolute; inset: 0; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: radial-gradient(circle at 35% 30%, #d94a5c, #9e1b2e 55%, #6d0f1e); box-shadow: inset 0 -6px 12px #0005, inset 0 4px 8px #fff3, 0 6px 14px #0006; }
+.sello .cera::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 2px solid #ffffff33; box-shadow: inset 0 2px 4px #0004; }
+.sello b { position: relative; display: block; font: 400 50px/108px 'Pinyon Script', cursive; color: #ffd9de; text-shadow: 0 -1px 0 #0005; }
+.leyenda { margin: 8px 0 0; font: 800 12px 'Nunito', sans-serif; color: var(--oro2); letter-spacing: 1.5px; }
+.recibida { margin: 18px 0 0; text-align: center; font: 700 22px/1.3 var(--mano); color: #fff3c4; }
+.nota { text-align: center; font: 700 13px 'Nunito', sans-serif; color: #c7cff0; margin: 16px 10px 0; }
+.estado { text-align: center; font: 700 11.5px 'Nunito', sans-serif; color: #8d97c4; margin-top: 6px; }
+.quien { text-align: center; padding-top: 60px; color: #fff; }
+.quien button { font: 900 19px 'Nunito', sans-serif; width: 150px; margin: 8px; padding: 18px 10px; border-radius: 20px; border: 2px solid var(--oro2); color: #fff; cursor: pointer; }
 .quien span { display: block; font-size: 46px; }
-/* Sobre que vuela al Polo Norte */
-#vuelo { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(40, 10, 20, .45); }
-#vuelo .sobre { font-size: 90px; animation: volar 2.4s ease-in forwards; }
-#vuelo p { position: absolute; bottom: 22%; left: 0; right: 0; text-align: center; color: #fff; font: 700 30px var(--mano); text-shadow: 0 2px 6px rgba(0,0,0,.4); }
-@keyframes volar { 0% { transform: scale(.4) rotate(-10deg); opacity: 0; } 25% { transform: scale(1) rotate(0); opacity: 1; } 60% { transform: translate(0, -10px) scale(1); } 100% { transform: translate(60vw, -80vh) scale(.2) rotate(25deg); opacity: 0; } }
+/* Envío: el sobre se cierra, se sella y vuela a la luna */
+#vuelo { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #050a20cc; backdrop-filter: blur(3px); }
+.sobre { position: relative; width: 220px; height: 140px; background: linear-gradient(#f6ead0, #efdcb4); border-radius: 6px; box-shadow: 0 20px 40px #0008; animation: sobre 3.4s ease-in-out forwards; }
+.sobre::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 80px; background: linear-gradient(#e8d3a6, #e2c993); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; animation: solapa 3.4s forwards; }
+.sobre i { position: absolute; left: 50%; top: 56px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d94a5c, #8e1b2c); box-shadow: 0 3px 6px #0006; opacity: 0; animation: lacre 3.4s forwards; font: 400 26px/46px 'Pinyon Script', cursive; color: #ffd9de; text-align: center; font-style: normal; }
+@keyframes solapa { 0%, 20% { transform: rotateX(180deg); } 40%, 100% { transform: rotateX(0); } }
+@keyframes lacre { 0%, 42% { opacity: 0; transform: scale(2); } 52%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes sobre { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 15%, 62% { transform: none; opacity: 1; } 100% { transform: translate(38vw, -70vh) scale(.12) rotate(18deg); opacity: 0; } }
+#vuelo p { position: absolute; bottom: 20%; left: 0; right: 0; text-align: center; color: #fff3c4; font: 700 30px var(--mano); text-shadow: 0 2px 10px #000; }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<canvas id="nieve"></canvas><div class="aurora"></div>
 <main>
-  <div class="arriba"><a class="volver" href="../">← Volver</a><div class="pestanas" id="pestanas" hidden><button id="tMia" class="on">✏️ Mi carta</button><button id="tSuya"></button></div></div>
+  <a class="volver" href="../">← Volver</a>
+  <div class="cielo">
+    <div class="luna"></div>
+    <svg class="trineo" viewBox="0 0 190 50" aria-hidden="true" fill="#0a1230">
+      <defs><g id="reno"><ellipse cx="14" cy="26" rx="11" ry="5.5"/><path d="M22 23 l5 -9 l4 1 l-3 9z"/><circle cx="29" cy="13" r="3.4"/><path d="M28 10 l-3 -7 M28 10 l2 -8 M26 6 l-4 -1 M29.5 5 l4 -2" stroke="#0a1230" stroke-width="1.4"/><path d="M6 30 l-4 8 M9 30 l-1 9 M19 30 l3 8 M22 29 l5 7" stroke="#0a1230" stroke-width="1.8"/></g></defs>
+      <use href="#reno"/><use href="#reno" x="36" y="-3"/><use href="#reno" x="72" y="-6"/>
+      <path d="M40 22 L120 18" stroke="#0a1230" stroke-width=".8"/>
+      <path d="M118 16 h34 c6 0 10 -6 12 -12 l3 1 c-2 10 -8 19 -16 19 h-30z"/><path d="M116 30 h46 c6 0 9 -3 11 -7" stroke="#0a1230" stroke-width="2.2" fill="none"/><path d="M124 24 v6 M150 24 v6" stroke="#0a1230" stroke-width="2"/>
+      <circle cx="140" cy="8" r="5"/><path d="M135 4 l6 -8 l5 6z"/><path d="M152 4 c6 -4 10 -2 12 2 l-10 6z"/>
+    </svg>
+    <div class="titulo"><small>Correo especial al Polo Norte</small><b id="tTitulo">Mi carta a Santa</b></div>
+  </div>
   <div id="quien" class="quien" hidden>
-    <p style="font-weight:900;color:var(--rojo2)">¿Quién eres?</p>
-    <button data-p="brittani" style="background:#ff6fa6"><span>🐝</span>Brittybee</button><button data-p="lalito" style="background:#3f6fd8"><span>🧢</span>Lalito</button>
+    <p style="font-weight:900;font-family:Nunito,sans-serif">¿Quién eres?</p>
+    <button data-p="brittani" style="background:#b3243a"><span>🐝</span>Brittybee</button><button data-p="lalito" style="background:#1d3f7a"><span>🧢</span>Lalito</button>
   </div>
   <div id="app" hidden>
-    <div class="carta">
-      <span class="copo" style="left:5%;top:3%">❄</span><span class="copo" style="right:6%;top:6%;font-size:24px">❄</span><span class="copo" style="left:9%;top:22%;font-size:18px">✦</span><span class="copo" style="right:9%;top:26%;font-size:20px">✦</span>
-      <div class="saco"></div>
-      <svg class="cabeza" viewBox="0 0 300 250" aria-hidden="true">
-        <!-- gorro -->
-        <path d="M58 118 C 62 52, 120 18, 178 22 C 222 25, 250 50, 262 96 L 270 150 L 244 112 C 236 100, 226 96, 214 100 Z" fill="#c8283c"/>
-        <path d="M200 40 C 232 50, 256 80, 266 140" stroke="#a81d30" stroke-width="5" fill="none" opacity=".5"/>
-        <circle cx="270" cy="152" r="20" fill="#fff"/>
-        <!-- cara -->
-        <ellipse cx="150" cy="160" rx="88" ry="74" fill="#f6c4a2"/>
-        <rect x="40" y="96" width="220" height="42" rx="21" fill="#fff"/>
-        <path d="M60 104 h180" stroke="#f0e4e6" stroke-width="5" stroke-linecap="round"/>
-        <!-- cejas -->
-        <path d="M86 150 q 22 -22 44 -4 q -18 -6 -44 4z" fill="#fff" stroke="#f0e4e6" stroke-width="2"/>
-        <path d="M214 150 q -22 -22 -44 -4 q 18 -6 44 4z" fill="#fff" stroke="#f0e4e6" stroke-width="2"/>
-        <!-- ojitos felices -->
-        <path d="M100 172 q 10 -12 20 0" stroke="#2a2230" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <path d="M180 172 q 10 -12 20 0" stroke="#2a2230" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <!-- cachetes y nariz -->
-        <ellipse cx="88" cy="196" rx="20" ry="13" fill="#f29aa8" opacity=".75"/>
-        <ellipse cx="212" cy="196" rx="20" ry="13" fill="#f29aa8" opacity=".75"/>
-        <!-- bigote -->
-        <path d="M150 210 C 130 196, 98 196, 82 214 C 100 232, 136 230, 150 216 C 164 230, 200 232, 218 214 C 202 196, 170 196, 150 210 Z" fill="#fff" stroke="#ede2e5" stroke-width="3"/>
-        <circle cx="150" cy="198" r="16" fill="#ee7f8c"/>
-        <circle cx="144" cy="192" r="4.5" fill="#fff" opacity=".8"/>
-      </svg>
-      <div class="barba">
-        <h1>Querido Santa</h1>
-        <div class="renglon">Soy <input class="campo" id="nombre" maxlength="24" autocomplete="off"> y tengo <input class="campo" id="edad" maxlength="3" inputmode="numeric" autocomplete="off"> años.</div>
-        <h2>Este año me he portado</h2>
-        <div class="porte" id="porte"><button data-v="excelente"><span>Excelente</span><i></i></button><button data-v="regular"><span>Regular</span><i></i></button><button data-v="mal"><span>Mal</span><i></i></button></div>
-        <h3>Esta Navidad me gustaría recibir</h3>
-        <ol class="regalos" id="regalos"></ol>
-        <div class="firma"><p>CON AMOR</p><input id="firma" maxlength="30" autocomplete="off"></div>
-        <button class="enviar" id="enviar">Enviar al Polo Norte 🎅</button>
-        <p class="sello" id="sello" hidden></p>
-      </div>
-      <div class="guante i"></div><div class="guante d"></div>
-    </div>
+    <div class="carta"><div class="marco">
+      <svg class="esq a" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 C 8 24, 24 8, 52 8" stroke="#c9a24b" stroke-width="1.5" fill="none"/><path d="M14 30 c -8 -4 -8 -12 0 -16 c 2 6 6 8 12 8 c -4 6 -6 8 -12 8z" fill="#2c7a50"/><path d="M28 16 c -4 -8 0 -14 8 -14 c -2 6 0 10 6 12 c -6 4 -10 4 -14 2z" fill="#1d5a3c"/><circle cx="22" cy="22" r="4" fill="#c4283f"/><circle cx="27" cy="26" r="3.2" fill="#d9364c"/><circle cx="19" cy="27" r="3" fill="#b3243a"/></svg>
+      <svg class="esq b" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 C 8 24, 24 8, 52 8" stroke="#c9a24b" stroke-width="1.5" fill="none"/><path d="M14 30 c -8 -4 -8 -12 0 -16 c 2 6 6 8 12 8 c -4 6 -6 8 -12 8z" fill="#2c7a50"/><path d="M28 16 c -4 -8 0 -14 8 -14 c -2 6 0 10 6 12 c -6 4 -10 4 -14 2z" fill="#1d5a3c"/><circle cx="22" cy="22" r="4" fill="#c4283f"/><circle cx="27" cy="26" r="3.2" fill="#d9364c"/><circle cx="19" cy="27" r="3" fill="#b3243a"/></svg>
+      <svg class="esq c" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 C 8 24, 24 8, 52 8" stroke="#c9a24b" stroke-width="1.5" fill="none"/><circle cx="8" cy="52" r="3" fill="#c9a24b"/><circle cx="52" cy="8" r="3" fill="#c9a24b"/></svg>
+      <svg class="esq d" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 C 8 24, 24 8, 52 8" stroke="#c9a24b" stroke-width="1.5" fill="none"/><circle cx="8" cy="52" r="3" fill="#c9a24b"/><circle cx="52" cy="8" r="3" fill="#c9a24b"/></svg>
+      <div class="timbre"><div><span>🦌</span>POLO NORTE<br>2026</div></div>
+      <div class="matasellos">CORREO<br>DE SANTA<br>✦ 25 DIC ✦</div>
+      <h1>Querido Santa</h1>
+      <p class="fecha" id="fecha"></p>
+      <p class="linea"><span class="nw">Me llamo <input class="campo" id="nombre" maxlength="24" autocomplete="off">,</span> <span class="nw">tengo <input class="campo" id="edad" maxlength="3" inputmode="numeric" autocomplete="off"> años</span> y este año me porté…</p>
+      <div class="porte" id="porte"><button data-v="excelente"><span>⭐</span>¡Excelente!</button><button data-v="regular"><span>🎀</span>Bastante bien</button><button data-v="mal"><span>😇</span>Un poquito traviesa</button></div>
+      <div class="sep">❄</div>
+      <h2>Esta Navidad me gustaría recibir</h2>
+      <ol class="regalos" id="regalos"></ol>
+      <div class="despedida"><p>Con todo mi amor,</p><input id="firma" maxlength="30" autocomplete="off"><div class="firmaTxt" id="firmaTxt" hidden></div></div>
+    </div></div>
+    <div class="botones" id="botones"><button class="sello" id="enviar" aria-label="Sellar y enviar"><span class="cera"></span><b>B</b></button><p class="leyenda">TOCA EL SELLO PARA ENVIARLA ✨</p></div>
+    <p class="recibida" id="recibida" hidden></p>
     <p class="nota" id="nota"></p>
     <p class="estado" id="estado"></p>
   </div>
 </main>
-<div id="vuelo" hidden><div class="sobre">💌</div><p>Volando al Polo Norte… ✨</p></div>
+<div id="vuelo" hidden><div class="sobre"><i>B</i></div><p>Volando al Polo Norte…</p></div>
 <script src="../../reino-dulce/nube.js?v=1"></script>
 <script>
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const N = { brittani: 'Brittybee', lalito: 'Lalito' }, NOM = { brittani: 'Brittani', lalito: 'Lalito' };
+  const GIFT = `<svg class="caja" viewBox="0 0 28 28"><rect x="3" y="11" width="22" height="15" rx="2" fill="#b3243a"/><rect x="2" y="7" width="24" height="6" rx="1.5" fill="#d9364c"/><rect x="12" y="7" width="4" height="19" fill="#e9cf8a"/><path d="M14 7 c -3 -6 -10 -5 -8 -1 c 1 2 5 1 8 1 c 3 0 7 1 8 -1 c 2 -4 -5 -5 -8 1z" fill="#e9cf8a"/></svg>`;
   const LS = 'n6-santa';
-  let yo = localStorage.getItem('n6-perfil'), viendo = 'mia';
-  const otro = () => yo === 'lalito' ? 'brittani' : 'lalito';
+  let yo = localStorage.getItem('n6-perfil');
+  const esElla = () => yo === 'brittani';
   document.querySelectorAll('#quien button').forEach(b => b.onclick = () => { localStorage.setItem('n6-perfil', b.dataset.p); yo = b.dataset.p; empezar(); });
+  const hoy = new Date(); $('fecha').textContent = `${hoy.getDate()} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][hoy.getMonth()]} de ${hoy.getFullYear()}`;
 
-  // st.c[perfil] = su carta · st.a[perfil] = lo que esa persona apartó en secreto de la carta del otro
+  // Solo existe la carta de ella (st.c.brittani). Lo que Lalito aparta va en st.a.lalito y ella no lo ve.
   let st = { c: {}, a: {} }, tema = null, tPub = null;
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(LS) || 'null') || {}); } catch (e) { }
   const local = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { } };
@@ -153,56 +164,60 @@ h3 { margin: 16px 0 4px; text-align: center; font: 700 25px/1 var(--mano); }
     if (cambio) { local(); pintar(); }
     if (faltan) guardar();
   }
-  const carta = (p) => Object.assign({ nombre: NOM[p], edad: '', porte: '', r: ['', '', '', '', ''], firma: N[p] }, st.c[p] || {});
-  function cambiar(campos) { st.c[yo] = Object.assign(carta(yo), campos, { t: Date.now() }); guardar(); }
+  const carta = () => Object.assign({ nombre: 'Brittani', edad: '', porte: '', r: ['', '', '', '', ''], firma: 'Brittybee' }, st.c.brittani || {});
+  function cambiar(campos) { st.c.brittani = Object.assign(carta(), campos, { t: Date.now() }); guardar(); }
 
   function empezar() {
-    $('quien').hidden = true; $('app').hidden = false; $('pestanas').hidden = false;
-    $('tSuya').textContent = `💌 La de ${N[otro()]}`;
-    $('tMia').onclick = () => { viendo = 'mia'; $('regalos').innerHTML = ''; pintar(); }; $('tSuya').onclick = () => { viendo = 'suya'; pintar(); };
-    if (window.NUBE) { tema = NUBE.SALA + '/n6/santa'; NUBE.suscribir(tema, mezclar); NUBE.conectar(); setInterval(() => { const c = NUBE.estado().conectados; $('estado').textContent = c ? '☁️ Conectado: lo que escribas le llega al otro al instante' : '⏳ Conectando… (se guarda en tu celular mientras)'; }, 1000); }
+    $('quien').hidden = true; $('app').hidden = false;
+    $('tTitulo').textContent = esElla() ? 'Mi carta a Santa' : 'La carta de Brittybee';
+    if (window.NUBE) { tema = NUBE.SALA + '/n6/santa'; NUBE.suscribir(tema, mezclar); NUBE.conectar(); setInterval(() => { const c = NUBE.estado().conectados; $('estado').textContent = c ? '☁️ Conectado' : '⏳ Conectando… (se guarda en tu celular mientras)'; }, 1000); }
     pintar();
   }
   const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function pintar() {
     if (!yo) return;
-    const mia = viendo === 'mia', de = mia ? yo : otro(), c = carta(de);
-    $('tMia').className = mia ? 'on' : ''; $('tSuya').className = mia ? '' : 'on';
-    for (const id of ['nombre', 'edad', 'firma']) { const el = $(id); el.readOnly = !mia; if (document.activeElement !== el) el.value = c[id] || ''; }
-    document.querySelectorAll('#porte button').forEach(b => { b.className = c.porte === b.dataset.v ? 'on' : ''; b.disabled = !mia; });
-    const apart = (st.a[yo] || {}).i || {};
-    if (mia) {
+    const ella = esElla(), c = carta();
+    for (const id of ['nombre', 'edad']) { const el = $(id); el.readOnly = !ella; if (document.activeElement !== el) el.value = c[id] || ''; }
+    $('firma').hidden = !ella; $('firmaTxt').hidden = ella; if (document.activeElement !== $('firma')) $('firma').value = c.firma || ''; $('firmaTxt').textContent = c.firma || '';
+    document.querySelectorAll('#porte button').forEach(b => { b.className = c.porte === b.dataset.v ? 'on' : ''; b.disabled = !ella; });
+    if (ella) {
       const ins = $('regalos').querySelectorAll('input');
-      if (ins.length === 5) ins.forEach((x, i) => { if (document.activeElement !== x) x.value = c.r[i] || ''; });
-      else $('regalos').innerHTML = c.r.map((v, i) => `<li><b>${i + 1}.</b><input data-i="${i}" maxlength="70" value="${esc(v)}" placeholder="${i === 0 ? 'Escribe aquí tu deseo…' : ''}" autocomplete="off"><span></span></li>`).join('');
+      if (ins.length === 5) ins.forEach((x, i) => { if (document.activeElement !== x) x.value = c.r[i] || ''; x.parentNode.classList.toggle('lleno', !!x.value.trim()); });
+      else $('regalos').innerHTML = c.r.map((v, i) => `<li class="${v.trim() ? 'lleno' : ''}">${GIFT}<input data-i="${i}" maxlength="70" value="${esc(v)}" placeholder="${['Lo que más deseo…', 'Y también…', 'Ah, y…', 'Si se puede…', 'Y una sorpresa…'][i]}" autocomplete="off"><span></span></li>`).join('');
     } else {
-      const hay = c.r.some(v => v.trim());
-      $('regalos').innerHTML = hay ? c.r.map((v, i) => `<li><b>${i + 1}.</b><div class="txt">${esc(v)}</div>${v.trim() ? `<button class="ap ${apart[i] ? 'yo' : ''}" data-a="${i}">${apart[i] ? '✓ Yo se lo doy' : '🎁 Apartar'}</button>` : '<span></span>'}</li>`).join('')
-        : `<li style="display:block;text-align:center;font:700 22px var(--mano);color:#a0707a;padding:10px 0">${N[de]} todavía no escribe su carta 💭</li>`;
+      const apart = (st.a.lalito || {}).i || {}, hay = c.r.some(v => v.trim());
+      $('regalos').innerHTML = hay ? c.r.map((v, i) => v.trim() ? `<li class="lleno">${GIFT}<div class="txt">${esc(v)}</div><button class="ap ${apart[i] ? 'yo' : ''}" data-a="${i}">${apart[i] ? '✓ Yo se lo doy' : '🎁 Apartar'}</button></li>` : '').join('')
+        : `<li style="display:block;text-align:center;font:700 24px var(--mano);color:#a08a6a;padding:12px 0">Brittybee todavía no escribe su carta 💭</li>`;
     }
-    $('enviar').hidden = !mia;
-    $('sello').hidden = !c.enviada; $('sello').textContent = c.enviada ? (mia ? '✅ Santa ya recibió tu carta (la puedes seguir cambiando)' : `✅ ${N[de]} ya se la mandó a Santa`) : '';
-    $('nota').textContent = mia ? `✨ ${N[otro()]} puede leer tu carta. Si aparta algo para regalártelo, tú no lo vas a ver 🤫` : `🤫 Si apartas algo, ${N[de]} no se entera. Solo tú lo ves.`;
+    $('botones').hidden = !ella;
+    $('recibida').hidden = !c.enviada; $('recibida').textContent = ella ? '✨ Santa ya recibió tu carta. Si quieres, la puedes seguir cambiando ✨' : '✨ Brittybee ya se la mandó a Santa ✨';
+    $('nota').textContent = ella ? '🤫 Lalito puede leer tu carta. Si aparta algo para regalártelo, tú no te enteras.' : '🤫 Toca "Apartar" en lo que tú le vas a regalar. Ella no lo ve.';
   }
 
   let tEsc = null;
-  const leer = () => { const r = [...document.querySelectorAll('#regalos input')].map(x => x.value); return { nombre: $('nombre').value, edad: $('edad').value.replace(/\D/g, ''), firma: $('firma').value, r: r.length === 5 ? r : carta(yo).r }; };
+  const leer = () => { const r = [...document.querySelectorAll('#regalos input')].map(x => x.value); return { nombre: $('nombre').value, edad: $('edad').value.replace(/\D/g, ''), firma: $('firma').value, r: r.length === 5 ? r : carta().r }; };
   const escribir = () => { clearTimeout(tEsc); tEsc = setTimeout(() => cambiar(leer()), 350); };
-  for (const id of ['nombre', 'edad', 'firma']) $(id).addEventListener('input', () => { if (viendo === 'mia') escribir(); });
-  $('regalos').addEventListener('input', (e) => { if (viendo === 'mia' && e.target.dataset.i !== undefined) escribir(); });
-  $('porte').onclick = (e) => { const b = e.target.closest('button'); if (!b || viendo !== 'mia') return; clearTimeout(tEsc); cambiar(Object.assign(leer(), { porte: b.dataset.v })); pintar(); };
+  for (const id of ['nombre', 'edad', 'firma']) $(id).addEventListener('input', () => { if (esElla()) escribir(); });
+  $('regalos').addEventListener('input', (e) => { const x = e.target; if (!esElla() || x.dataset.i === undefined) return; x.parentNode.classList.toggle('lleno', !!x.value.trim()); escribir(); });
+  $('porte').onclick = (e) => { const b = e.target.closest('button'); if (!b || !esElla()) return; clearTimeout(tEsc); cambiar(Object.assign(leer(), { porte: b.dataset.v })); pintar(); };
   $('regalos').onclick = (e) => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
-    const a = Object.assign({}, (st.a[yo] || {}).i || {}); a[b.dataset.a] = !a[b.dataset.a];
-    st.a[yo] = { i: a, t: Date.now() }; guardar(); pintar();
+    const a = Object.assign({}, (st.a.lalito || {}).i || {}); a[b.dataset.a] = !a[b.dataset.a];
+    st.a.lalito = { i: a, t: Date.now() }; guardar(); pintar();
   };
   $('enviar').onclick = () => {
-    const r = [...document.querySelectorAll('#regalos input')].map(x => x.value);
-    if (!r.some(v => v.trim())) { $('regalos').querySelector('input').focus(); return; }
-    clearTimeout(tEsc); cambiar(Object.assign(leer(), { enviada: true }));
-    $('vuelo').hidden = false; setTimeout(() => { $('vuelo').hidden = true; pintar(); }, 2500);
+    const v = leer(); if (!v.r.some(x => x.trim())) { $('regalos').querySelector('input').focus(); return; }
+    clearTimeout(tEsc); cambiar(Object.assign(v, { enviada: true }));
+    $('vuelo').hidden = false; setTimeout(() => { $('vuelo').hidden = true; pintar(); }, 3500);
   };
+
+  // Nieve suavecita
+  const cv = $('nieve'), cx = cv.getContext('2d'); let W, H, copos = [];
+  const tam = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; copos = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .6, v: Math.random() * .5 + .25, f: Math.random() * 6 })); };
+  tam(); addEventListener('resize', tam);
+  (function caer(t) { cx.clearRect(0, 0, W, H); cx.fillStyle = '#ffffffcc'; for (const c of copos) { c.y += c.v; c.x += Math.sin(t / 1400 + c.f) * .3; if (c.y > H) { c.y = -4; c.x = Math.random() * W; } cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 7); cx.fill(); } requestAnimationFrame(caer); })(0);
+
   if (!yo) $('quien').hidden = false; else empezar();
 })();
 </script>
