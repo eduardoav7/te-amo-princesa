@@ -1912,6 +1912,17 @@ const VIDA = (() => {
     /* ---------- Puertas que se abren y se cierran ---------- */
     // La hoja de la puerta es sólida: su posición real (de la bisagra a la orilla) y la distancia de un punto a ella
     const vB = new THREE.Vector3(), vO = new THREE.Vector3();
+    // Todas las puertas abren hacia adentro (hacia la casa o hacia el cuarto), nunca hacia afuera
+    { const cerca0 = (a, b) => Math.abs(a - b) < .35;
+      const adentroDe = (d) => {
+        if (Math.abs(d.x - UX) < 12.5 && Math.abs(d.z - UZ) < 10.5) { if (cerca0(d.z, Zu(0))) return [d.x, Zu(-4)]; if (cerca0(d.z, Zu(3))) return [d.x, Zu(6)]; if (cerca0(d.x, W(6.6))) return [W(9), d.z]; return [UX, UZ]; }
+        if (d.x >= CASA.x1 - .4 && d.x <= CASA.x2 + .4 && d.z >= CASA.z1 - .4 && d.z <= CASA.z2 + .4) {
+          if (cerca0(d.x, CASA.x1) || cerca0(d.x, CASA.x2) || cerca0(d.z, CASA.z1) || cerca0(d.z, CASA.z2)) return [(CASA.x1 + CASA.x2) / 2, (CASA.z1 + CASA.z2) / 2];
+          if (cerca0(d.z, -2)) return [d.x, -5]; if (cerca0(d.x, -6)) return [-8.5, d.z]; }
+        return null; };
+      const vM = new THREE.Vector3();
+      for (const d of PUERTAS) { const I = adentroDe(d); if (!I) continue; const r0 = d.hoja.rotation.y; d.hoja.rotation.y = d.ang; let raizP = d.hoja; while (raizP.parent) raizP = raizP.parent; raizP.updateMatrixWorld(true); vM.set((d.ancho - .16) / 2, 0, 0); d.hoja.localToWorld(vM); d.hoja.rotation.y = r0;
+        if ((vM.x - d.x) * (I[0] - d.x) + (vM.z - d.z) * (I[1] - d.z) < 0) d.ang = -d.ang; d.adentro = I; } }
     function segHoja(d) { d.hoja.updateMatrixWorld(true); d.hoja.getWorldPosition(vB); vO.set(d.ancho - .16, 0, 0); d.hoja.localToWorld(vO); return [vB.x, vB.z, vO.x, vO.z]; }
     const distSeg = (x, z, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)); return Math.hypot(x - ax - dx * u, z - az - dz * u); };
     function chocaHoja(x, z, px, pz, r = .32) { for (const d of PUERTAS) { if (d.k < .02 || !d.seg) continue; const dn = distSeg(x, z, d.seg); if (dn < r && (px === undefined || dn < distSeg(px, pz, d.seg))) return true; } return false; }
@@ -1926,7 +1937,10 @@ const VIDA = (() => {
         if (d.obj === 1) { if (cerca) d.tLibre = 0; else if ((d.tLibre += dt) > 5) abrirPuerta(d, false); }
         if (d.k !== d.obj) { const k0 = d.k, r0 = d.hoja.rotation.y; d.k += Math.sign(d.obj - d.k) * Math.min(Math.abs(d.obj - d.k), dt * 1.8); const e = d.k < .5 ? 2 * d.k * d.k : 1 - (-2 * d.k + 2) ** 2 / 2; d.hoja.rotation.y = d.ang * e;
           // Si alguien está donde va a pasar la hoja, la puerta se espera (no lo atraviesa)
-          const sg = segHoja(d); if (M.avatares.some(a => a && a.raiz && a.raiz.visible && Math.abs(a.raiz.position.y - d.hoja.getWorldPosition(vB).y) < 1.5 && distSeg(a.raiz.position.x, a.raiz.position.z, sg) < .3)) { d.k = k0; d.hoja.rotation.y = r0; } }
+          const sg = segHoja(d), hy = d.hoja.getWorldPosition(vB).y, hx = vB.x, hz = vB.z, R = d.ancho - .1;
+          // Si estás donde barre la hoja, te haces a un lado (caminando) para dejarla abrir; a los demás la puerta los espera
+          { const p = yo.raiz.position, dd = Math.hypot(p.x - hx, p.z - hz); if (yo.raiz.visible && Math.abs(p.y - hy) < 1.5 && dd < R + .35 && distSeg(p.x, p.z, sg) < .45 && !yo.destino && !bloqueado()) { const k2 = (R + .5) / Math.max(.2, dd); irA(yo, hx + (p.x - hx) * k2, hz + (p.z - hz) * k2); } }
+          if (M.avatares.some(a => a && a.raiz && a.raiz.visible && Math.abs(a.raiz.position.y - hy) < 1.5 && distSeg(a.raiz.position.x, a.raiz.position.z, sg) < .3)) { d.k = k0; d.hoja.rotation.y = r0; } }
         d.seg = d.k > .02 ? segHoja(d) : null;
       }
     });
@@ -3993,7 +4007,8 @@ const VIDA = (() => {
         else {
           for (const a of Object.values(AUTOS)) { if (a.conductor === M.otro.perfil) { a.conductor = null; delete a.tx; } if (a.copiloto === M.otro.perfil) a.copiloto = null; }
           if (m.pos[4] === 0) { el.raiz.visible = false; el.enViaje = true; }
-          else { if (el.enViaje) { el.raiz.position.set(x, 0, z); } el.enViaje = false; el.raiz.visible = true; const d = Math.hypot(x - el.raiz.position.x, z - el.raiz.position.z); if (d > 8) { el.raiz.position.set(x, 0, z); el.destino = null; } else if (d > .05) M.caminar(el, x, z, null, r); else el.raiz.rotation.y = r;
+          else { if (el.enViaje) { el.raiz.position.set(x, 0, z); } el.enViaje = false; el.raiz.visible = true; const d = Math.hypot(x - el.raiz.position.x, z - el.raiz.position.z), pz0 = m.pos[5] || {}; el.corre = pz0.b === 'corre'; el.vel = el.corre ? 9.5 : 4.4;   // si corre, el otro la ve correr (no brincar de lugar)
+            if (d > 16) { el.raiz.position.set(x, 0, z); el.destino = null; } else if (d > .05) M.caminar(el, x, z, null, r); else el.raiz.rotation.y = r;
             const pz = m.pos[5]; if (pz && typeof pz === 'object') aplicarPose(el, pz, x, z, r); }
         }
       }
@@ -4122,7 +4137,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     // Si cambió lo que dura un día, se ajustan los relojes guardados para que sigan en el mismo día y la misma hora
     (function migrarCiclo() { try {
       const viejo = st()._ciclo ? st()._ciclo.c : 6 * 60000; if (viejo === CICLO) return; datos.poner('_ciclo', { c: CICLO });

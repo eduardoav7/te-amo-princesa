@@ -177,7 +177,7 @@ const M = (() => {
   function animarAvatares(t, dt) {
     for (const a of avatares) {
       if (!a.raiz.parent) continue;
-      a.t += dt * (a.base === 'corre' && !a.destino ? 11 : 6);   // al correr las piernas van más rápido
+      a.t += dt * ((a.base === 'corre' && !a.destino) || (a.corre && a.destino) ? 11 : 6);   // al correr las piernas van más rápido
       if (a.destino) {
         const d = V3(a.destino.x - a.raiz.position.x, 0, a.destino.z - a.raiz.position.z), L = d.length();
         if (L < .08) { a.raiz.position.x = a.destino.x; a.raiz.position.z = a.destino.z; const fin = a.destino.fin; a.destino = null; if (a.destino === null && a.mirar !== undefined) a.raiz.rotation.y = a.mirar; if (fin) fin(); }
@@ -185,7 +185,7 @@ const M = (() => {
       }
       if (!a.p) { const h = a.raiz.children[0]; if (h) h.position.y = a.destino ? Math.abs(Math.sin(a.t * 1.4)) * .12 : Math.max(0, Math.sin(a.t * .5)) * .02; continue; }
       const P = a.p, partes = [P.piernaI, P.piernaD, P.brazoI, P.brazoD, P.cuerpo, P.cabeza].filter(Boolean), antes = partes.map(o => [o.rotation.x, o.rotation.y, o.rotation.z]), yAntes = P.cuerpo.position.y;
-      let e = a.destino ? (a.carga ? 'lleva' : 'camina') : (reloj < a.hasta ? a.estado : (a.base || 'quieta'));
+      let e = a.destino ? (a.carga ? 'lleva' : a.corre ? 'corre' : 'camina') : (reloj < a.hasta ? a.estado : (a.base || 'quieta'));
       if (e === 'quieta') { animarPersona(a.p, 'saluda', 0); a.p.brazoD.rotation.set(Math.sin(a.t * .21) * .05, 0, -.14); a.p.brazoI.rotation.x = -Math.sin(a.t * .21) * .05; a.p.cuerpo.position.y = Math.sin(a.t * .35) * .018; a.p.cuerpo.rotation.z = Math.sin(a.t * .17) * .025; if (a.p.cabeza) { a.p.cabeza.rotation.y = Math.sin(a.t * .11) * .35 * Math.max(0, Math.sin(a.t * .05)); a.p.cabeza.rotation.x = Math.sin(a.t * .23) * .04; } }
       else if (e === 'corre') {   // correr: pasos más largos, brazos doblados y el cuerpo inclinado
         animarPersona(a.p, 'camina', a.t);
