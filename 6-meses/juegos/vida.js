@@ -92,6 +92,21 @@ const VIDA = (() => {
     return g;
   }
   function santa() { const g = MN.figura({ tunica: '#e0263d', manto: '#c0263d', barba: '#ffffff', paliacate: '#e0263d', cinto: '#22264a', regalo: '#3f6fd8', esc: .7 }); return g; }
+  // Moisés de mimbre (decoración que se puede mover; ahí se acuesta a la bebé)
+  function moisesModelo() {
+    const g = new THREE.Group(), mimbre = new THREE.MeshLambertMaterial({ map: texRayas('#e2c48c', '#cfa968', 10), side: THREE.DoubleSide }), mad = mat('#b98a52');
+    for (const z of [-.42, .42]) for (const s2 of [-1, 1]) { const l = malla(geo('cil', .025, .025, .62, 6), mad, 0, .28, z, g); l.rotation.z = s2 * .42; }
+    const barra = malla(geo('cil', .02, .02, .9, 6), mad, 0, .1, 0, g); barra.rotation.x = Math.PI / 2;
+    const cesta = new THREE.Mesh(geo('cil', .36, .28, .32, 28, 1, true), mimbre); cesta.position.set(0, .62, 0); cesta.scale.set(1, 1, 1.6); g.add(cesta);
+    const fondo = malla(geo('cil', .28, .28, .03, 24), '#d6b67c', 0, .47, 0, g); fondo.scale.z = 1.6;
+    const colchon = malla(geo('cil', .3, .3, .08, 24), '#ffffff', 0, .52, 0, g); colchon.scale.z = 1.6;
+    const borde = malla(geo('toro', .36, .035, 8, 32), '#fff4f8', 0, .78, 0, g); borde.rotation.x = Math.PI / 2; borde.scale.set(1, 1.6, 1);
+    const capota = new THREE.Mesh(geo('esf', .4, 20, 12, 0, Math.PI, 0, Math.PI / 2), mat('#ffc6dc', { doble: true })); capota.position.set(0, .74, -.3); capota.rotation.y = Math.PI; capota.scale.set(.95, .75, .92); g.add(capota);
+    const almohada = malla(geo('esf', .14, 12, 8), '#ffffff', 0, .58, -.36, g); almohada.scale.set(1.4, .45, .9);
+    const cobija = malla(geo('caja', .5, .05, .34), '#ffb0cd', 0, .6, .3, g); cobija.rotation.x = .05;
+    malla(geo('esf', .05, 8, 6), '#ff6fa6', .22, .8, .52, g); malla(geo('esf', .05, 8, 6), '#ff6fa6', -.22, .8, .52, g);
+    return g;
+  }
   function establoMini() { const g = MN.establo(); g.scale.setScalar(.32); const w = new THREE.Group(); w.add(g); if (MN.estrellaBelen) { const e = MN.estrellaBelen(); e.scale.setScalar(.35); e.position.set(0, 1.45, -.2); w.add(e); } const fa = new THREE.Group(); malla(geo('caja', .1, .14, .1), mat('#ffe9a0', { op: .85 }), 0, 0, 0, fa); malla(geo('cono', .08, .06, 4), '#3b2a20', 0, .1, 0, fa); fa.position.set(.75, .85, .35); w.add(fa); return w; }
   function musgo() { const g = new THREE.Group(); const m = malla(geo('cil', 1.6, 1.7, .08, 28), '#4f8f3a', 0, .04, 0, g); for (let i = 0; i < 30; i++) malla(geo('esf', .08, 6, 4), ['#5fa646', '#3f7a2e', '#6bb34e'][i % 3], (Math.random() - .5) * 2.8, .08, (Math.random() - .5) * 2.8, g, false); return g; }
   const DECO = [
@@ -123,6 +138,7 @@ const VIDA = (() => {
     { id: 'palmera', n: 'Palmerita', e: '🌴', p: 25, cat: 'nacimiento', sobre: ['piso', 'mesa'], crear: () => { const g = MN.palmera(); g.scale.setScalar(.32); const w = new THREE.Group(); w.add(g); return w; } },
     { id: 'lago', n: 'Lago de aluminio', e: '💧', p: 15, cat: 'nacimiento', sobre: ['piso', 'mesa'], crear: () => { const g = MN.lago(); g.scale.setScalar(.4); const w = new THREE.Group(); w.add(g); return w; } },
     // Decoración de la casa
+    { id: 'moises', n: 'Moisés para la bebé', e: '🧺', p: 80, cat: 'casa', sobre: ['piso'], crear: moisesModelo },
     { id: 'carrusel', n: 'Carrusel navideño', e: '🎠', p: 300, cat: 'casa', sobre: ['piso'], crear: carrusel, grande: [2.2, 2.2] },
     { id: 'tren', n: 'Trenecito', e: '🚂', p: 120, cat: 'casa', sobre: ['piso'], crear: () => MN.trenecito() },
     { id: 'santa', n: 'Santa Claus', e: '🎅', p: 150, cat: 'casa', sobre: ['piso'], crear: santa },
@@ -622,6 +638,42 @@ const VIDA = (() => {
     muro(4, CASA.z1, 4, -2, [], crema, lavM, 1);
     muro(1, -2, 1, 1, [], crema); muro(1, 6, 1, CASA.z2, [], crema);
     malla(geo('caja', .3, .4, 5), crema, 1, ALTO - .2, 3.5, S);
+    /* ---------- La casa más bonita por fuera: postigos, jardineras con nochebuenas, corona, faroles, piedra, foquitos y arbustos ---------- */
+    {
+      const VERDE = mat('#2f6b4f'), BLANCO = mat('#fbf7ef'), MAD = mat('#7a4a28'), NIEVE = mat('#ffffff');
+      const ventanaLinda = (cx, cz, w, ry, y1 = 1.2, y2 = 3) => { const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; S.add(g); const h = y2 - y1, ym = (y1 + y2) / 2;
+        for (const sx of [-1, 1]) { const pg = malla(geo('caja', .5, h + .1, .06), VERDE, sx * (w / 2 + .3), ym, .02, g); for (let k = 0; k < 4; k++) malla(geo('caja', .42, .03, .02), BLANCO, sx * (w / 2 + .3), y1 + .2 + k * (h - .3) / 3, .06, g); }
+        malla(geo('caja', w + .2, .1, .12), BLANCO, 0, y2 + .06, .05, g); malla(geo('caja', w + .3, .08, .28), BLANCO, 0, y1 - .02, .12, g);
+        malla(geo('caja', w, .32, .36), MAD, 0, y1 - .26, .3, g); malla(geo('caja', w - .08, .05, .3), '#4a2e1a', 0, y1 - .08, .3, g);
+        const n = Math.max(3, Math.round(w / .45)); for (let k = 0; k < n; k++) { const x = -w / 2 + .25 + k * (w - .5) / (n - 1);
+          for (let j = 0; j < 5; j++) { const pt = malla(geo('esf', .07, 6, 4), k % 3 === 1 ? '#ffffff' : '#e0263d', x + Math.cos(j * 1.26) * .08, y1 + .02, .3 + Math.sin(j * 1.26) * .08, g); pt.scale.y = .45; }
+          malla(geo('esf', .04, 6, 4), '#f2c94c', x, y1 + .05, .3, g); malla(geo('esf', .1, 6, 4), '#3f8a4a', x + .1, y1 - .04, .38, g); }
+        malla(geo('caja', w + .05, .05, .38), NIEVE, 0, y1 - .09 + .2 * 0, .3, g).visible = false; };
+      // Fachada (z = 9, hacia +z)
+      ventanaLinda(-8.4, CASA.z2 + .15, 2.8, 0); ventanaLinda(3.5, CASA.z2 + .15, 3, 0); ventanaLinda(8, CASA.z2 + .15, 3, 0);
+      // Lado del lago (x = -11, hacia -x), cocina (x = 11, hacia +x) y atrás
+      ventanaLinda(CASA.x1 - .15, 3.7, 3.6, -Math.PI / 2); ventanaLinda(CASA.x2 + .15, 4.5, 3, Math.PI / 2); ventanaLinda(7.5, CASA.z1 - .15, 3, Math.PI);
+      // Corona en la puerta principal y faroles a los lados
+      { const c = new THREE.Group(); c.position.set(-4.9, 2.35, CASA.z2 + .24); S.add(c); const ar = malla(geo('toro', .32, .11, 10, 24), '#2f7a4a', 0, 0, 0, c);
+        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; malla(geo('esf', .05, 6, 4), k % 2 ? '#e0263d' : '#f2c94c', Math.cos(a) * .32, Math.sin(a) * .32, .1, c); }
+        malla(geo('caja', .28, .1, .05), '#e0263d', 0, -.34, .1, c); for (const sx of [-1, 1]) { const l = malla(geo('caja', .07, .28, .04), '#e0263d', sx * .08, -.5, .1, c); l.rotation.z = sx * .3; } }
+      for (const x of [-6.35, -3.45]) { const f = new THREE.Group(); f.position.set(x, 2.25, CASA.z2 + .3); S.add(f); malla(geo('caja', .06, .06, .3), '#2b2b33', 0, .15, -.12, f);
+        malla(geo('caja', .26, .36, .26), mat('#ffe7a8', { brillo: 60 }), 0, 0, 0, f); malla(geo('cono', .22, .18, 4), '#2b2b33', 0, .27, 0, f).rotation.y = Math.PI / 4; malla(geo('caja', .3, .04, .3), '#2b2b33', 0, -.19, 0, f);
+        const l = new THREE.PointLight(0xffd99a, .5, 5); l.position.set(0, 0, .3); f.add(l); }
+      // Zócalo de piedra alrededor de la casa
+      { const tP = texCanvas(256, 64, (c) => { c.fillStyle = '#8f8a83'; c.fillRect(0, 0, 256, 64); for (let y = 0; y < 64; y += 21) for (let x = (y / 21) % 2 ? -20 : 0; x < 256; x += 42) { c.fillStyle = ['#a7a29a', '#9b958d', '#b3aea6', '#8a857e'][(x + y) % 4 === 0 ? 0 : ((x * 7 + y) >> 3) % 4]; c.beginPath(); c.roundRect ? c.roundRect(x + 2, y + 2, 38, 17, 6) : c.rect(x + 2, y + 2, 38, 17); c.fill(); } });
+        tP.wrapS = THREE.RepeatWrapping; const mP = (L) => { const t = tP.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.set(L / 2, 1); return new THREE.MeshLambertMaterial({ map: t }); };
+        malla(geo('caja', 22.4, .5, .12), mP(22.4), 0, .25, CASA.z1 - .2, S); for (const x of [CASA.x1 - .2, CASA.x2 + .2]) malla(geo('caja', .12, .5, 18.4), mP(18.4), x, .25, 0, S);
+        malla(geo('caja', 5.8, .5, .12), mP(5.8), -8.1 + 6.7, .25, CASA.z2 + .2, S); malla(geo('caja', 10.2, .5, .12), mP(10.2), 5.9, .25, CASA.z2 + .2, S); }
+      // Foquitos de colores en la orilla del techo de la fachada (parpadean suavecito)
+      { const cols = [0xff4d6d, 0x4dd4ff, 0xffd34d, 0x6dff8a, 0xff8ae0], focos = [];
+        for (let k = 0; k <= 44; k++) { const x = CASA.x1 + k * .5, y = ALTO + .5 - Math.sin(k * Math.PI / 4) ** 2 * .12; const f = malla(geo('esf', .07, 8, 6), new THREE.MeshBasicMaterial({ color: cols[k % 5] }), x, y, CASA.z2 + .38, S, false); focos.push(f); }
+        M.animar((t) => { focos.forEach((f, i) => { f.visible = Math.sin(t * 2.2 + i * .9) > -.65; }); }); }
+      // Arbustos con nieve junto a la casa
+      for (const [x, z, r] of [[-10.3, CASA.z2 + .9, .55], [-0.8, CASA.z2 + .8, .5], [1.6, CASA.z2 + .85, .6], [10.3, CASA.z2 + .85, .55], [CASA.x2 + .85, -7.6, .55], [CASA.x1 - .85, -7.8, .5]]) {
+        const b = malla(geo('esf', r, 12, 9), '#2f6b3a', x, r * .7, z, S); b.scale.y = .8; const n = malla(geo('esf', r * .82, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2.4), NIEVE, x, r * .95, z, S); n.scale.y = .55;
+        for (let k = 0; k < 4; k++) malla(geo('esf', .06, 6, 4), '#e0263d', x + Math.cos(k * 1.7) * r * .8, r * .6, z + Math.sin(k * 1.7) * r * .8, S); }
+    }
     const piso = (x1, z1, x2, z2, tex) => { const p = new THREE.Mesh(geo('plano', x2 - x1, z2 - z1), new THREE.MeshLambertMaterial({ map: tex })); p.rotation.x = -Math.PI / 2; p.position.set((x1 + x2) / 2, .03, (z1 + z2) / 2); p.receiveShadow = true; S.add(p); pisos.push(p); pisosCasa.push(p); return p; };
     piso(-11, -2, 1, 9, tMadera('#c99566', '#bd8a5c', [3, 3])); piso(1, -2, 11, 9, tAzulejo('#f4ead8', '#e2d4bc', [6, 7]));
     piso(-11, -9, -6, -2, tAzulejo('#ffffff', '#d6e6dc', [4, 5])); piso(-6, -9, 4, -2, tMadera('#b98557', '#ad7a4e', [3, 2])); piso(4, -9, 11, -2, tAzulejo('#e9eef6', '#cfd8e6', [5, 5]));
@@ -1096,11 +1148,14 @@ const VIDA = (() => {
     /* ================= LOS CARROS ================= */
     function carroFamiliar() {
       const g = new THREE.Group(), c = mat('#8a8f99', { brillo: 90 }), v = mat('#a9c4e6', { brillo: 140, op: .26 });
-      malla(geo('caja', 3.2, .75, 1.5), c, 0, .7, 0, g);
+      // Carrocería hueca (piso, costados, cofre y cajuela) para que se vean los asientos por las ventanas
+      malla(geo('caja', 3.2, .12, 1.5), c, 0, .38, 0, g); for (const z of [-.72, .72]) malla(geo('caja', 3.2, .7, .06), c, 0, .72, z, g);
+      malla(geo('caja', 1.05, .75, 1.5), c, 1.075, .7, 0, g); malla(geo('caja', .1, .75, 1.5), c, -1.55, .7, 0, g);
+      malla(geo('caja', 2.1, .04, 1.38), '#3a3d4a', -.5, .45, 0, g);   // alfombra
       // Cabina con ventanas grandes (se ve quién va adentro): techo y postes
       malla(geo('caja', 2.5, .08, 1.46), c, -.25, 1.79, 0, g); for (const x of [-1.47, -.55, .55]) for (const z of [-.69, .69]) malla(geo('caja', .1, .72, .08), c, x, 1.43, z, g); malla(geo('caja', .08, .72, 1.4), c, -1.47, 1.43, 0, g);
       const vid = malla(geo('caja', 2.3, .62, 1.45), v, -.25, 1.43, 0, g); vid.renderOrder = 2; const pb = malla(geo('caja', .05, .55, 1.3), v, 1.02, 1.42, 0, g); pb.rotation.z = .35; g.userData.parabrisas = pb;
-      malla(geo('caja', 3.22, .12, 1.52), '#ffffff', 0, .95, 0, g);
+      for (const z of [-.76, .76]) malla(geo('caja', 3.22, .12, .04), '#ffffff', 0, .95, z, g); malla(geo('caja', 1.07, .12, 1.52), '#ffffff', 1.075, .95, 0, g);
       for (const x of [-1, 1]) for (const z of [-.76, .76]) malla(geo('cil', .32, .32, .24, 16), '#22264a', x, .32, z, g).rotation.x = Math.PI / 2;
       for (const z of [-.5, .5]) malla(geo('esf', .09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff3c4 }), 1.61, .8, z, g, false);
       malla(geo('caja', 1.8, .08, 1.2), '#5a5f70', -.25, 1.86, 0, g);
@@ -1109,7 +1164,8 @@ const VIDA = (() => {
     }
     function carroDeportivo() {
       const g = new THREE.Group(), c = mat('#141418', { brillo: 160 }), v = mat('#3a3f55', { brillo: 140, op: .85 });
-      malla(geo('caja', 3.3, .5, 1.5), c, 0, .55, 0, g);
+      malla(geo('caja', 3.3, .1, 1.5), c, 0, .35, 0, g); for (const z of [-.72, .72]) malla(geo('caja', 3.3, .5, .06), c, 0, .55, z, g); malla(geo('caja', 1.35, .5, 1.5), c, .975, .55, 0, g); malla(geo('caja', .4, .5, 1.5), c, -1.45, .55, 0, g);
+      malla(geo('caja', 1.7, .03, 1.38), '#2a1d1d', -.45, .41, 0, g);
       const pb = malla(geo('caja', .04, .42, 1.3), v, .28, 1.0, 0, g); pb.rotation.z = .55; g.userData.parabrisas = pb;   // descapotable: solo el parabrisas
       malla(geo('caja', 1.5, .06, .12), c, -.55, .84, -.7, g); malla(geo('caja', 1.5, .06, .12), c, -.55, .84, .7, g);
       malla(geo('caja', .9, .06, 1.5), c, 1.05, .82, 0, g).rotation.z = -.12;
@@ -1215,24 +1271,11 @@ const VIDA = (() => {
     const fam = {};
     /* ================= LAS BEBÉS: de recién nacidas no caminan, se cargan en brazos; después gatean ================= */
     const tapeteJ = [];
-    const MOISES = [-2.8, 4.6], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
+    const MOISES = [-2.8, 4.6, 0], TAPETE = [-6.6, 4.7], BOTE = [W(-10.35), Zu(-3.35)];
     const LARGO_B = .86, LADO_B = .22;      // medidas de la bebé acostada
     // El moisés de la sala: canasta ovalada de mimbre sobre patas cruzadas, colchoncito, capota y cobijita
-    let moisesG = null;
+    let moisesG = null, moisesId = null;
     {
-      const g = new THREE.Group(), mimbre = new THREE.MeshLambertMaterial({ map: texRayas('#e2c48c', '#cfa968', 10), side: THREE.DoubleSide }), mad = mat('#b98a52');
-      for (const z of [-.42, .42]) for (const s2 of [-1, 1]) { const l = malla(geo('cil', .025, .025, .62, 6), mad, 0, .28, z, g); l.rotation.z = s2 * .42; }
-      const barra = malla(geo('cil', .02, .02, .9, 6), mad, 0, .1, 0, g); barra.rotation.x = Math.PI / 2;
-      const cesta = new THREE.Mesh(geo('cil', .36, .28, .32, 28, 1, true), mimbre); cesta.position.set(0, .62, 0); cesta.scale.set(1, 1, 1.6); g.add(cesta);
-      const fondo = malla(geo('cil', .28, .28, .03, 24), '#d6b67c', 0, .47, 0, g); fondo.scale.z = 1.6;
-      const colchon = malla(geo('cil', .3, .3, .08, 24), '#ffffff', 0, .52, 0, g); colchon.scale.z = 1.6;
-      const borde = malla(geo('toro', .36, .035, 8, 32), '#fff4f8', 0, .78, 0, g); borde.rotation.x = Math.PI / 2; borde.scale.set(1, 1.6, 1);
-      const capota = new THREE.Mesh(geo('esf', .4, 20, 12, 0, Math.PI, 0, Math.PI / 2), mat('#ffc6dc', { doble: true })); capota.position.set(0, .74, -.3); capota.rotation.y = Math.PI; capota.scale.set(.95, .75, .92); g.add(capota);
-      const almohada = malla(geo('esf', .14, 12, 8), '#ffffff', 0, .58, -.36, g); almohada.scale.set(1.4, .45, .9);
-      const cobija = malla(geo('caja', .5, .05, .34), '#ffb0cd', 0, .6, .3, g); cobija.rotation.x = .05;
-      malla(geo('esf', .05, 8, 6), '#ff6fa6', .22, .8, .52, g); malla(geo('esf', .05, 8, 6), '#ff6fa6', -.22, .8, .52, g);
-      moisesG = g;
-      poner(g, MOISES[0], MOISES[1], 0, 1);   // solo estorba el paso cuando ya hay bebé (ver abajo)
       const tp = new THREE.Mesh(geo('circ', 1.05, 28), mat('#c9e8ff')); tp.rotation.x = -Math.PI / 2; tp.position.set(TAPETE[0], .06, TAPETE[1]); S.add(tp); tapeteJ.push(tp);
       for (let i = 0; i < 6; i++) { const e = new THREE.Mesh(geo('circ', .2, 5), mat(['#ffd34d', '#ff8fb8', '#7fd6a8'][i % 3])); e.rotation.x = -Math.PI / 2; e.rotation.z = i; e.position.set(TAPETE[0] + Math.cos(i * 1.05) * .68, .065, TAPETE[1] + Math.sin(i * 1.05) * .68); S.add(e); tapeteJ.push(e); }
     }
@@ -1265,7 +1308,7 @@ const VIDA = (() => {
     const reciente = (a) => a.tipo === 'bebe' && !window.__gatea && ahoraJ() - ((st()._historia || {}).tj ?? ahoraJ()) < CICLO;
     const cunaDe = (a) => anios(a.m.id) < 1 ? 'cunaP' : 'cuna';   // de 0 a 1 año duerme en la recámara de sus papás
     const LUGAR_B = {   // centro del cuerpo, altura del colchón y hacia dónde queda la cabeza
-      moises: () => [MOISES[0], .55, MOISES[1] + .02, 0],
+      moises: () => [MOISES[0] + Math.sin(MOISES[2]) * .02, .55, MOISES[1] + Math.cos(MOISES[2]) * .02, MOISES[2]],
       cuna: () => [CUNA[0] + .32, .95, CUNA[1] - .05, Math.PI / 2],
       cunaP: () => [CUNA_P[0] + .32, .95, CUNA_P[1] - .05, Math.PI / 2],
       cambiador: () => [CAMBIADOR[0] + .06, 1.0, CAMBIADOR[1] + .05, 0],
@@ -1273,7 +1316,7 @@ const VIDA = (() => {
       tina: () => [TINA[0], .85, TINA[1], 0],
     };
     // Dónde pararse para alcanzar a la bebé
-    const ACERCA_B = { moises: () => [MOISES[0] + .9, MOISES[1] + .2, -Math.PI / 2], cuna: () => [CUNA[0], CUNA[1] + 1.15, Math.PI], cunaP: () => [CUNA_P[0], CUNA_P[1] - 1.15, 0], cambiador: () => [CAMBIADOR[0] + .95, CAMBIADOR[1] + .1, -Math.PI / 2], sillaAlta: (a) => { const c = SILLAS_C[SILLA_NINA[a ? a.m.id : 'n1']]; return [c.x - Math.sin(c.r) * 1.05, c.z - Math.cos(c.r) * 1.05, c.r]; }, tina: () => [TINA[0], TINA[1] + 1.5, Math.PI] };
+    const ACERCA_B = { moises: () => { const r = MOISES[2]; return [MOISES[0] + Math.cos(r) * .9 + Math.sin(r) * .2, MOISES[1] - Math.sin(r) * .9 + Math.cos(r) * .2, -Math.PI / 2 + r]; }, cuna: () => [CUNA[0], CUNA[1] + 1.15, Math.PI], cunaP: () => [CUNA_P[0], CUNA_P[1] - 1.15, 0], cambiador: () => [CAMBIADOR[0] + .95, CAMBIADOR[1] + .1, -Math.PI / 2], sillaAlta: (a) => { const c = SILLAS_C[SILLA_NINA[a ? a.m.id : 'n1']]; return [c.x - Math.sin(c.r) * 1.05, c.z - Math.cos(c.r) * 1.05, c.r]; }, tina: () => [TINA[0], TINA[1] + 1.5, Math.PI] };
     const libreCerca = (x, z) => { if (puntoLibre(x, z)) return [x, z]; const c = cercano(x, z); return c ? [GX0 + (c[0] + .5) * CEL, GZ0 + (c[1] + .5) * CEL] : [x, z]; };
     const otroPerfil = () => M.PERFIL === 'lalito' ? 'brittani' : 'lalito';
     const avDe = (pf) => pf === M.PERFIL ? yo : el;
@@ -1451,7 +1494,7 @@ const VIDA = (() => {
         const mov = gateo(a, cx, cz, t); postura(a, mov ? 'gatea' : 'sentada', mov ? t : t);
       }
       for (const a of Object.values(fam)) if (a.manta && (a.tipo !== 'bebe' || !a.bb || a.bb.m !== 'piso' || !reciente(a))) a.manta.visible = false;
-      { for (const [id, k] of Object.entries(SILLA_NINA)) { const b = !!(fam[id] && anios(id) < 4); SILLAS_C[k].alta.visible = b; SILLAS_C[k].normal.visible = !b; } const g = hayGateo(); for (const o of tapeteJ) o.visible = g; if (moisesG) { const v = Object.values(fam).some(x => x.tipo === 'bebe'); moisesG.visible = v; if (v !== moisesG.userData.bloq) { moisesG.userData.bloq = v; const r = [MOISES[0] - .35, MOISES[1] - .55, MOISES[0] + .35, MOISES[1] + .55]; if (v) bloquear(...r, .2); else despejar(r[0] - .2, r[1] - .2, r[2] + .2, r[3] + .2); } } }
+      { for (const [id, k] of Object.entries(SILLA_NINA)) { const b = !!(fam[id] && anios(id) < 4); SILLAS_C[k].alta.visible = b; SILLAS_C[k].normal.visible = !b; } const g = hayGateo(); for (const o of tapeteJ) o.visible = g; }
       // Quien carga a la bebé la sostiene con los dos brazos
       for (const q of [yo, el]) {
         if (!bebeCargada(q)) continue; const p = q.p, w = q.arrulla > M.reloj ? Math.sin(t * 4) : 0;
@@ -1929,18 +1972,21 @@ const VIDA = (() => {
     function puertaCerrada(x, z, px, pz) { if (chocaHoja(x, z, px, pz)) return true; for (const d of PUERTAS) { if (d.k > .85) continue; const a = d.horiz ? Math.abs(z - d.z) : Math.abs(x - d.x), b = d.horiz ? Math.abs(x - d.x) : Math.abs(z - d.z); if (a < .38 && b < d.ancho / 2) return true; } return false; }
     const puertaCerca = (p, r = 1.7) => { let mejor = null, dm = r; for (const d of PUERTAS) { const dd = Math.hypot(p.x - d.x, p.z - d.z); if (dd < dm) { dm = dd; mejor = d; } } return mejor; };
     const abrirPuerta = (d, si = true, remoto) => { if (!d || d.obj === (si ? 1 : 0)) return; d.obj = si ? 1 : 0; d.tLibre = 0; M.sonar('pop'); if (!remoto) M.presencia({ vida: { acc: 'puertaV', i: PUERTAS.indexOf(d), si: si ? 1 : 0 } }); };
+    let yoMueve = false; const yoAnt = new THREE.Vector3();   // si caminas con el joystick hacia una puerta, también se abre sola
     M.animar((t, dt) => {
+      yoMueve = yo.raiz.position.distanceToSquared(yoAnt) > 1e-5; yoAnt.copy(yo.raiz.position);
       for (const d of PUERTAS) {
         // Quien camina solito (la familia, o tú cuando vas con un botón) abre la puerta al llegar
         let cerca = false;
-        for (const a of M.avatares) { if (!a || !a.raiz || !a.raiz.visible) continue; const q = a.raiz.position, dd = Math.hypot(q.x - d.x, q.z - d.z); if (dd < 2.4) cerca = true; if (dd < 1.8 && a.destino && d.obj === 0) abrirPuerta(d); }
+        for (const a of M.avatares) { if (!a || !a.raiz || !a.raiz.visible) continue; const q = a.raiz.position, dd = Math.hypot(q.x - d.x, q.z - d.z); if (dd < 2.4) cerca = true; if (dd < 1.8 && (a.destino || (a === yo && yoMueve)) && d.obj === 0 && Math.abs(q.y - d.hoja.getWorldPosition(vB).y) < 1.5) abrirPuerta(d); }
         if (d.obj === 1) { if (cerca) d.tLibre = 0; else if ((d.tLibre += dt) > 5) abrirPuerta(d, false); }
         if (d.k !== d.obj) { const k0 = d.k, r0 = d.hoja.rotation.y; d.k += Math.sign(d.obj - d.k) * Math.min(Math.abs(d.obj - d.k), dt * 1.8); const e = d.k < .5 ? 2 * d.k * d.k : 1 - (-2 * d.k + 2) ** 2 / 2; d.hoja.rotation.y = d.ang * e;
           // Si alguien está donde va a pasar la hoja, la puerta se espera (no lo atraviesa)
           const sg = segHoja(d), hy = d.hoja.getWorldPosition(vB).y, hx = vB.x, hz = vB.z, R = d.ancho - .1;
           // Si estás donde barre la hoja, te haces a un lado (caminando) para dejarla abrir; a los demás la puerta los espera
           { const p = yo.raiz.position, dd = Math.hypot(p.x - hx, p.z - hz); if (yo.raiz.visible && Math.abs(p.y - hy) < 1.5 && dd < R + .35 && distSeg(p.x, p.z, sg) < .45 && !yo.destino && !bloqueado()) { const k2 = (R + .5) / Math.max(.2, dd); irA(yo, hx + (p.x - hx) * k2, hz + (p.z - hz) * k2); } }
-          if (M.avatares.some(a => a && a.raiz && a.raiz.visible && Math.abs(a.raiz.position.y - hy) < 1.5 && distSeg(a.raiz.position.x, a.raiz.position.z, sg) < .3)) { d.k = k0; d.hoja.rotation.y = r0; } }
+          // espera un momentito a que se quiten; si no, sigue (nunca se queda atorada)
+          if ((d.espera || 0) < .7 && M.avatares.some(a => a && a.raiz && a.raiz.visible && Math.abs(a.raiz.position.y - hy) < 1.5 && distSeg(a.raiz.position.x, a.raiz.position.z, sg) < .3)) { d.k = k0; d.hoja.rotation.y = r0; d.espera = (d.espera || 0) + dt; } else d.espera = 0; }
         d.seg = d.k > .02 ? segHoja(d) : null;
       }
     });
@@ -2011,12 +2057,13 @@ const VIDA = (() => {
       familiar: { chofer: [-.12, .74, -.33], copi: [-.12, .74, .33], ojoCopi: [-.15, 1.6, .33], atras: [[-.95, .74, -.42], [-.95, .74, 0], [-.95, .74, .42]], cajuela: [-1.38, .8, 0] },
     };
     // Asientos de verdad para que se vean desde afuera, y la sillita para la bebé en el familiar
-    function asiento(g, x, y, z, c, w = .4) { malla(geo('caja', .42, .08, w), c, x, y - .04, z, g); const r = malla(geo('caja', .08, .48, w), c, x - .22, y + .2, z, g); r.rotation.z = .12; malla(geo('caja', .07, .12, w * .7), c, x - .25, y + .5, z, g); }
+    function asiento(g, x, y, z, c, w = .4) { malla(geo('caja', .42, .08, w), c, x, y - .04, z, g); const r = malla(geo('caja', .08, .48, w), c, x - .22, y + .2, z, g); r.rotation.z = .12; malla(geo('caja', .07, .12, w * .7), c, x - .25, y + .5, z, g); malla(geo('caja', .43, .015, w * .3), '#ffffff', x, y + .005, z, g); }
     { const d = AUTOS.deportivo.obj, f = AUTOS.familiar.obj, A = ASIENTOS;
-      asiento(d, A.deportivo.chofer[0], A.deportivo.chofer[1], A.deportivo.chofer[2], '#1b1b22', .38); asiento(d, A.deportivo.copi[0], A.deportivo.copi[1], A.deportivo.copi[2], '#1b1b22', .38);
+      asiento(d, A.deportivo.chofer[0], A.deportivo.chofer[1], A.deportivo.chofer[2], '#b3263a', .38); asiento(d, A.deportivo.copi[0], A.deportivo.copi[1], A.deportivo.copi[2], '#b3263a', .38);
       for (const z of [-.06, .06]) malla(geo('caja', .9, .015, .02), '#e0263d', A.deportivo.chofer[0] + .05, A.deportivo.chofer[1] - .03, A.deportivo.chofer[2] + z * 3, d);
-      asiento(f, A.familiar.chofer[0], A.familiar.chofer[1], A.familiar.chofer[2], '#3b3f5c', .4);
-      malla(geo('caja', .42, .08, 1.3), '#3b3f5c', A.familiar.atras[0][0], A.familiar.atras[0][1] - .04, 0, f); malla(geo('caja', .08, .5, 1.3), '#3b3f5c', A.familiar.atras[0][0] - .22, A.familiar.atras[0][1] + .2, 0, f);
+      asiento(f, A.familiar.chofer[0], A.familiar.chofer[1], A.familiar.chofer[2], '#5b6fa8', .4); asiento(f, A.familiar.copi[0], A.familiar.copi[1], A.familiar.copi[2], '#5b6fa8', .4);
+      malla(geo('caja', .42, .08, 1.3), '#5b6fa8', A.familiar.atras[0][0], A.familiar.atras[0][1] - .04, 0, f); malla(geo('caja', .08, .5, 1.3), '#5b6fa8', A.familiar.atras[0][0] - .22, A.familiar.atras[0][1] + .2, 0, f);
+      for (const [x, y] of [[A.familiar.chofer[0], A.familiar.chofer[1]], [A.familiar.atras[0][0], A.familiar.atras[0][1]]]) malla(geo('caja', .44, .3, 1.36), '#3a3d4a', x, y - .23, 0, f);   // base de los asientos
       // Sillita de bebé (atrás a la derecha)
       const sl = new THREE.Group(), [sx, sy, sz] = A.familiar.atras[2]; sl.position.set(sx + .02, sy, sz); f.add(sl);
       malla(geo('caja', .34, .06, .3), '#ff8fb8', 0, .03, 0, sl); malla(geo('caja', .06, .34, .3), '#ff8fb8', -.16, .2, 0, sl); for (const s of [-1, 1]) malla(geo('caja', .3, .18, .04), '#ff6fa6', -.02, .12, s * .15, sl);
@@ -3287,6 +3334,7 @@ const VIDA = (() => {
     function recibirCompra(id, cant) { const d = DECO_ID[id]; if (d.ingr) { gastar({ ingredientes: d.ingr * cant }); return; } sumarDeco({ [id]: cant * (d.cant || 1) }); }
     function dibujarDeco(id, it) {
       if (decoObjs.has(id)) { const o = decoObjs.get(id); S.remove(o); decoObjs.delete(id); if (o.userData.capas) sup.arbol = sup.arbol.filter(c => !o.userData.capas.includes(c)); }
+      if (id === moisesId) { moisesG = null; moisesId = null; }
       if (!it || it.borrado || !DECO_ID[it.k]) return;
       if (it.p && Math.abs(it.p[0] - 112) < 12 && Math.abs(it.p[2] + 48) < 10) { it = Object.assign({}, it, { p: [it.p[0] - 112 + UX, it.p[1], it.p[2] + 48 + UZ] }); datos.poner(id, it); }   // la planta alta se mudó
       const d = DECO_ID[it.k], o = d.id === 'arbol' ? MN.arbolGrande() : null;
@@ -3300,6 +3348,7 @@ const VIDA = (() => {
       else obj.quaternion.setFromUnitVectors(V3(0, 0, 1), n);
       obj.userData.decoId = id; obj.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } if (x.userData.anim) M.animar(x.userData.anim); });
       S.add(obj); decoObjs.set(id, obj);
+      if (it.k === 'moises') { moisesG = obj; moisesId = id; MOISES[0] = it.p[0]; MOISES[1] = it.p[2]; MOISES[2] = it.r || 0; }
     }
     const decoItems = () => Object.entries(st()).filter(([k, v]) => k.startsWith('_deco_') && !v.borrado);
     for (const [id, it] of decoItems()) dibujarDeco(id, it);
@@ -3854,7 +3903,7 @@ const VIDA = (() => {
           const extra = [['🍼', `Darle biberón a ${n}`, () => cuidar(c.m.id, 'comer')], ['🎶', `Arrullar a ${n}`, () => cuidar(c.m.id, 'jugar')], ['🧷', `Cambiarle el pañal`, () => cuidar(c.m.id, 'panal')]];
           if (dd(anios(c.m.id) < 1 ? CUNA_P : CUNA) < 3) extra.unshift(['🛏️', `Dormirla en su cuna`, () => cuidar(c.m.id, 'dormir')]);
           if (dd(TINA) < 3) extra.unshift(['🛁', `Bañar a ${n}`, () => cuidar(c.m.id, 'banar')]);
-          if (dd(MOISES) < 2.6) extra.unshift(['🧺', `Acostarla en el moisés`, () => dejarBebe(c, 'moises')]);
+          if (moisesG && dd(MOISES) < 2.6) extra.unshift(['🧺', `Acostarla en el moisés`, () => dejarBebe(c, 'moises')]);
           { const sa = SILLAS_C[SILLA_NINA[c.m.id]]; if (Math.hypot(p.x - sa.x, p.z - sa.z) < 2.6) extra.unshift(['🪑', `Sentarla en su silla alta`, () => dejarBebe(c, 'sillaAlta')]); }
           const lugarOps = extra.filter(o => ['🛏️', '🛁', '🧺', '🪑'].includes(o[0])), cuidados = extra.filter(o => !lugarOps.includes(o));
           op.unshift(...lugarOps, ['👶', `Dejar a ${n} aquí`, () => dejarBebe(c, 'piso')], ...cuidados);
@@ -4166,6 +4215,7 @@ const VIDA = (() => {
       for (const id of ['n1', 'n2', 'n3']) { const m = st()[id]; if (m && typeof m.nace === 'number') datos.poner(id, Object.assign({}, m, { nace: f(m.nace) })); }
       for (const pf of ['lalito', 'brittani']) { const w = st()['_trabajo_' + pf]; if (w && w.hasta) datos.poner('_trabajo_' + pf, Object.assign({}, w, { hasta: f(w.hasta) })); }
     } catch (e) { } })();
+    if (!st()._moisesPuesto) { datos.poner('_moisesPuesto', { si: 1 }); if (!Object.values(st()).some(v => v && v.k === 'moises' && !v.borrado)) datos.poner('_deco_moises', { k: 'moises', p: [MOISES[0], 0, MOISES[1]], n: [0, 1, 0], r: 0 }); }
     pintarHud();
     if (!st()._historia) setTimeout(() => M.aviso('💞 Aquí empieza su historia: solo ustedes dos en su casita del bosque', 4500), 800);
     return { datos };
