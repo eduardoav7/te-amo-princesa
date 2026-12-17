@@ -1626,8 +1626,22 @@ const VIDA = (() => {
     const sumar = (id, n, max) => datos.poner(id, Object.assign({}, st()[id] || {}, { n: Math.min(max, ((st()[id] || {}).n || 0) + n) }));
     // Guardarropa: la ropa que cada quien ha usado (para cambiarse solitos cada día)
     function guardarCloset(pf) { if (pf !== M.PERFIL) return; const r = Object.assign({}, st()['_ropa_' + pf] || {}); delete r.t; delete r.por; delete r.auto; const k = JSON.stringify(r), c = (st()['_closet_' + pf] || {}).l || []; if (k === '{}' || c.includes(k)) return; datos.poner('_closet_' + pf, { l: [...c, k].slice(-8) }); }
+    /* Ropa limpia con colores distintos: cada día y después de bañarse se ponen otro conjunto */
+    const alAzar = (l, no) => { const f = l.filter(x => x !== no); return (f.length ? f : l)[Math.floor(Math.random() * (f.length ? f.length : l.length))]; };
+    function ropaNueva(pf) {
+      if (bodaHoy()) return;
+      if (pf === 'lalito') { const r = Object.assign({}, ROPA_EL0, st()._ropa_lalito || {}); delete r.t; delete r.por;
+        r.c = alAzar(ROPA_EL.c.map(x => x[1]), r.c); r.p = alAzar(ROPA_EL.p.map(x => x[1]), r.p); r.z = alAzar(ROPA_EL.z.map(x => x[1]), r.z);
+        if (Math.random() < .5) r.acc = alAzar(ROPA_EL.acc.map(x => x[1]), r.acc);
+        datos.poner('_ropa_lalito', Object.assign(r, { auto: 1 })); }
+      else { const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); delete r.t; delete r.por;
+        r.top = alAzar(ROPA.top.filter(x => x.vestido !== 'largo').map(x => x.id), r.top);
+        r.abajo = alAzar(ROPA.abajo.map(x => x.id), r.abajo); r.zapatos = alAzar(ROPA.zapatos.filter(x => !x.brillo).map(x => x.id), r.zapatos);
+        if (Math.random() < .4) r.peinado = alAzar(ROPA.peinado.map(x => x.id), r.peinado);
+        datos.poner('_ropa_brittani', Object.assign(r, { auto: 1 })); }
+    }
     function cambiarseDiario() {
-      for (const pf of ['lalito', 'brittani']) { const c = (st()['_closet_' + pf] || {}).l || []; if (c.length < 2) continue; const r = Object.assign({}, st()['_ropa_' + pf] || {}); delete r.t; delete r.por; delete r.auto; const i = c.indexOf(JSON.stringify(r)); datos.poner('_ropa_' + pf, Object.assign(JSON.parse(c[(i + 1) % c.length]), { auto: 1 })); }
+      for (const pf of ['lalito', 'brittani']) ropaNueva(pf);
       for (const av of [yo, el]) if (av.raiz.visible) M.particulas('✨', av.raiz.position.clone().setY(1.6), 8, .4);
     }
     // Cada día nuevo: se cambian de ropa (la sucia va al cesto) y la basura de la casa crece
@@ -1804,7 +1818,7 @@ const VIDA = (() => {
     }
     function banarme(donde) {
       if (ocupado) return; manosLibres(); ocupado = 'bano'; if (corriendo) ponerCorrer(false);
-      const fin = () => { yo.base = null; yo.p.g.position.y = 0; trajeBano(yo, false); vapor(false); if (ocupado === 'bano') ocupado = null; };
+      const fin = () => { yo.base = null; yo.p.g.position.y = 0; trajeBano(yo, false); vapor(false); if (ocupado === 'bano') { ocupado = null; ropaNueva(M.PERFIL); M.aviso('🛁 Ropa limpia y nueva ✨', 2200); } };
       setTimeout(() => { if (ocupado === 'bano') fin(); }, 20000);
       if (donde === 'regadera') {
         const [x, z] = REGADERA;
@@ -4205,7 +4219,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { ropaNueva,  llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     // Si cambió lo que dura un día, se ajustan los relojes guardados para que sigan en el mismo día y la misma hora
     (function migrarCiclo() { try {
       const viejo = st()._ciclo ? st()._ciclo.c : 6 * 60000; if (viejo === CICLO) return; datos.poner('_ciclo', { c: CICLO });
