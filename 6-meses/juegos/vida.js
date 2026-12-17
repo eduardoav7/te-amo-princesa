@@ -3884,7 +3884,7 @@ const VIDA = (() => {
     // Si hay más de dos opciones, el segundo botón abre la lista completa
     // Botones dinámicos: solo salen los de primera necesidad (puertas, escaleras, carros, entrar/salir…) cuando estás cerca;
     // lo demás (limpiar, cocinar, bañarse…) vive en el botón "⋯", que abre una lista pegada a la derecha
-    const PRIMERA = /puerta|Subir al segundo|Bajar a la planta|Manejar|copiloto|Bajarme|Entrar a la casa|Regresar a casa|Levantarme|hospital|Esperando|Salir/i;
+    const PRIMERA = /puerta|Subir al segundo|Bajar a la planta|Manejar|copiloto|Bajarme|Entrar a la casa|Regresar a casa|Levantarme|hospital|Esperando|Salir|moisés|cuna|cambiador|Acostarla|Dormirla|Cargar a|Sacar la basura/i;
     const masOps = document.createElement('div'); masOps.id = 'masOps'; masOps.hidden = true;
     masOps.style.cssText = 'position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);max-height:calc(100vh - 170px);width:min(270px,46vw);display:flex;flex-direction:column;gap:6px;z-index:30;overflow:auto;padding:8px;border-radius:18px;background:rgba(34,38,74,.4);backdrop-filter:blur(4px)';
     btnA.parentNode.appendChild(masOps);
@@ -3947,7 +3947,9 @@ const VIDA = (() => {
     }
     // Sacar la basura: se saca la bolsa del bote y se lleva al contenedor de la carretera
     function llevarBolsa(av, on) { if (av.p.bolsaB) { av.raiz.remove(av.p.bolsaB); av.p.bolsaB = null; } if (!on) return; const g = new THREE.Group(); const b = malla(geo('esf', .26, 14, 10), '#2b2b33', 0, 0, 0, g); b.scale.set(1, 1.25, 1); malla(geo('cono', .07, .18, 8), '#2b2b33', 0, .36, 0, g); malla(geo('toro', .05, .012, 6, 12), '#ffd34d', 0, .42, 0, g); g.position.set(.42, .55, .12); av.raiz.add(g); av.p.bolsaB = g; }
-    M.animar(() => { for (const av of [yo, el]) if (av.p && av.p.bolsaB) av.p.brazoD.rotation.set(-.15, 0, .35); });
+    setTimeout(() => M.animar(() => { for (const av of [yo, el]) { if (!av.p || !av.p.bolsaB) continue;
+      const ahoraS = performance.now() / 1000; if (av.alza > ahoraS) { const u = window._alzaU != null ? window._alzaU : Math.max(0, 1 - (av.alza - ahoraS) / 1.5), e = Math.min(1, u * 2.2); av.p.brazoD.rotation.set(-2.7 * e, 0, .25 * e); av.p.brazoI.rotation.set(-2.7 * e, 0, -.25 * e); av.p.bolsaB.position.set(0, .6 + 1.55 * e + (u > .75 ? (u - .75) * 3 : 0), .3 + .45 * e + (u > .75 ? (u - .75) * 5 : 0)); }
+      else av.p.brazoD.rotation.set(-.15, 0, .35); } }), 0);   // al final, para que nada le cambie la pose de los brazos
     function sacarBasura(id) {
       const v = st()[id] || {}; if (!v.n) return; if (tomadoPorOtro(v)) { M.aviso(`🗑️ ${M.NOMBRES[otroPerfil()]} ya está sacando esa basura 💞`); return; }
       manosLibres(); ocupado = 'basura'; datos.poner(id, Object.assign({}, v, { tomado: M.PERFIL, tomadoT: Date.now() }));
@@ -3957,10 +3959,15 @@ const VIDA = (() => {
       irA(yo, ax, az, () => {
         yo.raiz.rotation.y = Math.atan2(bx - yo.raiz.position.x, bz - yo.raiz.position.z); if (cocina) tapaCAb = 1; else tapaAbierta = 1; M.accion(yo, 'recoge', 1);
         setTimeout(() => { if (cocina) tapaCAb = 0; else tapaAbierta = 0; llevarBolsa(yo, true); datos.poner(id, { n: 0 }); M.presencia({ vida: { acc: 'bolsaV', on: 1 } }); M.sonar('pop'); M.aviso('🗑️ Llevando la basura al contenedor de la carretera…', 2600);
-          const [cx, cz] = libreCerca(CONT[0] - 2.1, CONT[1]);
-          irA(yo, cx, cz, () => { yo.raiz.rotation.y = Math.PI / 2; tapaContAb = 1; M.accion(yo, 'saluda', .7);
-            setTimeout(() => { llevarBolsa(yo, false); M.presencia({ vida: { acc: 'bolsaV', on: 0 } }); M.sonar('listo'); M.particulas('✨', V3(CONT[0], 2, CONT[1]), 10, .5); setTimeout(() => { tapaContAb = 0; }, 900);
-              if (!((st()._basura || {}).n) && !((st()._basuraP || {}).n)) marcar('basura'); M.aviso('♻️ ¡Basura fuera! La casa quedó limpiecita', 2600); fin(); }, 650); });
+          // Aparece justo en el contenedor, ya alzando la bolsa para echarla, y luego regresa a la casa
+          const [cx, cz] = libreCerca(CONT[0] - 1.5, CONT[1]);
+          setTimeout(() => { fundido.style.opacity = 1;
+            setTimeout(() => { parar(yo); yo.raiz.position.set(cx, 0, cz); yo.raiz.rotation.y = Math.PI / 2; foco = [CONT[0] - .6, 1.4, CONT[1]]; M.cam.yaw = Math.PI / 2 + .9 + Math.PI; M.cam.dist = 6; tapaContAb = 1; yo.alza = performance.now() / 1000 + 1.5;
+              M.presencia({ vida: { acc: 'alzaV' } }); fundido.style.opacity = 0;
+              setTimeout(() => { llevarBolsa(yo, false); M.presencia({ vida: { acc: 'bolsaV', on: 0 } }); M.sonar('listo'); M.particulas('✨', V3(CONT[0], 2, CONT[1]), 10, .5); setTimeout(() => { tapaContAb = 0; }, 700);
+                if (!((st()._basura || {}).n) && !((st()._basuraP || {}).n)) marcar('basura'); M.aviso('♻️ ¡Basura fuera! La casa quedó limpiecita', 2600);
+                setTimeout(() => { fundido.style.opacity = 1; setTimeout(() => { yo.raiz.position.set(ax, 0, az); foco = null; fundido.style.opacity = 0; fin(); }, 420); }, 1300); }, 1500);
+            }, 420); }, 700);
         }, 900); });
     }
     function quehacer(id) {
@@ -4028,6 +4035,7 @@ const VIDA = (() => {
       else if (acc === 'subirK') subirNinas(q, auto);
       else if (acc === 'parto') nacimiento(q, false);
       else if (acc === 'bajar') for (const id of q || []) { const a = fam[id]; if (a && a.tipo !== 'bebe') { a.enViaje = false; a.raiz.visible = true; a.raiz.position.set(AUTOS[auto].x - 2.4, 0, AUTOS[auto].z); irA(a, a.m.casa[0], a.m.casa[1]); } }
+      else if (acc === 'alzaV') el.alza = performance.now() / 1000 + 1.5;
       else if (acc === 'puertaV') abrirPuerta(PUERTAS[m.vida.i], !!m.vida.si, true);
       else if (acc === 'escenaV') iniciarEscena(m.vida.tipo, true, m.vida.k);
       else if (acc === 'viajeV') viajar(m.vida.dest, true);
@@ -4148,7 +4156,7 @@ const VIDA = (() => {
       const p = hp.point; M.particulas('✨', V3(p.x, .3, p.z), 4, .3);
       irA(yo, p.x, p.z);
     };
-    VIDA._dbg = { PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
+    VIDA._dbg = { llevarBolsa, PUERTAS, DECO, nacimiento, accionParto, postura, SILLAS_C, get vestidoBoda() { return vestidoBoda; }, vestir, bodaHoy: () => bodaHoy(), fotoRT, get escena() { return escena; }, terminarEscena, iniciarEscena, viajar, pro, pasoPro, SPOTS, IGLE: () => IGLE, pedidaPos: () => PED, sacarBasura, atrasado, pintarCesto, DIA, CONT: () => CONT, trajeBano, vapor, banarme, get corr() { return [corriendo, corrio, quietoDesde, joy.activo, joy.x, joy.y]; }, GENTE, herramienta, cocinarVisual, pintarFogon, quehacer, irA, puntoLibre, panelRopa, panelMisiones, misionesHoy, progreso, iniciarReparto, get reparto() { return reparto; }, get adentro() { return adentro; }, jugItems, pintarJuguetes, confirmarAdopcion, entr, clase, entrenarTruco, hacer, valores, cambiar, modoCocina, get primera() { return primera; }, ponerPrimera, modoDecorar, tiendaLinea, recogerPaquetes, modoJengibre, pasoCocina, empezarReceta, sentarMesa, comerMesa, SILLAS_C, servir, asientoDe, sumarDeco, decoInv, get modo() { return modo; }, entrar, salir, tomarCarrito, verSeccion, pagar, mascotasRef, get carrito() { return carrito; }, AUTOS, fam, yo, st, datos, subirAuto, bajarAuto, ponerAuto, contexto, TIENDA, etapa, inv, reloj, get manejando() { return manejando; }, ctl, BANCAS, sentarse, levantarse, pescar, get ocupado() { return ocupado; }, escalera, subirPiso, bajarPiso, buscar, puntoLibre, lavarRopa, descansar, banarme, cuidar, cocinar, sentarAComer, cargarBebe, dejarBebe, accionBebe, ponerBebe, subirCopiloto, bajarCopiloto, FOTOS_N, foto3D, adoptar, PERROS, GATOS, ahoraJ: () => ahoraJ(), get copi() { return copi; }, set vistaDentro(v) { vistaDentro = v; vistaAuto(); }, MOISES, CAMBIADOR, BOTE, get el() { return el; }, get rep() { return reparto; }, DESTINOS, ESC_ABAJO, ESC_ARRIBA, CAMA_P, TINA, CUNA, UX, UZ };
     // Si cambió lo que dura un día, se ajustan los relojes guardados para que sigan en el mismo día y la misma hora
     (function migrarCiclo() { try {
       const viejo = st()._ciclo ? st()._ciclo.c : 6 * 60000; if (viejo === CICLO) return; datos.poner('_ciclo', { c: CICLO });
