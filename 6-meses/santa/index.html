@@ -233,7 +233,7 @@ h2 { margin: 0 0 4px; text-align: center; font: 400 34px/1.1 'Pinyon Script', cu
   };
   $('enviar').onclick = () => {
     const v = leer(); if (!v.r.some(x => x.trim())) { $('regalos').querySelector('input').focus(); return; }
-    clearTimeout(tEsc); cambiar(Object.assign(v, { enviada: true }));
+    clearTimeout(tEsc); const prev = carta().envios || []; cambiar(Object.assign(v, { enviada: true, envios: [...prev, { f: Date.now(), nombre: v.nombre, porte: carta().porte, r: v.r.slice(), firma: v.firma }].slice(-20) }));
     $('vuelo').hidden = false; setTimeout(() => { $('vuelo').hidden = true; pintar(); }, 3500);
   };
 

@@ -70,6 +70,20 @@ body { font: 400 15px/1.35 var(--pix); color: var(--negro); overflow: hidden; ba
 .btn98.principal { outline: 1px dotted #000; outline-offset: -5px; font-weight: 700; }
 .estado98 { display: flex; gap: 4px; padding: 3px 2px 1px; font: 400 12px var(--pix); }
 .estado98 span { flex: 1; padding: 2px 6px; box-shadow: inset 1px 1px 0 var(--oscuro), inset -1px -1px 0 #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ---------- Menú Archivo y carpeta privada ---------- */
+.desp { position: absolute; left: -4px; top: 18px; z-index: 5; min-width: 170px; padding: 2px; background: var(--gris); box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, 3px 3px 0 rgba(0,0,0,.3); }
+.desp b { display: block; padding: 6px 10px; font: 400 13px var(--pix); color: #000; cursor: pointer; white-space: nowrap; }
+.desp b:hover, .desp b:active { background: var(--azul); color: #fff; }
+.clave { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; font: 400 14px var(--pix); }
+.clave .ico { font-size: 38px; text-align: center; }
+.clave input { grid-column: 2; font: 400 16px var(--pix); padding: 5px 6px; border: 0; background: #fff; box-shadow: inset 1px 1px 0 var(--oscuro), inset 2px 2px 0 #000, inset -1px -1px 0 #fff; width: 100%; }
+.clave .mal { grid-column: 2; color: #c8202f; font-size: 13px; min-height: 16px; }
+.cartaPriv h3 { margin: 0 0 2px; font: 400 30px/1.1 'Great Vibes', cursive; color: #c8202f; }
+.cartaPriv .meta { font: 400 13px var(--pix); color: #555; margin-bottom: 8px; }
+.cartaPriv ol { margin: 6px 0 10px; padding-left: 22px; font: 400 16px/1.4 var(--pix); }
+.cartaPriv ol li small { color: #1f7a45; font-weight: 700; }
+.cartaPriv details { margin-top: 8px; font: 400 13px var(--pix); } .cartaPriv details summary { cursor: pointer; color: #000080; }
+.cartaPriv .viejo { border-top: 1px dashed #aaa; padding-top: 6px; margin-top: 6px; }
 /* ---------- Barra de tareas ---------- */
 .tareas { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 40px); padding: 4px 4px calc(env(safe-area-inset-bottom, 0px) + 4px); display: flex; align-items: center; gap: 4px; background: var(--gris); box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #fff; }
 .inicio { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px 0 6px; font: 700 15px var(--pix); }
@@ -156,6 +170,7 @@ body { font: 400 15px/1.35 var(--pix); color: var(--negro); overflow: hidden; ba
   <div class="bandeja"><span>💞 <b id="dias">0</b> días</span><span id="hora">00:00</span></div>
 </div>
 
+<script src="../reino-dulce/nube.js?v=1"></script>
 <script>
 'use strict';
 {
@@ -201,7 +216,7 @@ function ventana(id) {
   const v = $('ventanas'); let h;
   if (id === 'leeme') {
     h = `<div class="ventana abre"><div class="titulo"><span>📝 Léeme.txt - Bloc de notas</span><button class="botonTit" data-x>_</button><button class="botonTit" data-x>□</button><button class="botonTit" data-x>✕</button></div>
-      <div class="menuV"><u>Archivo</u><u>Edición</u><u>Formato</u><u>Ayuda</u></div><div class="cuerpo blocnotas">${LEEME}</div>
+      <div class="menuV"><u id="mArchivo" style="cursor:pointer;position:relative">Archivo<div class="desp" id="desp" hidden><b data-priv>🔒 Carpeta privada…</b></div></u><u>Edición</u><u>Formato</u><u>Ayuda</u></div><div class="cuerpo blocnotas">${LEEME}</div>
       <div class="pie"><button class="btn98 principal" data-x>Aceptar</button></div></div>`;
     $('tarea').textContent = '📝 Léeme.txt';
   } else {
@@ -214,7 +229,46 @@ function ventana(id) {
     $('tarea').textContent = `${a.ico} ${a.n}`;
   }
   v.innerHTML = h; sonido(); prepararWrapped();
+  if (id === 'leeme') {
+    $('mArchivo').onclick = (e) => { e.stopPropagation(); $('desp').hidden = !$('desp').hidden; };
+    $('desp').querySelector('[data-priv]').onclick = (e) => { e.stopPropagation(); pedirClave(); };
+  }
 }
+/* ===== Carpeta privada: la carta a Santa de Brittani (con contraseña) ===== */
+const CLAVE = '1406Tanny';
+let santaSt = null;
+try { santaSt = JSON.parse(localStorage.getItem('n6-santa') || 'null'); } catch (e) { }
+if (window.NUBE) { NUBE.suscribir(NUBE.SALA + '/n6/santa', (r) => { const t = (x) => (((x || {}).c || {}).brittani || {}).t || 0; if (!santaSt || t(r) >= t(santaSt)) santaSt = r; if ($('cartaPriv')) pintarPriv(); }); NUBE.conectar(); }
+function pedirClave() {
+  $('ventanas').innerHTML = `<div class="ventana abre"><div class="titulo"><span>🔒 Carpeta privada</span><button class="botonTit" data-x>✕</button></div>
+    <div class="cuerpo"><div class="clave"><span class="ico">🔑</span><span>Esta carpeta está protegida.<br>Escribe la contraseña:</span><input id="iClave" type="password" autocomplete="off"><span class="mal" id="claveMal"></span></div></div>
+    <div class="pie"><button class="btn98" data-x>Cancelar</button><button class="btn98 principal" id="bClave">Aceptar</button></div></div>`;
+  $('tarea').textContent = '🔒 Carpeta privada';
+  const ok = () => { if ($('iClave').value === CLAVE) abrirPriv(); else { $('claveMal').textContent = 'Contraseña incorrecta.'; $('iClave').value = ''; $('iClave').focus(); sonido(); } };
+  $('bClave').onclick = ok; $('iClave').onkeydown = (e) => { if (e.key === 'Enter') ok(); }; setTimeout(() => $('iClave').focus(), 100);
+}
+function abrirPriv() {
+  $('ventanas').innerHTML = `<div class="ventana abre"><div class="titulo"><span>🎅 Carta a Santa de Brittani.txt</span><button class="botonTit" data-x>✕</button></div>
+    <div class="cuerpo cartaPriv" id="cartaPriv"></div>
+    <div class="pie"><button class="btn98 principal" data-x>Cerrar</button></div><div class="estado98"><span>Solo tú puedes ver esto 🤫</span><span id="privEstado">Hecho con amor 💞</span></div></div>`;
+  $('tarea').textContent = '🎅 Carta a Santa'; pintarPriv();
+}
+function pintarPriv() {
+  const el = $('cartaPriv'); if (!el) return;
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PORTE = { excelente: '⭐ ¡Excelente!', regular: '🎀 Bastante bien', mal: '😇 Un poquito traviesa' };
+  const fecha = (t) => new Date(t).toLocaleString('es-MX', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  const c = ((santaSt || {}).c || {}).brittani, ap = (((santaSt || {}).a || {}).lalito || {}).i || {};
+  if (!c || !(c.r || []).some(x => (x || '').trim())) { el.innerHTML = '<p>Todavía no ha escrito su carta a Santa 💭<br><br>En cuanto la escriba y le dé enviar, aquí vas a ver lo que pidió.</p>'; return; }
+  const envios = c.envios || [];
+  const lista = (r, conAp) => `<ol>${r.map((x, i) => (x || '').trim() ? `<li>${esc(x)}${conAp && ap[i] ? ' <small>✓ apartado por ti</small>' : ''}</li>` : '').join('')}</ol>`;
+  el.innerHTML = `<h3>Querido Santa…</h3>
+    <div class="meta">${c.enviada ? `📮 Enviada el ${fecha(envios.length ? envios[envios.length - 1].f : c.t)}` : '✏️ Todavía no le da enviar (esto es lo que lleva escrito)'}<br>Se llama: <b>${esc(c.nombre)}</b> · Se portó: <b>${PORTE[c.porte] || 'sin elegir'}</b></div>
+    <p style="margin:0">Esta Navidad le gustaría recibir:</p>${lista(c.r || [], true)}
+    <p style="margin:0;text-align:right;font-family:'Great Vibes',cursive;font-size:24px;color:#c8202f">${esc(c.firma)}</p>
+    ${envios.length > 1 ? `<details><summary>📂 Cartas que envió antes (${envios.length - 1})</summary>${envios.slice(0, -1).reverse().map(e => `<div class="viejo"><b>${fecha(e.f)}</b>${lista(e.r || [], false)}</div>`).join('')}</details>` : ''}`;
+}
+document.addEventListener('click', () => { const d = $('desp'); if (d) d.hidden = true; });
 $('ventanas').addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { $('ventanas').innerHTML = ''; $('tarea').textContent = '🖥️ Escritorio'; document.querySelectorAll('.icono').forEach(b => b.classList.remove('sel')); } });
 $('iconos').addEventListener('click', (e) => { const b = e.target.closest('.icono'); if (b) { $('menuInicio').classList.remove('on'); ventana(b.dataset.id); } });
 $('tarea').onclick = () => ventana('leeme');
