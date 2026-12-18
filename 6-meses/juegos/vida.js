@@ -4098,6 +4098,7 @@ const VIDA = (() => {
         return op;
       }
       const p = yo.raiz.position;
+      if (!adentro && HISTORIA[e] && HISTORIA[e].parto && Math.abs(p.x - TIENDA.hospital.x) < 10 && p.z > CALLE_Z + 2 && p.z < FRENTE_Z + 3) op.unshift(['🏥', '¡Entrar al hospital! Ya viene el bebé', () => accionParto()]);   // también caminando, no solo en el carro
       if (adentro) {
         const I = INTERIOR[adentro].c;
         if (adentro === 'ropa') { for (const [id, x, z, n] of PERCHAS) if (Math.hypot(p.x - x, p.z - z) < 2.6) op.push([n.split(' ')[0], n.replace(/^\S+ /, 'Ver ropa '), () => panelRopa(id)]); }
