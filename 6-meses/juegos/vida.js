@@ -655,11 +655,7 @@ const VIDA = (() => {
       ventanaLinda(-8.4, CASA.z2 + .15, 2.8, 0); ventanaLinda(3.5, CASA.z2 + .15, 3, 0); ventanaLinda(8, CASA.z2 + .15, 3, 0);
       // Lado del lago (x = -11, hacia -x), cocina (x = 11, hacia +x) y atrás
       ventanaLinda(CASA.x1 - .15, 3.7, 3.6, -Math.PI / 2); ventanaLinda(CASA.x2 + .15, 4.5, 3, Math.PI / 2); ventanaLinda(7.5, CASA.z1 - .15, 3, Math.PI);
-      // Corona en la puerta principal y faroles a los lados
-      { const c = new THREE.Group(); c.position.set(-4.9, 2.35, CASA.z2 + .12); S.add(c); const ar = malla(geo('toro', .32, .11, 10, 24), '#2f7a4a', 0, 0, 0, c);
-        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; malla(geo('esf', .05, 6, 4), k % 2 ? '#e0263d' : '#f2c94c', Math.cos(a) * .32, Math.sin(a) * .32, .1, c); }
-        malla(geo('caja', .28, .1, .05), '#e0263d', 0, -.34, .1, c); for (const sx of [-1, 1]) { const l = malla(geo('caja', .07, .28, .04), '#e0263d', sx * .08, -.5, .1, c); l.rotation.z = sx * .3; }
-        const dP = PUERTAS.filter(d => Math.abs(d.z - CASA.z2) < .5).sort((a, b) => Math.abs(a.x + 4.9) - Math.abs(b.x + 4.9))[0]; if (dP) { S.updateMatrixWorld(true); dP.hoja.attach(c); } }   // la corona va pegada a la puerta (se abre con ella)
+      // Faroles a los lados de la puerta principal
       for (const x of [-6.35, -3.45]) { const f = new THREE.Group(); f.position.set(x, 2.25, CASA.z2 + .3); S.add(f); malla(geo('caja', .06, .06, .3), '#2b2b33', 0, .15, -.12, f);
         malla(geo('caja', .26, .36, .26), mat('#ffe7a8', { brillo: 60 }), 0, 0, 0, f); malla(geo('cono', .22, .18, 4), '#2b2b33', 0, .27, 0, f).rotation.y = Math.PI / 4; malla(geo('caja', .3, .04, .3), '#2b2b33', 0, -.19, 0, f);
         const l = new THREE.PointLight(0xffd99a, .5, 5); l.position.set(0, 0, .3); f.add(l); }
