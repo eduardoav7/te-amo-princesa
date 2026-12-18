@@ -1583,7 +1583,7 @@ const VIDA = (() => {
 
     /* ================= ESTADO COMPARTIDO ================= */
     let sel = null;
-    const datos = M.compartido('vida10', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
+    const datos = M.compartido('vida11', (ids) => { for (const id of ids) alCambiar(id); pintarHud(); if (panelAbierto) pintarPanel(); });
     const st = () => datos.st.items;
     // Reloj compartido: cada 5 s quien está jugando guarda el tiempo; si nadie juega, no avanza (máximo 15 s de brinco)
     const J_INICIO = EPOCA + 13 * CICLO + DIA_MS / 14;   // empieza el lunes a las 8:00 am
@@ -1700,7 +1700,7 @@ const VIDA = (() => {
       if (bodaHoy()) return;
       if (pf === 'lalito') { const r = Object.assign({}, ROPA_EL0, st()._ropa_lalito || {}); delete r.t; delete r.por;
         r.c = alAzar(ROPA_EL.c.map(x => x[1]), r.c); r.p = alAzar(ROPA_EL.p.map(x => x[1]), r.p); r.z = alAzar(ROPA_EL.z.map(x => x[1]), r.z);
-        if (Math.random() < .5) r.acc = alAzar(ROPA_EL.acc.map(x => x[1]), r.acc);
+        r.acc = 'nada';   // sin bufanda (se veía como cinturón)
         datos.poner('_ropa_lalito', Object.assign(r, { auto: 1 })); }
       else { const r = Object.assign({}, ROPA_ELLA0, st()._ropa_brittani || {}); delete r.t; delete r.por;
         r.top = alAzar(ROPA.top.filter(x => x.vestido !== 'largo').map(x => x.id), r.top);
